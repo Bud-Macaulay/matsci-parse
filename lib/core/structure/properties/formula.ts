@@ -23,7 +23,7 @@ export function composition(structure: Structure): Record<string, number> {
 function compositionGCD(comp: Record<string, number>): number {
   const values = Object.values(comp);
 
-  return values.reduce((a, b) => gcd(a, b));
+  return values.reduce((a, b) => gcd(a, b), 0); // 0 for an empty structure (gcd(0, n) = n)
 }
 
 function hillOrder(elements: string[]): string[] {

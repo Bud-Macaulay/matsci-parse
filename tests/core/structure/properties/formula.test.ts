@@ -208,3 +208,25 @@ describe("numAtoms", () => {
     expect(numAtoms(zrO2Baddeleyite)).toBe(12);
   });
 });
+
+describe("empty structure (every site deleted)", () => {
+  const empty = { ...poSC, sites: [] };
+
+  it("has empty formulas instead of throwing", () => {
+    for (const f of [
+      hillFormula,
+      reducedFormula,
+      alphabeticalFormula,
+      reducedAlphabeticalFormula,
+      iupacFormula,
+      reducedIUPACFormula,
+      anonymousFormula,
+      reducedAnonymousFormula,
+      subscriptFormula,
+      reducedSubscriptFormula,
+    ])
+      expect(f(empty)).toBe("");
+    expect(composition(empty)).toEqual({});
+    expect(numAtoms(empty)).toBe(0);
+  });
+});
