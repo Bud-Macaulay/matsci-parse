@@ -28,7 +28,7 @@ export interface PerturbOptions {
  * @returns A new structure with displaced sites.
  */
 export function perturb<
-  T extends { lattice: Lattice; sites: readonly { frac: Vec3 }[] },
+  T extends { lattice: Lattice; sites: readonly { frac: Readonly<Vec3> }[] },
 >(structure: T, distance: number, opts: PerturbOptions = {}): T {
   const { minDistance, rng = Math.random } = opts;
   if (!(distance >= 0 && Number.isFinite(distance))) {
