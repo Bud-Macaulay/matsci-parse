@@ -37,6 +37,17 @@ const structure = fromCIF(cifText);
 const V = volume(structure.lattice); // cell volume in Å³
 ```
 
+For applications that only parse pseudopotential files, the dedicated
+`matsci-parse/pseudo` entry point avoids importing structure and symmetry
+modules:
+
+```ts
+import { parse } from "matsci-parse/pseudo";
+
+const pseudopotential = parse(upfText);
+console.log(pseudopotential.header.wfcCutoff);
+```
+
 ### Docs
 
 Full API reference: `pnpm run docs` → `docs/index.html`
