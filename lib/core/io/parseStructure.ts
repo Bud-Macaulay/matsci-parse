@@ -46,14 +46,6 @@ type JsonFormat = keyof typeof JSON_READERS;
 /** A structure format {@link parseStructure} can read. */
 export type StructureFormat = TextFormat | JsonFormat;
 
-const JSON_FORMATS = Object.keys(JSON_READERS) as JsonFormat[];
-
-/** Every format {@link parseStructure} can read. */
-const STRUCTURE_FORMATS = [
-  ...Object.keys(TEXT_READERS),
-  ...JSON_FORMATS,
-] as StructureFormat[];
-
 /** File extensions and other names for formats, lower case. */
 const ALIASES: Record<string, StructureFormat[]> = {
   cif: ["cif"],
@@ -222,7 +214,8 @@ export function parseStructure(
     const what = options.strict
       ? `Unknown structure format '${options.format ?? options.fileName ?? ""}'`
       : "Unrecognised structure format";
-    throw new Error(`${what} (supported: ${STRUCTURE_FORMATS.join(", ")})`);
+    const supported = Object.keys({ ...TEXT_READERS, ...JSON_READERS }).join(", ");
+    throw new Error(`${what} (supported: ${supported})`);
   }
 
   let json: unknown;
