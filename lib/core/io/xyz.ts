@@ -53,6 +53,9 @@ function parseProperties(propStr: string): PropDef[] {
   return props;
 }
 
+// TODO: a helper giving a molecule's Cartesian positions as in its file (undoing
+// moleculeBox.origin): every molecule viewer needs it and copies it today
+// (toWeasAtoms in the webapp; CCGenome's and the sibling apps' MoleculeViewer).
 /**
  * Parses an XYZ string into a Structure: extended XYZ, or plain XYZ without
  * Lattice (a molecule), which is put in a box around its atoms, as fromPDB

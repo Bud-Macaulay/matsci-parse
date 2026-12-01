@@ -1,5 +1,7 @@
 import { vdwRadii } from "./vdwRadii";
 
+// NOTE TOO: CONVERT THIS TO ANG...!!
+
 /**
  * Van der Waals atomic radius in picometers, keyed by element symbol.
  *
