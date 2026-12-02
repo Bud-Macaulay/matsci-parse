@@ -2,12 +2,14 @@
 // functions. Do not edit; run `pnpm --filter matsci-api generate`.
 import type { Desc, Endpoint } from "./codec";
 import {
+  fromAims,
   fromCIF,
   fromPOSCAR,
   fromPymatgen,
   fromXSF,
   fromXYZ,
   parseStructure,
+  toAims,
   toCIF,
   toPOSCAR,
   toPymatgen,
@@ -27,12 +29,14 @@ import {
 } from "../../lib/main";
 
 export const functions: Record<string, (...args: any[]) => unknown> = {
+  fromAims,
   fromCIF,
   fromPOSCAR,
   fromPymatgen,
   fromXSF,
   fromXYZ,
   parseStructure,
+  toAims,
   toCIF,
   toPOSCAR,
   toPymatgen,
@@ -522,6 +526,14 @@ export const types: Record<string, Desc> = {
               "k": "number"
             }
           }
+        }
+      },
+      {
+        "name": "primitive",
+        "optional": false,
+        "doc": "The primitive cell (`primitive_lattice`, `primitive_positions`,\n`primitive_types`) as a Structure with the input's elements: the cell\nwhose reciprocal crystal coordinates the k-points are in.",
+        "type": {
+          "k": "structure"
         }
       }
     ]
@@ -1215,6 +1227,10 @@ export const types: Record<string, Desc> = {
             },
             {
               "k": "literal",
+              "v": "aims"
+            },
+            {
+              "k": "literal",
               "v": "json"
             },
             {
@@ -1753,6 +1769,14 @@ export const types: Record<string, Desc> = {
             }
           }
         }
+      },
+      {
+        "name": "primitive",
+        "optional": false,
+        "doc": "The primitive cell (`primitive_lattice`, `primitive_positions`,\n`primitive_types`) as a Structure with the input's elements: the cell\nwhose reciprocal crystal coordinates the k-points are in.",
+        "type": {
+          "k": "structure"
+        }
       }
     ]
   },
@@ -1770,7 +1794,7 @@ export const types: Record<string, Desc> = {
       {
         "name": "vacuum",
         "optional": true,
-        "doc": "Vacuum thickness in Angstroms. Default 0.",
+        "doc": "Vacuum thickness in Angstroms, measured along the surface normal. Default 0.",
         "type": {
           "k": "number"
         }
@@ -1781,6 +1805,14 @@ export const types: Record<string, Desc> = {
         "doc": "Termination shift in [0, 1) along the OUC c-direction: the OUC is\ntranslated down by this amount (mod 1) before stacking, which sets\nwhich atomic plane ends up at the slab surface. Use\n{@link possibleTerminations} to enumerate shifts that avoid cutting\nthrough atomic planes. Default 0.",
         "type": {
           "k": "number"
+        }
+      },
+      {
+        "name": "orthogonal",
+        "optional": true,
+        "doc": "Make c perpendicular to the surface (see {@link orthogonalizeC}): the\nslab is drawn as an upright box instead of a slanted one. Atoms do not\nmove. Needs `vacuum > 0` (without a gap it would change the bulk's\nperiodicity). Default false (the cell pymatgen gives).",
+        "type": {
+          "k": "boolean"
         }
       }
     ]
@@ -1906,9 +1938,27 @@ export const types: Record<string, Desc> = {
 
 export const endpoints: Endpoint[] = [
   {
+    "name": "fromAims",
+    "tag": "io",
+    "doc": "Parses an FHI-aims geometry.in string into a Structure. Without\n`lattice_vector` lines the atoms form a molecule, put in a padded box as\n{@link fromXYZ} does (`moleculeBox`).",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "k": "string"
+        }
+      }
+    ],
+    "returns": {
+      "k": "structure"
+    },
+    "async": false
+  },
+  {
     "name": "fromCIF",
     "tag": "io",
-    "doc": "Parses a CIF (Crystallographic Information File) string.\n\nReturns an ordered Structure unless `_atom_site_occupancy` marks a\npartially occupied or shared site, in which case it returns a\nDisorderedStructure (narrow with `isDisordered`). Occupancy is checked on\nthe asymmetric unit, before symmetry expansion, so fully occupied files\ntake the ordered path at negligible cost.",
+    "doc": "Parses a CIF (Crystallographic Information File) string.\n\nReturns an ordered Structure unless `_atom_site_occupancy` marks a\npartially occupied or shared site, in which case it returns a\nDisorderedStructure (narrow with `isDisordered`). Occupancy is checked on\nthe asymmetric unit, before symmetry expansion, so fully occupied files\ntake the ordered path at negligible cost.\n\nA molecule (no cell, Cartesian `_atom_site_Cartn_x/y/z` positions only) is\nput in a box around its atoms, as fromXYZ and fromPDB do without a cell;\nthe structure's `moleculeBox` then says so.",
     "params": [
       {
         "name": "text",
@@ -1997,7 +2047,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "fromXYZ",
     "tag": "io",
-    "doc": "Parses an extended XYZ string into a Structure.",
+    "doc": "Parses an XYZ string into a Structure: extended XYZ, or plain XYZ without\nLattice (a molecule), which is put in a box around its atoms, as fromPDB\ndoes without CRYST1; the structure's `moleculeBox` then says so.",
     "params": [
       {
         "name": "text",
@@ -2040,9 +2090,27 @@ export const endpoints: Endpoint[] = [
     "async": false
   },
   {
+    "name": "toAims",
+    "tag": "io",
+    "doc": "Serializes a Structure to an FHI-aims geometry.in string: lattice vectors\nand Cartesian `atom` lines, or only the atoms for a molecule read without a\ncell (`moleculeBox`, at the file's positions). Site properties\n`initial_moment`, `initial_charge`, `selectiveDynamics` and `label` (the\nspecies name) are written back.",
+    "params": [
+      {
+        "name": "structure",
+        "optional": false,
+        "type": {
+          "k": "structure"
+        }
+      }
+    ],
+    "returns": {
+      "k": "string"
+    },
+    "async": false
+  },
+  {
     "name": "toCIF",
     "tag": "io",
-    "doc": "Serializes a Structure to a CIF string.",
+    "doc": "Serializes a Structure to a CIF string: the cell and fractional positions\n(matsci-parse is predominantly for crystals). A molecule read without a\ncell is written in its box (moleculeBox), its positions shifted by\n-moleculeBox.origin.",
     "params": [
       {
         "name": "structure",
@@ -2553,7 +2621,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "slabFromMillerIndex",
     "tag": "structure",
-    "doc": "Generate a slab oriented along the (hkl) plane.\n\nSteps:\n1. Calculate an integer scale factor U that puts in-plane vectors perpendicular\n   to the surface normal, and a c-vector with max projection onto the normal.\n2. Apply make_supercell(U) to create an oriented unit cell (OUC).\n3. Shift the OUC by `shift` along c and wrap (sets the termination).\n4. Replicate the OUC along c to get the desired number of layers.\n5. Add vacuum by stretching the c-vector.\n6. Reorient to standard setting (c along z, reconstructed from the\n   a/b/c/alpha/beta/gamma parameters). Fractional coordinates are\n   unaffected (pure rotation).",
+    "doc": "Generate a slab oriented along the (hkl) plane.\n\nSteps:\n1. Calculate an integer scale factor U that puts in-plane vectors perpendicular\n   to the surface normal, and a c-vector with max projection onto the normal.\n2. Apply make_supercell(U) to create an oriented unit cell (OUC).\n3. Shift the OUC by `shift` along c and wrap (sets the termination).\n4. Replicate the OUC along c to get the desired number of layers.\n5. Add vacuum by stretching the c-vector (the gap is measured along the\n   surface normal); optionally make c perpendicular to the surface.\n6. Reorient to standard setting (c along z, reconstructed from the\n   a/b/c/alpha/beta/gamma parameters). Fractional coordinates are\n   unaffected (pure rotation).",
     "params": [
       {
         "name": "structure",

@@ -2,6 +2,7 @@ import { getDisplacement } from "../distance/getDisplacement";
 import { supercell } from "../supercell";
 import { calculateScaleFactor } from "./calculateScaleFactor";
 import { addVacuum } from "./addVacuum";
+import { orthogonalizeC } from "./orthogonalizeC";
 import { cross } from "@/core/matrix/operations/vector/cross";
 import { cartesian } from "@/core/site/cartesian";
 import { fractional } from "@/core/site/fractional";
@@ -11,8 +12,10 @@ import type { Structure } from "../../structure";
 interface SlabOptions {
   /** Number of oriented-cell replications along c (surface normal). Default 1. */
   layers?: number;
-  /** Vacuum thickness in Angstroms. Default 0. */
+  /** Vacuum thickness in Angstroms, measured along the surface normal. Default 0. */
   vacuum?: number;
+  /** Make c perpendicular to the surface (needs vacuum > 0); see {@link orthogonalizeC}. */
+  orthogonal?: boolean;
 }
 
 /** Largest Miller index searched when rationalizing the plane. */
@@ -79,10 +82,15 @@ export function slabFromSites(
   k: number,
   opts: SlabOptions = {},
 ): Structure {
-  const { layers = 1, vacuum = 0 } = opts;
+  const { layers = 1, vacuum = 0, orthogonal = false } = opts;
+  if (orthogonal && !(vacuum > 0))
+    throw new Error("slabFromSites: orthogonal needs vacuum > 0");
 
   const hkl = millerIndexFromSites(structure, i, j, k);
-  const ouc = supercell(structure, calculateScaleFactor(hkl, structure.lattice));
+  const ouc = supercell(
+    structure,
+    calculateScaleFactor(hkl, structure.lattice),
+  );
 
   // a and b lie in the plane, so every point of it shares one c fraction.
   const anchor = cartesian(structure.lattice, structure.sites[i]);
@@ -100,5 +108,6 @@ export function slabFromSites(
     }),
   };
 
-  return addVacuum(supercell(shifted, [1, 1, layers]), vacuum);
+  const slab = addVacuum(supercell(shifted, [1, 1, layers]), vacuum);
+  return orthogonal ? orthogonalizeC(slab) : slab;
 }

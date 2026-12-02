@@ -1,6 +1,7 @@
 import { calculateScaleFactor } from "./calculateScaleFactor";
 import { supercell } from "../supercell";
 import { addVacuum } from "./addVacuum";
+import { orthogonalizeC } from "./orthogonalizeC";
 import { parameters } from "@/core/lattice/parameters";
 import { fromParametersCAlongZ } from "@/core/lattice/create/fromParametersCAlongZ";
 import type { Structure } from "../../structure";
@@ -9,7 +10,7 @@ import { assertOrdered } from "../../disordered";
 interface SlabOptions {
   /** Number of unit cell replications along c (surface normal). Default 1. */
   layers?: number;
-  /** Vacuum thickness in Angstroms. Default 0. */
+  /** Vacuum thickness in Angstroms, measured along the surface normal. Default 0. */
   vacuum?: number;
   /**
    * Termination shift in [0, 1) along the OUC c-direction: the OUC is
@@ -19,6 +20,13 @@ interface SlabOptions {
    * through atomic planes. Default 0.
    */
   shift?: number;
+  /**
+   * Make c perpendicular to the surface (see {@link orthogonalizeC}): the
+   * slab is drawn as an upright box instead of a slanted one. Atoms do not
+   * move. Needs `vacuum > 0` (without a gap it would change the bulk's
+   * periodicity). Default false (the cell pymatgen gives).
+   */
+  orthogonal?: boolean;
 }
 
 /**
@@ -30,7 +38,8 @@ interface SlabOptions {
  * 2. Apply make_supercell(U) to create an oriented unit cell (OUC).
  * 3. Shift the OUC by `shift` along c and wrap (sets the termination).
  * 4. Replicate the OUC along c to get the desired number of layers.
- * 5. Add vacuum by stretching the c-vector.
+ * 5. Add vacuum by stretching the c-vector (the gap is measured along the
+ *    surface normal); optionally make c perpendicular to the surface.
  * 6. Reorient to standard setting (c along z, reconstructed from the
  *    a/b/c/alpha/beta/gamma parameters). Fractional coordinates are
  *    unaffected (pure rotation).
@@ -51,7 +60,9 @@ export function slabFromMillerIndex(
   opts: SlabOptions = {},
 ): Structure {
   assertOrdered(structure, "slabFromMillerIndex");
-  const { layers = 1, vacuum = 0, shift = 0 } = opts;
+  const { layers = 1, vacuum = 0, shift = 0, orthogonal = false } = opts;
+  if (orthogonal && !(vacuum > 0))
+    throw new Error("slabFromMillerIndex: orthogonal needs vacuum > 0");
 
   // Step 1: Calculate the scale factor
   const U = calculateScaleFactor([h, k, l], structure.lattice);
@@ -80,7 +91,8 @@ export function slabFromMillerIndex(
   const replicated = supercell(terminated, [1, 1, layers]);
 
   // Step 5: Add vacuum
-  const withVacuum = addVacuum(replicated, vacuum);
+  const vacuumAdded = addVacuum(replicated, vacuum);
+  const withVacuum = orthogonal ? orthogonalizeC(vacuumAdded) : vacuumAdded;
 
   // Step 6: Reorient to standard setting (pure rotation; fracs unchanged)
   const [a, b, c, alpha, beta, gamma] = parameters(withVacuum.lattice);
