@@ -49,6 +49,8 @@ const cases: [string, Structure][] = (() => {
     ["random, dense, 400 atoms", random(400, 9)],
     ["Si primitive: cutoff larger than the cell, self-images", structure([0, 2.7155, 2.7155, 2.7155, 0, 2.7155, 2.7155, 2.7155, 0], [[0, 0, 0], [0.25, 0.25, 0.25]], ["Si"])],
     ["strongly skewed cell", structure([4, 0, 0, 3.5, 2, 0, 1, 1.5, 3], Array.from({ length: 40 }, () => [r(), r(), r()]), ["Si", "O"])],
+    // −1e-17 − floor(−1e-17) rounds to exactly 1: the wrap must keep stored = wrapped + shift.
+    ["tiny negative coordinates (rounding at the cell face)", structure([3, 0, 0, 0, 3, 0, 0, 0, 3], [[-1e-17, 0.5, 0.5], [0.5, -1e-17, 0.5], [0.5, 0.5, 0.5]], ["Na", "Cl"])],
     ["coordinates outside [0, 1)", structure([5, 0, 0, 0, 5, 0, 0, 0, 5], Array.from({ length: 50 }, () => [r() * 3 - 1, r() * 3 - 1, r() * 3 - 1]), ["Ti", "O"])],
   ];
 })();

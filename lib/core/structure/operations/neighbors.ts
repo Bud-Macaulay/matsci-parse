@@ -170,9 +170,15 @@ function buildCells(structure: Structure, gn: number[], rmax: number): Cells {
   for (let i = 0; i < n; i++) {
     const f = structure.sites[i].frac;
     for (let k = 0; k < 3; k++) {
-      const t = Math.floor(f[k]);
+      let t = Math.floor(f[k]);
       let w = f[k] - t;
-      if (w >= 1) w -= 1; // rounding
+      // A tiny negative coordinate (−1e-17) gives f − floor(f) = 1 by rounding: wrap it to 0 and
+      // move the shift with it, so stored = wrapped + shift still holds (else every image label
+      // of the site is one cell off).
+      if (w >= 1) {
+        w -= 1;
+        t += 1;
+      }
       wrapped[3 * i + k] = w;
       shift[3 * i + k] = t;
       bin[3 * i + k] = Math.min(nc[k] - 1, Math.floor(w * nc[k]));
