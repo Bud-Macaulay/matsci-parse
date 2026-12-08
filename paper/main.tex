@@ -1,0 +1,197 @@
+\documentclass[%
+ oneside,
+ % For draft/arxiv:
+ onecolumn,
+ % For final (reduce also line spacing):
+ %twocolumn,
+ 11pt
+]{article}
+
+\usepackage[left=2.0cm, right=2.0cm, top=2.0cm, bottom=2.0cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[compact]{titlesec}
+\usepackage{inconsolata} % monospace font for \texttt and \verb
+
+% main font choice
+% \usepackage{mathpazo} % serif font to Palatino + matching math fonts
+% \usepackage{newtxtext,newtxmath} % times new roman
+\usepackage{libertine}
+\usepackage{newtxmath}
+
+\usepackage{sectsty}
+% sans-serif font for section headings
+% \allsectionsfont{\bfseries\sffamily}
+
+\usepackage{authblk} % author affiliations
+\usepackage{svg}
+\usepackage{orcidlink}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{setspace}
+\usepackage{lipsum}
+
+\usepackage{tcolorbox}
+\usepackage[font=small]{caption} % slightly smaller font for captions
+
+\usepackage{hyperref}
+% Must come after hyperref:
+\usepackage{cleveref}
+\usepackage[version=4]{mhchem}
+\usepackage{siunitx}
+\usepackage{makecell}
+
+\usepackage[
+  backend=biber,
+  style=phys,
+  biblabel=brackets,
+  sorting=none,
+  maxnames=10
+]{biblatex}
+
+\addbibresource{references.bib}
+
+% Clear unneeded fields from the .bib file
+\AtEveryBibitem{%
+  \clearfield{language}
+  \clearfield{note}
+  \clearfield{urlyear}
+  \clearfield{urlmonth}
+  \clearfield{urlday}
+  \clearlist{language}
+}
+
+\definecolor{linkblue}{RGB}{0,0,120}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=linkblue,
+  urlcolor=linkblue,
+  breaklinks=true,
+}
+
+\setstretch{1.4}
+
+% Turn off section numbering
+% \setcounter{secnumdepth}{0}
+
+\renewcommand\Authfont{\normalsize}
+\renewcommand\Affilfont{\small}
+
+\title{matsci-lib — A Modern, High-Performance Library for Computational Materials Science Data.}
+
+\author[1]{Bud Macaulay}
+\author[1]{Giovanni Pizzi}
+
+
+\affil[1]{PSI Center for Scientific Computing, Theory and Data, 5232 Villigen PSI, Switzerland}
+
+\date{\vspace{-1em} \small(\today) \vspace{-1em}}
+
+\begin{document}
+
+\maketitle
+
+% \begin{abstract}
+% \lipsum[1]
+% \end{abstract}
+
+
+% reword and stricten?
+\section{Introduction}
+\label{sec:intro}
+
+Advances in computational methods, scientific software, and high-performance computing have enabled increasingly large-scale materials property calculations and accelerated computational materials discovery. These developments have contributed to the growth of high-throughput materials databases, including Alexandria, MC3D, Materials Project, and OQMD [CITE]. As these resources expand, web-based platforms have become important interfaces for exploring computational materials data and integrating it with scientific publications and interactive visualizations [CITE]. However, effective exploration increasingly requires more than data retrieval: users must also be able to interpret, transform, and manipulate scientific representations directly within interactive applications.
+
+The computational materials science ecosystem provides mature libraries for these tasks, most notably Python-based packages such as pymatgen [CITE] and the Atomic Simulation Environment (ASE) [CITE]. These libraries support extensive workflows for representing, manipulating, and analysing atomic structures and associated properties. Their functionality, however, is not directly available in browser-native JavaScript environments. Web applications must therefore delegate computations to backend services, introduce language interoperability layers, or reimplement selected functionality. These approaches increase architectural complexity, introduce additional deployment requirements, and can result in duplicated implementations of established scientific algorithms.
+
+Here, we introduce \texttt{matsci-lib}, a modular TypeScript library bringing computational materials science functionality to the JavaScript ecosystem. The library provides functionality for parsing, generating, and manipulating common materials science data formats, alongside computational operations on atomic structures, including lattice transformations, symmetry analysis, and geometric operations. By providing these capabilities through a web-native implementation, \texttt{matsci-lib} enables materials data processing directly within browser-based applications, without requiring a dedicated scientific computing backend or runtime environment.
+
+The library is designed for modular integration, allowing applications to selectively incorporate individual functionalities while minimizing unnecessary dependencies and reducing the size of distributed bundles. Although particularly suited to interactive web applications and scientific data visualization, its functionality is equally accessible across other JavaScript environments. In this regard, \texttt{matsci-lib} complements established computational materials science libraries such as pymatgen and ASE by extending materials data processing and analysis capabilities into the JavaScript ecosystem, supporting a broader range of interactive scientific applications both within and beyond the web.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Computational Materials Science Software}
+
+The landscape of computational materials science software is broad, reflecting the diversity of theoretical methods, computational approaches, and scientific problems within the field. For first-principles modelling, established packages such as Quantum ESPRESSO (QE) [CITE] and VASP [CITE] implement quantum-mechanical methods for calculating electronic, structural, and energetic properties of materials. Related approaches in computational chemistry are supported by packages such as Gaussian [CITE], while classical atomistic simulations and molecular dynamics are addressed by software such as LAMMPS [CITE] and GROMACS [CITE]. Together, these packages provide the computational foundations for a substantial proportion of modern theoretical and computational materials research.
+
+Alongside these simulation frameworks, a substantial ecosystem of scientific software has emerged to support the representation, manipulation, analysis, and exchange of materials data. Libraries such as pymatgen [CITE] and the Atomic Simulation Environment (ASE) [CITE] provide reusable computational interfaces for working with atomic structures and associated scientific data. Rather than implementing the underlying simulation methods themselves, these libraries provide abstractions for constructing structures, generating simulation inputs, parsing computational outputs, and performing subsequent structural and numerical analyses. Their integration with established scientific workflows is largely built around the Python ecosystem, making them particularly well suited to research environments and computational workflows. Furthermore, their data models and interfaces have become foundations for a broader ecosystem of scientific tools and applications, facilitating the consistent representation, manipulation, and exchange of materials data across different computational workflows.
+
+An important aspect of these libraries is their ability to provide a common interface across otherwise heterogeneous simulation packages. For example, ASE employs a unified representation of atomic systems and calculator interfaces that allow different electronic-structure and atomistic simulation codes to be accessed through a consistent Python interface [CITE]. Similarly, pymatgen provides a comprehensive collection of data structures and computational tools for representing crystalline materials, analysing their properties, and interacting with external materials databases [CITE]. Such abstractions reduce the need for application developers to interact directly with the individual conventions and data representations of each simulation package, facilitating the development of more complex scientific workflows.
+
+\subsection{Materials Data Infrastructure and Interoperability}
+
+The development of large-scale computational materials databases has further increased the importance of these libraries. A prominent example is the Materials Project, which provides programmatic access to its computational materials database through a RESTful API [CITE]. Although the API itself is language-agnostic and exposes data through standard HTTP requests and JSON responses, its Python ecosystem provides dedicated client implementations, most notably through pymatgen and the \texttt{mp-api} package [CITE]. These clients abstract the underlying API and translate retrieved data into structured scientific representations, including crystal structures and electronic structure data, which can subsequently be manipulated and analysed using the broader pymatgen ecosystem. This integration illustrates how shared data models and computational interfaces facilitate the development of scientific applications around established materials databases. While the underlying data remains accessible to applications written in other languages, equivalent access to the associated data models and computational functionality requires additional implementations or interoperability infrastructure.
+
+Beyond database access, interoperability between computational tools relies heavily on established materials data formats. Crystallographic Information Files (CIF) [CITE], VASP structure files (POSCAR/CONTCAR) [CITE], and atomistic coordinate formats such as XYZ [CITE] are widely used to exchange structural information between simulation packages, databases, and visualization tools. Support for these formats is consequently an important component of materials science libraries, allowing structures and associated metadata to be transferred between otherwise independent software environments. However, differences in format conventions, supported metadata, coordinate representations, and structural assumptions can introduce additional complexity when exchanging data. Libraries such as pymatgen and ASE address many of these challenges through format-specific parsers, serializers, and common internal representations. Providing comparable functionality in other programming environments requires not only implementing the relevant file formats, but also preserving their underlying scientific semantics.
+
+\subsection{Specialized Computational Libraries and Portable Scientific Computing}
+
+Beyond these general-purpose libraries, more specialized computational methods are frequently integrated into, or exposed through, higher-level materials science frameworks. Rather than independently implementing every underlying algorithm, packages such as pymatgen and ASE provide interfaces to dedicated scientific codes and libraries. Examples include spglib for crystallographic symmetry analysis [CITE], enumlib for enumerating symmetrically distinct configurations of disordered structures [CITE], and external electronic-structure codes accessed through ASE's calculator interfaces [CITE]. This layered architecture allows established scientific algorithms to be reused within broader computational workflows while maintaining consistent representations of materials data. It also illustrates the distinction between higher-level materials data abstractions and the specialized numerical implementations upon which more complex scientific operations depend.
+
+Recent developments in cross-platform compilation have created additional opportunities for making such computational functionality accessible beyond traditional scientific computing environments. In particular, WebAssembly (WASM) provides a compilation target through which implementations written in languages such as C, C++, and Rust can be executed within browser environments [CITE]. This enables existing computational implementations, or newly developed scientific kernels, to be exposed to JavaScript applications without requiring a conventional backend service. Depending on the computational workload and implementation, WebAssembly can provide performance approaching that of native execution, making it particularly relevant for computationally intensive operations. Together with the capabilities of modern JavaScript runtimes, these developments broaden the possibilities for implementing and distributing scientific software across different execution environments.
+
+Nevertheless, making scientific functionality available in a browser involves more than porting individual computational algorithms. Scientific applications also require suitable data representations, interfaces for manipulating these representations, and mechanisms for integrating different computational operations into coherent workflows. WebAssembly addresses the execution of compiled computational code, but does not inherently provide the higher-level scientific abstractions or data models required by materials science applications. These aspects must still be implemented or exposed through an appropriate application interface. Consequently, there remains a role for higher-level libraries that provide native integration with the target programming environment while allowing computationally intensive functionality to be incorporated through complementary technologies where appropriate.
+
+\subsection{Positioning of \texttt{matsci-lib}}
+
+Taken together, these developments highlight an opportunity for reusable computational materials science functionality within the JavaScript ecosystem. While existing materials science libraries provide mature representations and computational interfaces, their predominantly Python-based implementations limit their direct integration into JavaScript-native applications. Although language-independent APIs provide access to materials data, they do not necessarily expose the associated data models and computational functionality required for further processing and analysis. Conversely, WebAssembly provides a complementary mechanism for exposing lower-level computational implementations, but does not itself provide the higher-level materials data representations and interfaces required by scientific applications.
+
+Here, \texttt{matsci-lib} addresses this gap by providing a modular, JavaScript-native implementation of common materials data representations and computational operations. By supporting the parsing, generation, and manipulation of established materials data formats, alongside operations on atomic structures, the library provides a reusable computational foundation for JavaScript-based scientific applications. Its modular architecture allows individual capabilities to be incorporated independently, while its compatibility with browser and server-side JavaScript environments supports deployment across different application contexts. Rather than replacing established computational materials science libraries, \texttt{matsci-lib} aims to complement them by extending materials data processing and analysis into an ecosystem increasingly relevant to interactive scientific applications.
+
+\section{Software Architecture}
+\label{sec:software-architecture}
+
+\begin{figure}[t]
+  \centering
+  % inkscapelatex=false: keep the SVG's own text; needs --shell-escape and Inkscape on PATH
+  \includesvg[width=\linewidth, inkscapelatex=false]{figures/interface-design-figure}
+  \caption{Overview of \texttt{matsci-lib}. Supported formats are read into and written from a common \texttt{Structure} representation, on which the transformation and analysis routines operate.}
+  \label{fig:overview}
+\end{figure}
+
+\subsection{Implementation Environment}
+
+\texttt{matsci-lib} is implemented in TypeScript and distributed as an ECMAScript module (ESM) package through the Node.js package ecosystem. The choice of JavaScript as the target runtime is motivated primarily by its ubiquity across modern web development environments and its integration with browser-native APIs. Unlike Python-based scientific libraries, the implementation does not require a dedicated scientific computing runtime, allowing its functionality to be incorporated directly into existing JavaScript applications and development workflows.
+
+Although JavaScript is dynamically typed, modern JavaScript engines employ just-in-time (JIT) compilation and runtime optimization to achieve high execution performance. In particular, the V8 engine, used by Chromium-based browsers and Node.js, applies runtime profiling and optimization to frequently executed code paths. This makes JavaScript a viable environment for a broad range of scientific data processing and numerical operations, particularly when combined with efficient data representations and appropriate memory management. For operations requiring specialized computational implementations, the JavaScript ecosystem also provides interoperability with WebAssembly, allowing selected functionality to be executed through compiled modules.
+
+\subsection{Modular Design and Dependency Management}
+
+The library is organized into functionally distinct modules, separating materials data representations and computational operations according to their respective responsibilities. These include modules for input/output operations, structural representations, lattice geometry, symmetry, atomic sites, chemical species, volumetric data, matrix operations, physical units, and periodic table reference data. This separation provides a consistent internal organization while allowing individual capabilities to be developed, maintained, and consumed independently.
+
+The package is designed to support granular imports and tree-shaking through its modular structure and ECMAScript module distribution. Rather than requiring applications to import the complete library, individual functionality can be incorporated independently, allowing bundlers to exclude unused code during the application build process. This is particularly relevant for browser-based applications, where reducing the amount of JavaScript distributed to the client can improve loading performance and reduce unnecessary resource consumption.
+
+Dependency management follows a deliberately conservative approach, minimizing reliance on external runtime packages. Functionality is implemented directly where practical, while external dependencies are introduced where they provide established or specialized capabilities. For example, XML parsing functionality is provided through \texttt{txml}, while crystallographic symmetry functionality incorporates the WebAssembly-based \texttt{moyo-wasm} implementation. Development tooling, including testing, documentation generation, linting, and build infrastructure, is maintained separately from runtime dependencies. This separation limits the additional dependencies imposed on consuming applications while retaining a comprehensive development environment.
+
+\subsection{Runtime and Build Infrastructure}
+
+The library is designed to operate across browser and server-side JavaScript environments. Its implementation avoids requiring a Python runtime or dedicated backend service for the supported data processing and structural operations. This allows the same computational interfaces to be reused across interactive browser applications, server-side processing environments, and other JavaScript-based tooling.
+
+The project uses Vite as its build infrastructure, with TypeScript providing static type checking and compile-time validation. The package is distributed as an ECMAScript module, supporting integration with contemporary JavaScript bundlers and development environments. Its modular exports allow consuming applications to incorporate selected functionality without requiring a monolithic runtime dependency.
+
+Where computational functionality is provided through WebAssembly, the build infrastructure also supports the integration of compiled modules into browser-compatible applications. This provides a mechanism for combining JavaScript-native data representations and interfaces with specialized computational implementations where appropriate.
+
+\subsection{Testing and Development Infrastructure}
+
+Correctness and maintainability are important considerations for scientific software, where implementation errors can propagate into subsequent calculations and potentially affect scientific conclusions. The development infrastructure therefore incorporates automated testing, static analysis, and performance evaluation as part of the software development process.
+
+Unit and integration testing are implemented using Vitest, covering the library's individual modules and their interactions. TypeScript type checking and ESLint provide complementary static validation, helping identify type inconsistencies, implementation errors, and violations of established coding conventions. Test coverage is also supported through the V8 coverage provider, allowing the extent of automated test execution to be assessed.
+
+In addition to functional testing, the project includes a benchmarking infrastructure for evaluating the execution performance of selected operations. These benchmarks provide a basis for identifying computational bottlenecks and assessing the effects of implementation changes. API documentation is generated using TypeDoc, providing programmatic documentation of the library's public interfaces and facilitating its integration by external developers.
+
+Together, these components provide a development environment intended to support the reproducibility, maintainability, and continued extension of the library.
+
+
+
+\section{Use Cases}
+\label{sec:use-cases}
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+
+\printbibliography
+\end{document}

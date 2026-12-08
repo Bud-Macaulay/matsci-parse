@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="1189mm"
+   height="841mm"
+   viewBox="0 0 1189 841"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   sodipodi:docname="main-inkscape.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="true"
+     showguides="true"
+     inkscape:zoom="0.71163793"
+     inkscape:cx="765.13628"
+     inkscape:cy="-35.130224"
+     inkscape:window-width="2560"
+     inkscape:window-height="1358"
+     inkscape:window-x="2560"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <inkscape:grid
+       type="xygrid"
+       id="grid3989"
+       dotted="false"
+       snapvisiblegridlinesonly="true"
+       spacingx="0.99999997"
+       spacingy="0.99999997"
+       originx="0"
+       originy="0"
+       units="mm" />
+  </sodipodi:namedview>
+  <defs
+     id="defs2">
+    <linearGradient
+       id="linearGradient20156"
+       inkscape:swatch="solid">
+      <stop
+         style="stop-color:#d5ffe6;stop-opacity:1;"
+         offset="0"
+         id="stop20154" />
+    </linearGradient>
+    <marker
+       style="overflow:visible"
+       id="marker16784"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="TriangleStart"
+       markerWidth="3.46"
+       markerHeight="4"
+       viewBox="0 0 5.3244081 6.1553851"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.5)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         id="path16782" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="TriangleStart"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="TriangleStart"
+       markerWidth="3.46"
+       markerHeight="4"
+       viewBox="0 0 5.3244081 6.1553851"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.5)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         id="path135" />
+    </marker>
+    <rect
+       x="672.75589"
+       y="257.00787"
+       width="204.09448"
+       height="60.472439"
+       id="rect11964" />
+    <marker
+       style="overflow:visible"
+       id="TriangleStart-4"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="TriangleStart"
+       markerWidth="3.46"
+       markerHeight="4"
+       viewBox="0 0 5.3244081 6.1553851"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.5)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         id="path135-8" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="marker16784-1"
+       refX="0"
+       refY="0"
+       orient="auto-start-reverse"
+       inkscape:stockid="TriangleStart"
+       markerWidth="3.46"
+       markerHeight="4"
+       viewBox="0 0 5.3244081 6.1553851"
+       inkscape:isstock="true"
+       inkscape:collect="always"
+       preserveAspectRatio="xMidYMid">
+      <path
+         transform="scale(0.5)"
+         style="fill:context-stroke;fill-rule:evenodd;stroke:context-stroke;stroke-width:1pt"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         id="path16782-2" />
+    </marker>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="mix-blend-mode:multiply;fill:#ebf2f9;fill-opacity:1;stroke:#000000;stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
+       id="rect111"
+       width="75.027908"
+       height="115.0008"
+       x="15.262232"
+       y="20.000137"
+       transform="matrix(1,0,-0.00374379,0.99999299,0,0)"
+       ry="3.0000231" />
+    <text
+       xml:space="preserve"
+       style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+       x="14.531466"
+       y="14.931098"
+       id="text1707"><tspan
+         id="tspan1705"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+         x="14.531466"
+         y="14.931098"
+         sodipodi:role="line">matsci-lib</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+       x="33.355751"
+       y="17.59524"
+       id="text3993"><tspan
+         sodipodi:role="line"
+         id="tspan3991"
+         style="stroke-width:0.264583;fill:#333333;fill-opacity:1"></tspan></text>
+    <rect
+       style="fill:#455eaf;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       id="rect10835"
+       width="54.824932"
+       height="27.411983"
+       x="-62.412468"
+       y="2.5880117"
+       ry="3.3418972" />
+    <rect
+       style="fill:#455eaf;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       id="rect10835-5"
+       width="54.824932"
+       height="27.411983"
+       x="-62.412468"
+       y="35"
+       ry="3.3418972" />
+    <text
+       xml:space="preserve"
+       style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+       x="17.503071"
+       y="42.931095"
+       id="text1707-6"><tspan
+         id="tspan1705-7"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+         x="17.503071"
+         y="42.931095"
+         sodipodi:role="line">Structure file formats</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.274818;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3"
+       width="13.849439"
+       height="8.7251825"
+       x="53.25304"
+       y="45.250088"
+       ry="1.0637196" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="54.457172"
+       y="52.041473"
+       id="text10947"><tspan
+         sodipodi:role="line"
+         id="tspan10945"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="54.457172"
+         y="52.041473">CIF</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.292378;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-9"
+       width="15.707623"
+       height="8.7076216"
+       x="18.086786"
+       y="45.258869"
+       ry="1.0615786" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05402px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="18.692904"
+       y="52.85429"
+       id="text10947-1"
+       transform="scale(1.0164287,0.98383687)"><tspan
+         sodipodi:role="line"
+         id="tspan10945-27"
+         style="font-size:7.05402px;fill:#333333;fill-opacity:1;stroke-width:0"
+         x="18.692904"
+         y="52.85429">XYZ</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.292378;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-9-0"
+       width="15.707623"
+       height="8.7076225"
+       x="35.67432"
+       y="45.258869"
+       ry="1.0615788" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="36.729237"
+       y="52.041473"
+       id="text10947-1-9"><tspan
+         sodipodi:role="line"
+         id="tspan10945-27-3"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="36.729237"
+         y="52.041473">XSF</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.292378;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-9-0-6"
+       width="15.707623"
+       height="8.7076216"
+       x="68.973579"
+       y="45.258869"
+       ry="1.0615788" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="69.47039"
+       y="52.039749"
+       id="text10947-1-9-0"><tspan
+         sodipodi:role="line"
+         id="tspan10945-27-3-6"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="69.47039"
+         y="52.039749">PDB</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.411296;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-5"
+       width="31.513786"
+       height="8.5887041"
+       x="18.146212"
+       y="55.905827"
+       ry="1.047081" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="18.879038"
+       y="62.628971"
+       id="text10947-6"><tspan
+         sodipodi:role="line"
+         id="tspan10945-2"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="18.879038"
+         y="62.628971">POSCAR</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.342331;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-9-0-6-8"
+       width="21.657675"
+       height="8.6576691"
+       x="51.624313"
+       y="55.871346"
+       ry="1.0554886" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="53.27713"
+       y="62.628975"
+       id="text10947-1-9-0-7"><tspan
+         sodipodi:role="line"
+         id="tspan10945-27-3-6-9"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="53.27713"
+         y="62.628975">JSON</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0.264583"
+       x="18.366611"
+       y="109.30173"
+       id="text1707-6-2-0"><tspan
+         id="tspan1705-7-0-3"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+         x="18.366611"
+         y="109.30173"
+         sodipodi:role="line">Ecosystem</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.418345;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-2-6"
+       width="32.629925"
+       height="8.5816555"
+       x="17.91206"
+       y="123.1468"
+       ry="1.0462217" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="17.83123"
+       y="132.44695"
+       id="text10947-3-1"
+       transform="scale(1.0271564,0.97356157)"><tspan
+         sodipodi:role="line"
+         id="tspan10945-7-0"
+         style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0"
+         x="17.83123"
+         y="132.44695">pymatgen</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.292816;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-2-6-0"
+       width="15.755455"
+       height="8.7071838"
+       x="52.485065"
+       y="123.08404"
+       ry="1.0615253" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="53.448483"
+       y="129.86642"
+       id="text10947-3-1-6"><tspan
+         sodipodi:role="line"
+         id="tspan10945-7-0-1"
+         style="fill:#333333;fill-opacity:1;stroke-width:0"
+         x="53.448483"
+         y="129.86642">ASE</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.324528;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-2-6-0-5"
+       width="19.410231"
+       height="8.681448"
+       x="17.86515"
+       y="112.50568"
+       ry="1.0583878" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="18.250612"
+       y="121.55421"
+       id="text10947-3-1-6-5"
+       transform="scale(1.0184133,0.98191962)"><tspan
+         sodipodi:role="line"
+         id="tspan10945-7-0-1-4"
+         style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0"
+         x="18.250612"
+         y="121.55421">AiiDA</tspan></text>
+    <rect
+       style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.457715;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       id="rect10835-3-9-0-8-6"
+       width="39.206715"
+       height="8.5497255"
+       x="39.254002"
+       y="112.57155"
+       ry="1.042329" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+       x="39.485302"
+       y="121.15558"
+       id="text10947-1-9-9-3"
+       transform="scale(1.0160927,0.98416217)"><tspan
+         sodipodi:role="line"
+         id="tspan10945-27-3-7-2"
+         style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0"
+         x="39.485302"
+         y="121.15558">OPTIMADE</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0.264583"
+       x="17.503071"
+       y="76.162704"
+       id="text1707-6-2"><tspan
+         id="tspan1705-7-0"
+         style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+         x="17.503071"
+         y="76.162704"
+         sodipodi:role="line">Simulation Codes</tspan></text>
+    <g
+       id="g14502"
+       transform="translate(-97.484668,3.4692816)">
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.411769;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         id="rect10835-3-9-5"
+         width="31.588234"
+         height="8.5882311"
+         x="116.43217"
+         y="75.246696"
+         ry="1.0470234" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+         x="117.7586"
+         y="82.062622"
+         id="text10947-1-92"><tspan
+           sodipodi:role="line"
+           id="tspan10945-27-2"
+           style="fill:#333333;fill-opacity:1;stroke-width:0"
+           x="117.7586"
+           y="82.062622">FHI-aims</tspan></text>
+    </g>
+    <g
+       id="g14497"
+       transform="translate(-98.224679,2.3513474)">
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.317487;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         id="rect10835-3-5-9"
+         width="18.574894"
+         height="8.6825132"
+         x="150.71254"
+         y="76.31749"
+         ry="1.0585177" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+         x="152.68433"
+         y="82.35408"
+         id="text10947-6-4"><tspan
+           sodipodi:role="line"
+           id="tspan10945-2-7"
+           style="fill:#333333;fill-opacity:1;stroke-width:0"
+           x="152.68433"
+           y="82.35408">vasp</tspan></text>
+    </g>
+    <g
+       id="g14593"
+       transform="translate(-98.518752,1.7274686)">
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.274917;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         id="rect10835-3-2"
+         width="13.859583"
+         height="8.7250834"
+         x="118.29185"
+         y="87.507584"
+         ry="1.0637076" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+         x="120.10912"
+         y="93.666748"
+         id="text10947-3"><tspan
+           sodipodi:role="line"
+           id="tspan10945-7"
+           style="fill:#333333;fill-opacity:1;stroke-width:0"
+           x="120.10912"
+           y="93.666748">QE</tspan></text>
+    </g>
+    <g
+       id="g14598"
+       transform="translate(-99.250089,1.3550263)">
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.430117;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         id="rect10835-3-9-0-6-8-8"
+         width="34.539722"
+         height="8.5698824"
+         x="134.82278"
+         y="87.957626"
+         ry="1.0447865" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+         x="136.08501"
+         y="94.671356"
+         id="text10947-1-9-0-7-4"><tspan
+           sodipodi:role="line"
+           id="tspan10945-27-3-6-9-5"
+           style="fill:#333333;fill-opacity:1;stroke-width:0"
+           x="136.08501"
+           y="94.671356">CRYSTAL</tspan></text>
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:9.87778px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke:#808080;stroke-width:0;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       x="23.021509"
+       y="29.903536"
+       id="text11462"><tspan
+         sodipodi:role="line"
+         id="tspan11460"
+         style="font-size:9.87778px;fill:#000000;fill-opacity:1;stroke-width:0;stroke-dasharray:none"
+         x="23.021509"
+         y="29.903536">Read &amp; Write</tspan></text>
+    <rect
+       style="mix-blend-mode:multiply;fill:#ecf9ee;fill-opacity:1;stroke:#aaffcc;stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
+       id="rect111-6"
+       width="134.60867"
+       height="105.00284"
+       x="245.63499"
+       y="30.000811"
+       transform="matrix(1,0,-0.00735633,0.99997294,0,0)"
+       ry="3.1344104" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:9.87778px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke:#808080;stroke-width:0;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+       x="250.24738"
+       y="40"
+       id="text11462-3"><tspan
+         sodipodi:role="line"
+         id="tspan11460-9"
+         style="font-size:9.87778px;fill:#000000;fill-opacity:1;stroke-width:0;stroke-dasharray:none"
+         x="250.24738"
+         y="40">Transformation &amp; analysis</tspan></text>
+    <rect
+       style="mix-blend-mode:multiply;fill:#ebf2f9;fill-opacity:1;stroke:#000000;stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
+       id="rect111-7"
+       width="75.060349"
+       height="37.972664"
+       x="130.68617"
+       y="56.478489"
+       transform="matrix(1,0,-0.01134303,0.99993567,0,0)"
+       ry="1.525241" />
+    <g
+       id="g18685"
+       transform="translate(9.4444579,0.94292647)">
+      <g
+         id="g18673"
+         transform="translate(13.555201,20.475799)">
+        <rect
+           style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.352519;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+           id="rect10835-3-2-6-0-5-7"
+           width="22.992891"
+           height="8.647481"
+           x="134.00745"
+           y="49.933792"
+           ry="1.0542468" />
+        <text
+           xml:space="preserve"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+           x="132.34663"
+           y="57.778404"
+           id="text10947-3-1-6-5-2"
+           transform="scale(1.0184133,0.98191962)"><tspan
+             sodipodi:role="line"
+             id="tspan10945-7-0-1-4-7"
+             style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0"
+             x="132.34663"
+             y="57.778404">Lattice</tspan></text>
+      </g>
+      <g
+         id="g18668"
+         transform="translate(0.44826218,21.215486)">
+        <rect
+           style="fill:#ffffff;fill-opacity:1;stroke:#808080;stroke-width:0.512957;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+           id="rect10835-3-9-0-8-6-2"
+           width="49.605236"
+           height="8.4870434"
+           x="133.80821"
+           y="59.861824"
+           ry="1.034687" />
+        <text
+           xml:space="preserve"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0;stroke-dasharray:none;paint-order:stroke fill markers"
+           x="132.73239"
+           y="67.49884"
+           id="text10947-1-9-9-3-6"
+           transform="scale(1.0160927,0.98416217)"><tspan
+             sodipodi:role="line"
+             id="tspan10945-27-3-7-2-1"
+             style="font-size:7.05556px;fill:#333333;fill-opacity:1;stroke-width:0"
+             x="132.73239"
+             y="67.49884">Sites / Species</tspan></text>
+      </g>
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:9.87778px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke:#808080;stroke-width:0;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers"
+         x="139.01656"
+         y="65.903534"
+         id="text11462-6"><tspan
+           sodipodi:role="line"
+           id="tspan11460-5"
+           style="font-size:9.87778px;fill:#000000;fill-opacity:1;stroke-width:0;stroke-dasharray:none"
+           x="139.01656"
+           y="65.903534">Structure</tspan></text>
+    </g>
+    <text
+       xml:space="preserve"
+       transform="scale(0.26458333)"
+       id="text11962"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:32px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';white-space:pre;shape-inside:url(#rect11964);display:inline;fill:#000000;fill-opacity:1;stroke:#808080;stroke-width:0;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke fill markers" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleStart);marker-end:url(#marker16784)"
+       d="m 94.999997,74.999998 c 29.999993,0 29.999993,0 29.999993,0"
+       id="path15089" />
+    <path
+       style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-start:url(#TriangleStart-4);marker-end:url(#marker16784-1)"
+       d="m 209.99999,74.999998 c 29.99999,0 29.99999,0 29.99999,0"
+       id="path15089-9" />
+    <g
+       id="g22285"
+       transform="translate(-0.19983478)">
+      <text
+         xml:space="preserve"
+         style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="250"
+         y="50.479794"
+         id="text1707-6-0"><tspan
+           id="tspan1705-7-8"
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+           x="250"
+           y="50.479794"
+           sodipodi:role="line">Symmetry</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="250.18604"
+         y="57.621475"
+         id="text1707-6-0-6"><tspan
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+           x="250.18604"
+           y="57.621475"
+           sodipodi:role="line"
+           id="tspan20094">space groups (moyo),  BZ &amp; k-paths etc.</tspan></text>
+    </g>
+    <g
+       id="g22279"
+       transform="translate(-5.6784375e-6,-1.2632671)">
+      <text
+         xml:space="preserve"
+         style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="249.36609"
+         y="69.931099"
+         id="text1707-6-0-8"><tspan
+           id="tspan1705-7-8-5"
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+           x="249.36609"
+           y="69.931099"
+           sodipodi:role="line">Transformations</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="249.98621"
+         y="75.677513"
+         id="text1707-6-0-6-1"><tspan
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+           x="249.98621"
+           y="75.677513"
+           sodipodi:role="line"
+           id="tspan20094-9">supercells, slabs, strain etc.</tspan></text>
+    </g>
+    <g
+       id="g22273"
+       transform="translate(-0.34796772,0.27456729)">
+      <text
+         xml:space="preserve"
+         style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="250"
+         y="85"
+         id="text1707-6-0-8-0"><tspan
+           id="tspan1705-7-8-5-9"
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+           x="250"
+           y="85"
+           sodipodi:role="line">Geometry</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="250.25424"
+         y="92.141678"
+         id="text1707-6-0-6-1-8"><tspan
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+           x="250.25424"
+           y="92.141678"
+           sodipodi:role="line"
+           id="tspan20094-9-4">neighbours, distances, angles, dihedral etc.</tspan></text>
+    </g>
+    <g
+       id="g22267"
+       transform="translate(0,-0.07322591)">
+      <text
+         xml:space="preserve"
+         style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="249.78294"
+         y="103.53583"
+         id="text1707-6-0-8-0-6"><tspan
+           id="tspan1705-7-8-5-9-3"
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+           x="249.78294"
+           y="103.53583"
+           sodipodi:role="line">Properties</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="250.10747"
+         y="110.67751"
+         id="text1707-6-0-6-1-8-8"><tspan
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+           x="250.10747"
+           y="110.67751"
+           sodipodi:role="line"
+           id="tspan20094-9-4-1">X-ray &amp; neutron diffraction, ewald summation etc.</tspan></text>
+    </g>
+    <g
+       id="g22261"
+       transform="translate(-6.9138369e-6,-1.8851838)">
+      <text
+         xml:space="preserve"
+         style="font-size:7.05556px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="249.61758"
+         y="123.53583"
+         id="text1707-6-0-8-0-6-8"><tspan
+           id="tspan1705-7-8-5-9-3-5"
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.05556px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#000000;fill-opacity:1;stroke-width:0.264583"
+           x="249.61758"
+           y="123.53583"
+           sodipodi:role="line">Optimisation</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:5.64444px;fill:#ebf2f9;fill-opacity:1;stroke-width:0.264583"
+         x="249.82635"
+         y="130.67751"
+         id="text1707-6-0-6-1-8-8-0"><tspan
+           style="font-style:italic;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:'Liberation Sans';-inkscape-font-specification:'Liberation Sans';fill:#333333;fill-opacity:1;stroke-width:0.264583"
+           x="249.82635"
+           y="130.67751"
+           sodipodi:role="line"
+           id="tspan20094-9-4-1-3">FIRE, L-BFGS, CG, Nudged elastic bands, etc.</tspan></text>
+    </g>
+  </g>
+</svg>

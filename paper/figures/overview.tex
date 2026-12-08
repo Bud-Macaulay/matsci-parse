@@ -1,0 +1,108 @@
+% Architecture overview figure. Build: latexmk -pdf overview.tex -> overview.pdf
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{libertine}
+\usepackage[T1]{fontenc}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{positioning,fit,backgrounds,calc,arrows.meta}
+
+\definecolor{accent}{HTML}{2F5D8A}
+\definecolor{iotint}{HTML}{EEF2F7}
+\definecolor{antint}{HTML}{EEF4EC}
+\definecolor{coretint}{HTML}{F4F1EA}
+\definecolor{ink}{HTML}{2B2B2B}
+\definecolor{muted}{HTML}{6B6B6B}
+
+% format chips: solid = read + write, dashed = read only
+\newtcbox{\chip}{on line, colback=white, colframe=muted!60, boxrule=0.4pt,
+  arc=1.5pt, boxsep=0pt, left=2.5pt, right=2.5pt, top=1pt, bottom=1pt,
+  fontupper=\footnotesize\sffamily\color{ink}\strut}
+\newtcbox{\rchip}{on line, enhanced, colback=white, frame hidden,
+  borderline={0.5pt}{0pt}{muted!80, dash pattern=on 1.5pt off 1pt},
+  arc=1.5pt, boxsep=0pt, left=2.5pt, right=2.5pt, top=1pt, bottom=1pt,
+  fontupper=\footnotesize\sffamily\color{ink}\strut}
+
+\begin{document}
+\sffamily
+\begin{tikzpicture}[
+  font=\sffamily\color{ink},
+  group/.style={rounded corners=3pt, inner sep=6pt, align=left, anchor=north west},
+  ghead/.style={font=\sffamily\bfseries\small, color=ink},
+  item/.style={align=left, text width=#1, font=\footnotesize\sffamily, inner sep=0pt},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=muted},
+  darr/.style={{Stealth[length=5pt]}-{Stealth[length=5pt]}, line width=0.9pt, color=muted},
+]
+
+% ---------------- left: read / write ----------------
+\node[item=6.3cm, anchor=north west] (io) at (0,0) {%
+  {\bfseries\small Read / write}\\[4pt]
+  {\color{muted}Structures}\\[1pt]
+  \chip{CIF} \chip{POSCAR} \chip{XYZ} \chip{XSF} \chip{PDB} \chip{GRO} \chip{JSON}\\[4pt]
+  {\color{muted}Simulation codes}\\[1pt]
+  \chip{pw.in} \rchip{pw.xml} \chip{FHI-aims} \chip{INCAR} \chip{KPOINTS}\\[2pt]
+  \rchip{vasprun.xml} \chip{CRYSTAL d3}\\[4pt]
+  {\color{muted}Volumetric \& phonons}\\[1pt]
+  \rchip{cube} \rchip{CHGCAR} \chip{phonopy band.yaml} \rchip{matdyn}\\[4pt]
+  {\color{muted}Pseudopotentials}\\[1pt]
+  \chip{UPF} \chip{PSML} \chip{PSP8} \chip{FHI} \chip{GTH}\\[4pt]
+  {\color{muted}Ecosystem}\\[1pt]
+  \chip{OPTIMADE} \chip{pymatgen} \chip{ASE} \chip{AiiDA}\\[6pt]
+  {\scriptsize\color{muted}\chip{\scriptsize abc} read + write\quad \rchip{\scriptsize abc} read only}
+};
+
+% ---------------- centre: data model ----------------
+\node[draw=accent, line width=1pt, fill=accent!10, rounded corners=4pt,
+      minimum width=3.4cm, inner sep=6pt, align=center, anchor=west]
+  (struct) at ($(io.east)+(1.0,0.35)$) {%
+  {\bfseries\large\color{accent}Structure}\\[5pt]
+  \tcbox[on line, colback=white, colframe=accent!50, boxrule=0.4pt, arc=1.5pt,
+         boxsep=1pt, tcbox width=forced center, width=2.6cm, fontupper=\footnotesize\sffamily]{Lattice}\\[2pt]
+  \tcbox[on line, colback=white, colframe=accent!50, boxrule=0.4pt, arc=1.5pt,
+         boxsep=1pt, tcbox width=forced center, width=2.6cm, fontupper=\footnotesize\sffamily]{Sites / Species}
+};
+\node[item=3.4cm, align=center, below=6pt of struct, text=muted] (models) {%
+  also: k-points, volumetric data,\\ phonons, pseudopotentials};
+
+% ---------------- right: analysis ----------------
+\node[item=5.2cm, anchor=north west] (an) at ($(struct.east |- io.north)+(1.0,0)$) {%
+  {\bfseries\small Transformations \& analysis}\\[4pt]
+  {\color{muted}Symmetry}\\[1pt]
+  space groups (spglib), standardisation,\\ Brillouin zone \& k-paths (SeeK-path)\\[4pt]
+  {\color{muted}Transformations}\\[1pt]
+  supercells, slabs, strain,\\ cell reduction (Niggli, Minkowski, LLL)\\[4pt]
+  {\color{muted}Geometry}\\[1pt]
+  neighbours, distances, angles\\[4pt]
+  {\color{muted}Properties}\\[1pt]
+  X-ray \& neutron diffraction, Ewald sums\\[4pt]
+  {\color{muted}Optimisation}\\[1pt]
+  FIRE, L-BFGS, CG, NEB, EOS fitting
+};
+
+% group backgrounds
+\begin{scope}[on background layer]
+  \node[fill=iotint, rounded corners=4pt, inner sep=7pt, fit=(io)] (iobg) {};
+  \node[fill=antint, rounded corners=4pt, inner sep=7pt, fit=(an)] (anbg) {};
+\end{scope}
+
+% arrows
+\draw[darr] (iobg.east |- struct.west) -- (struct.west);
+\draw[darr] (struct.east) -- (anbg.west |- struct.east);
+
+% ---------------- base: core ----------------
+\path let \p1=(iobg.west), \p2=(anbg.east) in
+  node[fill=coretint, rounded corners=4pt, inner sep=6pt, anchor=north west,
+       minimum width=\x2-\x1, text width=\x2-\x1-12pt, align=left,
+       font=\footnotesize\sffamily]
+  (core) at ($(iobg.south west)+(0,-0.35)$) {%
+  {\bfseries\small Core}\quad
+  dense linear algebra (LU, Cholesky, eigen, HNF)\enspace$\cdot$\enspace
+  periodic-table data\enspace$\cdot$\enspace space-group tables\enspace$\cdot$\enspace units};
+
+% ---------------- outer frame: delivery ----------------
+\node[draw=muted!50, line width=0.6pt, rounded corners=6pt, inner sep=9pt,
+      fit=(iobg)(anbg)(core)(models), yshift=6pt, inner ysep=12pt] (frame) {};
+\node[anchor=west, font=\sffamily\bfseries] at ($(frame.north west)+(9pt,-11pt)$) {matsci-lib};
+\node[anchor=east, font=\footnotesize\sffamily, text=muted]
+  at ($(frame.north east)+(-9pt,-11pt)$) {TypeScript\enspace$\cdot$\enspace tree-shakeable ESM\enspace$\cdot$\enspace browser \& Node\enspace$\cdot$\enspace REST API};
+
+\end{tikzpicture}
+\end{document}
