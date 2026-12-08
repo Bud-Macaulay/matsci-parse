@@ -19,6 +19,7 @@ export * from "./ase";
 export * from "./pymatgen";
 export * from "./vasprun";
 export * from "./vasp";
+export * from "./chgcar";
 
 export {
   parseStructure,
