@@ -1,5 +1,7 @@
 export * from "./applyTransformationBasis";
 export * from "./applyStrain";
+export * from "./strainBetween";
+export * from "./latticeCorrespondence";
 export * from "./perturb";
 export * from "./canonicalize";
 export * from "./hashStructure";
