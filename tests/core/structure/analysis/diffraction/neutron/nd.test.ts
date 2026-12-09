@@ -2,6 +2,12 @@ import { describe, it, expect } from "vitest";
 import { Structure } from "@/core/structure/structure";
 import { replaceSite } from "@/core/structure/operations/sites/replaceSite";
 import { calculateNdPattern, NdOptions } from "@/core/structure/analysis/diffraction/neutron/neutron";
+import { calculateXrdPattern } from "@/core/structure/analysis/diffraction/xrd/xrd";
+import { TWO_THETA_TOL } from "@/core/structure/analysis/diffraction/constants";
+import {
+  getNeutronScatteringLength,
+  getNeutronScatteringLengthImaginary,
+} from "@/core/data/periodictable/neutronScattering";
 import { LiFePO4, Li10GeP2S12 } from "../xrd/teststrings/structures";
 import { csCl as CsCl, graphite as Graphite } from "../../../../../fixtures/structures";
 import {
@@ -92,5 +98,52 @@ describe("calculateNdPattern pymatgen parity", () => {
     const structure = replaceSite(CsCl, 0, { ...CsCl.sites[0], species: { symbol: "Cm" } });
 
     expect(() => calculateNdPattern(structure)).toThrow(/no scattering coefficients for Cm/);
+  });
+});
+
+describe("calculateNdPattern against the kinematic theory", () => {
+  // CsCl structure with Gd on the Cs site: F(100) = b_Gd - b_Cl, F(110) = b_Gd + b_Cl,
+  // so I(100) / I(110) = (6 |F(100)|^2 L(100)) / (12 |F(110)|^2 L(110)), L = 1 / (sin^2 theta cos theta).
+  const gdCl = replaceSite(CsCl, 0, { ...CsCl.sites[0], species: { symbol: "Gd" } });
+  const a = 4.209;
+  const wavelength = 1.54184;
+  const lorentz = (d: number) => {
+    const theta = Math.asin(wavelength / (2 * d));
+    return 1 / (Math.sin(theta) ** 2 * Math.cos(theta));
+  };
+
+  function expectedRatio(bGd: [number, number]) {
+    const bCl = getNeutronScatteringLength("Cl") as number;
+    const f100 = (bGd[0] - bCl) ** 2 + bGd[1] ** 2;
+    const f110 = (bGd[0] + bCl) ** 2 + bGd[1] ** 2;
+    return (6 * f100 * lorentz(a)) / (12 * f110 * lorentz(a / Math.SQRT2));
+  }
+
+  it("uses the complex scattering length of Gd by default", () => {
+    const bGd: [number, number] = [
+      getNeutronScatteringLength("Gd") as number,
+      getNeutronScatteringLengthImaginary("Gd"),
+    ];
+    const pattern = calculateNdPattern(gdCl);
+
+    expect(bGd[1]).toBe(-13.82);
+    expect(pattern.intensities[0] / pattern.intensities[1]).toBeCloseTo(expectedRatio(bGd), 10);
+  });
+
+  it("uses only the real part when complexScatteringLengths is false", () => {
+    const real = getNeutronScatteringLength("Gd") as number;
+    const pattern = calculateNdPattern(gdCl, { complexScatteringLengths: false });
+
+    expect(pattern.intensities[0] / pattern.intensities[1]).toBeCloseTo(expectedRatio([real, 0]), 10);
+  });
+
+  it("keeps the peaks at least TWO_THETA_TOL apart, in order", () => {
+    for (const structure of [LiFePO4, Li10GeP2S12, Graphite]) {
+      for (const pattern of [calculateNdPattern(structure), calculateXrdPattern(structure)]) {
+        for (let i = 1; i < pattern.twoTheta.length; i++) {
+          expect(pattern.twoTheta[i] - pattern.twoTheta[i - 1]).toBeGreaterThanOrEqual(TWO_THETA_TOL);
+        }
+      }
+    }
   });
 });

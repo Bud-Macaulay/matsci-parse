@@ -2,7 +2,10 @@ import { reciprocalLatticeCrystallographic } from "../../../../lattice/reciproca
 import { isHexagonal } from "../../../../lattice/properties/isHexagonal";
 import { Structure } from "../../../structure";
 import { scatterers, type DisorderedStructure } from "../../../disordered";
-import { getNeutronScatteringLength } from "../../../../data/periodictable/neutronScattering";
+import {
+  getNeutronScatteringLength,
+  getNeutronScatteringLengthImaginary,
+} from "../../../../data/periodictable/neutronScattering";
 import { MillerFamily, getUniqueFamilies } from "../uniqueFamilies";
 import { pointsInSphere, twoThetaRangeToRadii } from "../reciprocalPoints";
 import { SCALED_INTENSITY_TOL, TWO_THETA_TOL } from "../constants";
@@ -17,6 +20,12 @@ export interface NdOptions {
   scaled?: boolean;
   /** Debye-Waller factors keyed by element symbol. Defaults to {}. */
   debyeWallerFactors?: Readonly<Record<string, number>>;
+  /**
+   * Use the complex scattering lengths of strong absorbers (B, Cd, Sm, Eu,
+   * Gd, ...; Sears 1992). Defaults to true; false uses the real parts only,
+   * as pymatgen does.
+   */
+  complexScatteringLengths?: boolean;
 }
 
 /** A calculated powder neutron diffraction pattern. */
@@ -33,6 +42,7 @@ export interface NdPattern {
 
 interface ExpandedSite {
   length: number;
+  lengthImaginary: number;
   occu: number;
   dw: number;
   fx: number;
@@ -43,6 +53,7 @@ interface ExpandedSite {
 function expandSites(
   structure: Structure | DisorderedStructure,
   debyeWallerFactors: Readonly<Record<string, number>>,
+  complex: boolean,
 ): ExpandedSite[] {
   return scatterers(structure).map((site) => {
     const symbol = site.symbol;
@@ -56,6 +67,9 @@ function expandSites(
 
     return {
       length,
+      lengthImaginary: complex
+        ? getNeutronScatteringLengthImaginary(symbol)
+        : 0,
       occu: site.occupancy,
       dw: debyeWallerFactors[symbol] ?? 0,
       fx: site.frac[0],
@@ -70,8 +84,10 @@ function expandSites(
  * Ports pymatgen's NDCalculator (De Graef & McHenry, ch. 13): the same
  * limiting-sphere Bragg formalism as XRD, but with constant coherent
  * scattering lengths instead of s-dependent X-ray factors and without the
- * polarization term of the Lorentz correction. Peak merging uses pymatgen's
- * sequential within-tolerance search. Symmetry refinement (pymatgen's
+ * polarization term of the Lorentz correction. The scattering lengths of
+ * strong absorbers are complex (see `complexScatteringLengths`). Reflections
+ * closer than TWO_THETA_TOL in two-theta are merged into one peak, as in
+ * {@link calculateXrdPattern}. Symmetry refinement (pymatgen's
  * symprec) is not applied; pass a refined structure if needed.
  *
  * @param structure - Crystal structure with lattice basis rows in angstroms.
@@ -90,12 +106,13 @@ export function calculateNdPattern(
       : options.twoThetaRange;
   const scaled = options?.scaled ?? true;
   const debyeWallerFactors = options?.debyeWallerFactors ?? {};
+  const complex = options?.complexScatteringLengths ?? true;
 
   const DEG = 180 / Math.PI;
 
   const [minR, maxR] = twoThetaRangeToRadii(range, wavelength);
 
-  const sites = expandSites(structure, debyeWallerFactors);
+  const sites = expandSites(structure, debyeWallerFactors, complex);
   const hex = isHexagonal(structure.lattice);
   const recip = reciprocalLatticeCrystallographic(structure.lattice);
   const points = pointsInSphere(structure.lattice, recip, maxR, minR);
@@ -103,30 +120,35 @@ export function calculateNdPattern(
   interface Peak {
     intensity: number;
     hkls: number[][];
+    twoTheta: number;
     d: number;
   }
 
-  // Sequential merge: each point joins the first peak within TWO_THETA_TOL.
-  const keys: number[] = [];
-  const peaks = new Map<number, Peak>();
+  // Reflections come sorted by |g|, so by two-theta: one within TWO_THETA_TOL of
+  // the previous reflection joins its peak (a close pair is never split).
+  const peaks: Peak[] = [];
+  let previousTwoTheta = -Infinity;
 
   for (const pt of points) {
     const h = Math.round(pt.h);
     const k = Math.round(pt.k);
     const l = Math.round(pt.l);
 
-    const theta = Math.asin((wavelength * pt.g) / 2);
+    const theta = Math.asin(Math.max(-1, Math.min(1, (wavelength * pt.g) / 2)));
     const s = pt.g / 2;
 
     let re = 0;
     let im = 0;
 
     for (const site of sites) {
-      const amp = site.length * site.occu * Math.exp(-site.dw * s * s);
+      const weight = site.occu * Math.exp(-site.dw * s * s);
       const phase = 2 * Math.PI * (h * site.fx + k * site.fy + l * site.fz);
+      const cos = Math.cos(phase);
+      const sin = Math.sin(phase);
 
-      re += amp * Math.cos(phase);
-      im += amp * Math.sin(phase);
+      // (b' + i b'') e^(i phase)
+      re += weight * (site.length * cos - site.lengthImaginary * sin);
+      im += weight * (site.length * sin + site.lengthImaginary * cos);
     }
 
     const sinT = Math.sin(theta);
@@ -138,45 +160,33 @@ export function calculateNdPattern(
     const bIndex = -h - k;
     const hkl = hex ? [h, k, bIndex === 0 ? 0 : bIndex, l] : [h, k, l];
 
-    let found: number | null = null;
-
-    for (const key of keys) {
-      if (Math.abs(key - twoTheta) < TWO_THETA_TOL) {
-        found = key;
-        break;
-      }
-    }
-
-    if (found === null) {
-      keys.push(twoTheta);
-      peaks.set(twoTheta, { intensity, hkls: [hkl], d: 1 / pt.g });
-    } else {
-      const peak = peaks.get(found) as Peak;
+    if (twoTheta - previousTwoTheta < TWO_THETA_TOL) {
+      const peak = peaks[peaks.length - 1];
       peak.intensity += intensity;
       peak.hkls.push(hkl);
+    } else {
+      peaks.push({ intensity, hkls: [hkl], twoTheta, d: 1 / pt.g });
     }
+
+    previousTwoTheta = twoTheta;
   }
 
   let maxIntensity = 0;
 
-  for (const peak of peaks.values()) {
+  for (const peak of peaks) {
     if (peak.intensity > maxIntensity) {
       maxIntensity = peak.intensity;
     }
   }
-
-  const sortedKeys = [...keys].sort((a, b) => a - b);
 
   const twoTheta: number[] = [];
   const intensities: number[] = [];
   const hkls: MillerFamily[][] = [];
   const dSpacings: number[] = [];
 
-  for (const key of sortedKeys) {
-    const peak = peaks.get(key) as Peak;
-
+  for (const peak of peaks) {
     if ((peak.intensity / maxIntensity) * 100 > SCALED_INTENSITY_TOL) {
-      twoTheta.push(key);
+      twoTheta.push(peak.twoTheta);
       intensities.push(peak.intensity);
       hkls.push(getUniqueFamilies(peak.hkls));
       dSpacings.push(peak.d);

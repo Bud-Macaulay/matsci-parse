@@ -352,6 +352,57 @@ export const NEUTRON_SCATTERING_LENGTHS: Readonly<Record<string, number>> = {
   "Zr": 7.16,
 };
 
+/**
+ * Imaginary parts of the bound coherent scattering lengths (fm), for the
+ * nuclei where it is not negligible (strong absorbers): b = real + i * imaginary,
+ * so the values are negative. Every other nucleus has 0.
+ *
+ * From V. F. Sears, "Neutron scattering lengths and cross sections",
+ * Neutron News 3(3), 29-37 (1992), as tabulated by NIST
+ * (https://www.ncnr.nist.gov/resources/n-lengths/list.html); the real parts
+ * of these entries in {@link NEUTRON_SCATTERING_LENGTHS} are the same table's.
+ * The values are for thermal neutrons (2200 m/s, 1.798 Angstrom); near the
+ * absorption resonances of Cd, Sm, Eu, Gd and others they change with the
+ * wavelength.
+ */
+export const NEUTRON_SCATTERING_LENGTHS_IMAGINARY: Readonly<Record<string, number>> = {
+  "3He": -1.483,
+  "6Li": -0.261,
+  B: -0.213,
+  "10B": -1.066,
+  Cd: -0.7,
+  "113Cd": -5.73,
+  In: -0.0539,
+  "115In": -0.0562,
+  "123Te": -0.116,
+  Sm: -1.65,
+  "149Sm": -11.7,
+  Eu: -1.26,
+  "151Eu": -2.53,
+  Gd: -13.82,
+  "155Gd": -17.0,
+  "157Gd": -71.9,
+  Dy: -0.276,
+  "164Dy": -0.79,
+  "168Yb": -0.62,
+  "176Lu": -0.57,
+};
+
+/** The table key of a species symbol: itself, the hydrogen isotope, or its element. */
+function tableKey(symbol: string): string | undefined {
+  if (NEUTRON_SCATTERING_LENGTHS[symbol] !== undefined) return symbol;
+
+  const parsed = parseSpeciesSymbol(symbol);
+
+  if (parsed.atomicNumber === undefined) return undefined;
+
+  if (parsed.element === "H" && (parsed.massNumber === 2 || parsed.massNumber === 3)) {
+    return `${parsed.massNumber}H`;
+  }
+
+  return parsed.element;
+}
+
 /** Look up a neutron coherent scattering length, tolerating isotope labels.
  *
  * Exact per-isotope entries win (`"1H"`, `"13C"`); otherwise the symbol
@@ -360,21 +411,14 @@ export const NEUTRON_SCATTERING_LENGTHS: Readonly<Record<string, number>> = {
  * @param symbol - Element or isotope symbol.
  * @returns The scattering length, or undefined for unknown symbols. */
 export function getNeutronScatteringLength(symbol: string): number | undefined {
-  const direct = NEUTRON_SCATTERING_LENGTHS[symbol];
+  const key = tableKey(symbol);
 
-  if (direct !== undefined) return direct;
+  return key === undefined ? undefined : NEUTRON_SCATTERING_LENGTHS[key];
+}
 
-  const parsed = parseSpeciesSymbol(symbol);
+/** The imaginary part of the coherent scattering length (fm), 0 for non-absorbing nuclei. */
+export function getNeutronScatteringLengthImaginary(symbol: string): number {
+  const key = tableKey(symbol);
 
-  if (parsed.atomicNumber === undefined) return undefined;
-
-  if (parsed.element === "H" && parsed.massNumber === 2) {
-    return NEUTRON_SCATTERING_LENGTHS["2H"];
-  }
-
-  if (parsed.element === "H" && parsed.massNumber === 3) {
-    return NEUTRON_SCATTERING_LENGTHS["3H"];
-  }
-
-  return NEUTRON_SCATTERING_LENGTHS[parsed.element];
+  return (key !== undefined && NEUTRON_SCATTERING_LENGTHS_IMAGINARY[key]) || 0;
 }

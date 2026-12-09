@@ -33,6 +33,7 @@ import {
   getElementDetails,
   getXrayScatteringParams,
   getNeutronScatteringLength,
+  getNeutronScatteringLengthImaginary,
   ATOMIC_SCATTERING_PARAMS,
   NEUTRON_SCATTERING_LENGTHS,
 } from "@/core/data/periodictable";
@@ -202,5 +203,15 @@ describe("scattering resolvers", () => {
       NEUTRON_SCATTERING_LENGTHS["C"],
     );
     expect(getNeutronScatteringLength("Xx")).toBeUndefined();
+  });
+
+  it("gives the imaginary parts of absorbers (Sears 1992), 0 otherwise", () => {
+    expect(getNeutronScatteringLengthImaginary("Gd")).toBe(-13.82);
+    expect(getNeutronScatteringLengthImaginary("157Gd")).toBe(-71.9);
+    expect(getNeutronScatteringLengthImaginary("10B")).toBe(-1.066);
+    expect(getNeutronScatteringLengthImaginary("11B")).toBe(0); // its own entry, not B's
+    expect(getNeutronScatteringLengthImaginary("158Gd")).toBe(0);
+    expect(getNeutronScatteringLengthImaginary("Fe")).toBe(0);
+    expect(getNeutronScatteringLengthImaginary("Xx")).toBe(0);
   });
 });

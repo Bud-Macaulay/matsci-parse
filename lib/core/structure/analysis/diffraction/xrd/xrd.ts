@@ -113,7 +113,10 @@ export function calculateXrdPattern(structure: Structure | DisorderedStructure, 
     d: number;
   }
 
-  const peaks = new Map<number, Peak>();
+  // Reflections come sorted by |g|, so by two-theta: one within TWO_THETA_TOL of
+  // the previous reflection joins its peak (a close pair is never split).
+  const peaks: Peak[] = [];
+  let previousTwoTheta = -Infinity;
 
   for (const pt of points) {
     const theta = Math.asin(Math.max(-1, Math.min(1, (wavelength * pt.g) / 2)));
@@ -143,40 +146,37 @@ export function calculateXrdPattern(structure: Structure | DisorderedStructure, 
     const lorentz = (1 + cos2t * cos2t) / (sinT * sinT * Math.cos(theta));
     const intensity = (re * re + im * im) * lorentz;
     const twoTheta = 2 * theta * DEG;
-    const key = Math.round(twoTheta / TWO_THETA_TOL);
 
     // The Miller-Bravais i index is exactly zero (not -0) when h == k == 0.
     const bIndex = -pt.h - pt.k;
     const hkl = hex ? [pt.h, pt.k, bIndex === 0 ? 0 : bIndex, pt.l] : [pt.h, pt.k, pt.l];
 
-    const existing = peaks.get(key);
-
-    if (existing) {
-      existing.intensity += intensity;
-      existing.hkls.push(hkl);
+    if (twoTheta - previousTwoTheta < TWO_THETA_TOL) {
+      const peak = peaks[peaks.length - 1];
+      peak.intensity += intensity;
+      peak.hkls.push(hkl);
     } else {
-      peaks.set(key, { intensity, hkls: [hkl], twoTheta, d: 1 / pt.g });
+      peaks.push({ intensity, hkls: [hkl], twoTheta, d: 1 / pt.g });
     }
+
+    previousTwoTheta = twoTheta;
   }
 
   let maxIntensity = 0;
 
-  for (const peak of peaks.values()) {
+  for (const peak of peaks) {
     if (peak.intensity > maxIntensity) {
       maxIntensity = peak.intensity;
     }
   }
 
-  const keys = [...peaks.keys()].sort((a, b) => a - b);
 
   const twoTheta: number[] = [];
   const intensities: number[] = [];
   const hkls: MillerFamily[][] = [];
   const dSpacings: number[] = [];
 
-  for (const key of keys) {
-    const peak = peaks.get(key) as Peak;
-
+  for (const peak of peaks) {
     if ((peak.intensity / maxIntensity) * 100 > SCALED_INTENSITY_TOL) {
       twoTheta.push(peak.twoTheta);
       intensities.push(peak.intensity);
