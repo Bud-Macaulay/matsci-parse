@@ -1,5 +1,4 @@
 import { supercell } from "../supercell";
-import { fnv1a32 } from "@/core/math/hash";
 import { totalOccupancy } from "@/core/site/disorder";
 import { analyzeStructure } from "../symmetry/spglib";
 import { latticePointsInSupercell } from "@/core/matrix/operations/latticePointsInSupercell";
@@ -16,38 +15,29 @@ import type { Structure } from "../../structure";
 import type { DisorderedStructure } from "../../disordered";
 
 /**
- * Default cap on the assignment search space. Every candidate is
- * materialized and canonicalized against the full symmetry group, so
- * spaces much beyond this get slow and memory-hungry; raise it per call
- * via `EnumOptions.maxCombinations` when needed.
+ * Default cap on the number of distinct structures returned, counted exactly
+ * (Burnside's lemma) before any is built. Output costs about 90 bytes per site:
+ * 250,000 structures of 40 sites is about 900 MB.
  */
-export const DEFAULT_MAX_COMBINATIONS = 10_000;
+export const DEFAULT_MAX_STRUCTURES = 250_000;
+
+/**
+ * Default cap on the assignment search space, i.e. the run time: the walk
+ * takes about half a microsecond and one bit of memory per candidate, so the
+ * cap is about 5 s and 1.25 MB. High-symmetry cells can have a search space far
+ * larger than their output.
+ */
+export const DEFAULT_MAX_COMBINATIONS = 10_000_000;
 
 export interface EnumOptions {
   /** Fractional tolerance when matching supercell sites to parent sites. Default 1e-6. */
   tol?: number;
   /** Symmetry precision for the parent analysis. Default 1e-4. */
   symprec?: number;
-  /** Cap on the assignment search space. Default {@link DEFAULT_MAX_COMBINATIONS}. */
+  /** Cap on the assignment search space (run time). Default {@link DEFAULT_MAX_COMBINATIONS}. */
   maxCombinations?: number;
-}
-
-/** All index combinations C(pool, k) in lexicographic order. */
-function combinations(pool: number[], k: number): number[][] {
-  const out: number[][] = [];
-  const rec = (start: number, cur: number[]) => {
-    if (cur.length === k) {
-      out.push([...cur]);
-      return;
-    }
-    for (let i = start; i < pool.length; i++) {
-      cur.push(pool[i]);
-      rec(i + 1, cur);
-      cur.pop();
-    }
-  };
-  rec(0, []);
-  return out;
+  /** Cap on the number of distinct structures returned. Default {@link DEFAULT_MAX_STRUCTURES}. */
+  maxStructures?: number;
 }
 
 function multinomial(n: number, counts: number[]): number {
@@ -177,8 +167,121 @@ async function analyzeParent(
 }
 
 /** Search-space size of one cell, or null when its composition is impossible. */
+/**
+ * Burnside's lemma: the number of decorations distinct under a group of site
+ * permutations is the mean over the group of the decorations each element
+ * fixes. A decoration is fixed by g iff it is constant on every cycle of g, so
+ * fix(g) is the number of ways to give each cycle one species meeting every
+ * orbit's species counts (cycles never leave their orbit).
+ */
+function burnside(
+  group: readonly Int32Array[],
+  orbits: { sites: readonly number[]; counts: readonly number[] }[],
+  n: number,
+): number {
+  const orbitOf = new Int32Array(n);
+  orbits.forEach(({ sites }, o) => sites.forEach((i) => (orbitOf[i] = o)));
+  const seen = new Uint8Array(n);
+  let total = 0;
+  for (const g of group) {
+    seen.fill(0);
+    const cycles: number[][] = orbits.map(() => []);
+    for (let i = 0; i < n; i++) {
+      if (seen[i]) continue;
+      let length = 0;
+      for (let j = i; !seen[j]; j = g[j]!) {
+        seen[j] = 1;
+        length++;
+      }
+      cycles[orbitOf[i]!]!.push(length);
+    }
+    let fixed = 1;
+    orbits.forEach(({ counts }, o) => (fixed *= coverings(cycles[o]!, counts)));
+    total += fixed;
+  }
+  return Math.round(total / group.length);
+}
+
+/** Ways to give each cycle (by length) one species so species s covers counts[s] sites. */
+function coverings(
+  lengths: readonly number[],
+  counts: readonly number[],
+): number {
+  // states: remaining counts -> ways
+  let states = new Map<string, { rest: number[]; ways: number }>([
+    [counts.join(","), { rest: [...counts], ways: 1 }],
+  ]);
+  for (const length of lengths) {
+    const next = new Map<string, { rest: number[]; ways: number }>();
+    for (const { rest, ways } of states.values()) {
+      rest.forEach((r, s) => {
+        if (r < length) return;
+        const after = [...rest];
+        after[s] = r - length;
+        const key = after.join(",");
+        const state = next.get(key);
+        if (state) state.ways += ways;
+        else next.set(key, { rest: after, ways });
+      });
+    }
+    states = next;
+  }
+  // the cycle lengths sum to the counts' total, so only the all-zero state remains
+  let ways = 0;
+  for (const state of states.values()) ways += state.ways;
+  return ways;
+}
+
+/** Throw before enumerating when either cap would be exceeded, saying what to pass to run it anyway. */
+function checkCaps(
+  fn: string,
+  plans: readonly CellPlan[],
+  opts: EnumOptions,
+  upTo: boolean,
+): void {
+  const maxCombinations = opts.maxCombinations ?? DEFAULT_MAX_COMBINATIONS;
+  const maxStructures = opts.maxStructures ?? DEFAULT_MAX_STRUCTURES;
+  let space = 0;
+  let count = 0;
+  let sites = 0;
+  for (const plan of plans) {
+    space += plan.space;
+    count += plan.count;
+    sites += plan.count * plan.sites;
+  }
+  const fmt = (x: number) => x.toLocaleString("en-US");
+  const mb = (bytes: number) =>
+    bytes < 2 ** 20
+      ? "under 1 MB"
+      : `about ${fmt(Math.round(bytes / 2 ** 20))} MB`;
+  const problems: string[] = [];
+  const raise: string[] = [];
+  if (count > maxStructures) {
+    problems.push(
+      `${upTo ? "up to " : ""}${fmt(count)} distinct structures (${mb(sites * 90)} of output) exceeds cap maxStructures = ${fmt(maxStructures)}`,
+    );
+    raise.push(`maxStructures: ${count}`);
+  }
+  if (space > maxCombinations) {
+    const seconds = space * 5e-7;
+    problems.push(
+      `a search space of ${fmt(space)} candidate decorations (about ${seconds < 1 ? "1" : fmt(Math.round(seconds))} s and ${mb(space / 8)} to walk) exceeds cap maxCombinations = ${fmt(maxCombinations)}`,
+    );
+    raise.push(`maxCombinations: ${space}`);
+  }
+  if (problems.length > 0) {
+    throw new Error(
+      `${fn}: ${problems.join("; and ")}. To run it anyway, pass { ${raise.join(", ")} }, or use ${upTo ? "a smaller maxSize" : "a smaller supercell"}.`,
+    );
+  }
+}
+
 interface CellPlan {
   space: number;
+  /** Distinct decorations (Burnside), superperiodic ones included. */
+  count: number;
+  /** Sites per output structure. */
+  sites: number;
   run: () => Structure[];
 }
 
@@ -269,69 +372,78 @@ function planCell(
     space *= multinomial(orbitSites.get(o)!.length, counts);
   }
 
-  const run = (): Structure[] => {
-    // Group: supercell translations x compatible parent rotations, closed.
-    const indexOf = new Map(sc.sites.map((s, i) => [snapKey(s.frac), i]));
-    const at = (f: number[]) => {
-      const i = indexOf.get(snapKey(f));
-      if (i === undefined)
-        throw new Error("orderDisorderedStructure: group action leaves cell");
-      return i;
-    };
-    const translations: number[][] = latticePointsInSupercell(Hm).map((t) =>
-      sc.sites.map((s) =>
-        at([s.frac[0] + t[0], s.frac[1] + t[1], s.frac[2] + t[2]]),
+  // Group: supercell translations x compatible parent rotations, closed.
+  const indexOf = new Map(sc.sites.map((s, i) => [snapKey(s.frac), i]));
+  const at = (f: number[]) => {
+    const i = indexOf.get(snapKey(f));
+    if (i === undefined)
+      throw new Error("orderDisorderedStructure: group action leaves cell");
+    return i;
+  };
+  const translations: number[][] = latticePointsInSupercell(Hm).map((t) =>
+    sc.sites.map((s) =>
+      at([s.frac[0] + t[0], s.frac[1] + t[1], s.frac[2] + t[2]]),
+    ),
+  );
+  const generators: number[][] = [...translations];
+  const invT = transpose(inverse3x3(Hm));
+  const Ht = transpose(Hm);
+  for (const op of operations) {
+    // A parent rotation preserves the supercell iff H^-T R H^T is integral.
+    const M = Array.from(mul(mul(invT, op.rotation), Ht).data);
+    if (!M.every((v) => Math.abs(v - Math.round(v)) < 1e-6)) continue;
+    const Ri = createMatrix(3, 3, M.map(Math.round));
+    const tsc = mul(invT, op.translation).data;
+    // Row-wise F' = F Ri^T + tsc.
+    const moved = mul(scFrac, transpose(Ri)).data;
+    generators.push(
+      sc.sites.map((_, si) =>
+        at([0, 1, 2].map((d) => moved[3 * si + d] + tsc[d])),
       ),
     );
-    const generators: number[][] = [...translations];
-    const invT = transpose(inverse3x3(Hm));
-    const Ht = transpose(Hm);
-    for (const op of operations) {
-      // A parent rotation preserves the supercell iff H^-T R H^T is integral.
-      const M = Array.from(mul(mul(invT, op.rotation), Ht).data);
-      if (!M.every((v) => Math.abs(v - Math.round(v)) < 1e-6)) continue;
-      const Ri = createMatrix(3, 3, M.map(Math.round));
-      const tsc = mul(invT, op.translation).data;
-      // Row-wise F' = F Ri^T + tsc.
-      const moved = mul(scFrac, transpose(Ri)).data;
-      generators.push(
-        sc.sites.map((_, si) =>
-          at([0, 1, 2].map((d) => moved[3 * si + d] + tsc[d])),
-        ),
-      );
+  }
+  // Close the generators into the full group, as site permutations. Each
+  // composition reuses one scratch buffer (no per-pair closure or
+  // allocation); only unseen products are stored and queued, so the work
+  // is |group| x |gens| compositions plus one hash each instead of
+  // re-composing every duplicate the queue used to carry.
+  const group: Int32Array[] = [];
+  const seenG = new Set<string>();
+  const gens = generators.map((g) => Int32Array.from(g));
+  const comp = new Int32Array(n);
+  const queue: Int32Array[] = [];
+  const offer = (p: Int32Array): void => {
+    const key = keyOf(p);
+    if (seenG.has(key)) return;
+    seenG.add(key);
+    const cp = Int32Array.from(p);
+    group.push(cp);
+    queue.push(cp);
+  };
+  for (const g of gens) offer(g);
+  while (queue.length > 0) {
+    const p = queue.pop()!;
+    for (const gen of gens) {
+      for (let i = 0; i < n; i++) comp[i] = p[gen[i]!]!;
+      offer(comp);
     }
-    // Close the generators into the full group, as site permutations. Each
-    // composition reuses one scratch buffer (no per-pair closure or
-    // allocation); only unseen products are stored and queued, so the work
-    // is |group| x |gens| compositions plus one hash each instead of
-    // re-composing every duplicate the queue used to carry.
-    const group: Int32Array[] = [];
-    const seenG = new Set<string>();
-    const gens = generators.map((g) => Int32Array.from(g));
-    const comp = new Int32Array(n);
-    const queue: Int32Array[] = [];
-    const offer = (p: Int32Array): void => {
-      const key = keyOf(p);
-      if (seenG.has(key)) return;
-      seenG.add(key);
-      const cp = Int32Array.from(p);
-      group.push(cp);
-      queue.push(cp);
-    };
-    for (const g of gens) offer(g);
-    while (queue.length > 0) {
-      const p = queue.pop()!;
-      for (const gen of gens) {
-        for (let i = 0; i < n; i++) comp[i] = p[gen[i]!]!;
-        offer(comp);
-      }
-    }
-    // Non-identity translations: a decoration they leave unchanged has a
-    // smaller true period (superperiodic) and belongs to a smaller cell.
-    const shifts = translations
-      .filter((t) => t.some((j, i) => j !== i))
-      .map((t) => Int32Array.from(t));
+  }
+  // Non-identity translations: a decoration they leave unchanged has a
+  // smaller true period (superperiodic) and belongs to a smaller cell.
+  const shifts = translations
+    .filter((t) => t.some((j, i) => j !== i))
+    .map((t) => Int32Array.from(t));
 
+  const count = burnside(
+    group,
+    orbitIds.map((o) => ({
+      sites: orbitSites.get(o)!,
+      counts: [...orbitCounts.get(o)!.values()],
+    })),
+    n,
+  );
+
+  const run = (): Structure[] => {
     // Species as small integer ids; labelings are Uint8Arrays of ids.
     const symbols = [
       ...new Set(orbitIds.flatMap((o) => [...orbitCounts.get(o)!.keys()])),
@@ -341,80 +453,77 @@ function planCell(
     }
     const sid = new Map(symbols.map((sym, i) => [sym, i]));
 
-    // Per orbit, every way to place its species counts on its sites, in a
-    // fixed order (species sorted, positions in lexicographic combinations).
-    const perOrbit: { sites: number[]; patterns: Uint8Array[] }[] = [];
-    for (const o of orbitIds) {
+    // Per orbit: its sites and its species as levels in sorted order. A labeling places level 0's
+    // count on a lexicographic combination of the orbit's sites, level 1's on a combination of the
+    // sites left, and so on; the last level takes the rest.
+    const perOrbit = orbitIds.map((o) => {
       const sites = orbitSites.get(o)!;
       const entries = [...orbitCounts.get(o)!.entries()].sort(([x], [y]) =>
         x < y ? -1 : 1,
       );
-      const last = entries[entries.length - 1];
-      if (!last)
+      if (entries.length === 0)
         throw new Error("orderDisorderedStructure: orbit has no species");
-      const lastId = sid.get(last[0])!;
-      // Patterns index orbit-local positions 0..m-1 (-1 = unassigned).
-      let patterns: Int16Array[] = [new Int16Array(sites.length).fill(-1)];
-      for (const [sym, c] of entries.slice(0, -1)) {
-        const id = sid.get(sym)!;
-        const next: Int16Array[] = [];
-        for (const pat of patterns) {
-          const pool = [...pat.keys()].filter((j) => pat[j] === -1);
-          for (const ch of combinations(pool, c)) {
-            const q = pat.slice();
-            for (const j of ch) q[j] = id;
-            next.push(q);
-          }
-        }
-        patterns = next;
-      }
-      perOrbit.push({
-        sites,
-        patterns: patterns.map((pat) =>
-          Uint8Array.from(pat, (v) => (v === -1 ? lastId : v)),
-        ),
-      });
-    }
+      const ids = entries.map(([sym]) => sid.get(sym)!);
+      const counts = entries.map(([, c]) => c);
+      // pool size at each level: the sites not taken by earlier levels
+      const pools = counts.map((_, l) =>
+        counts.slice(l).reduce((x, y) => x + y, 0),
+      );
+      return { sites, ids, counts, pools };
+    });
 
-    // Walk every labeling in that order. The first unseen labeling of each
-    // symmetry class is its representative: mark all its images under the
-    // group as seen, so every later member of the class costs one lookup.
-    // Buckets are keyed by fnv1a32 with full memcmp on hits: a bare 32-bit
-    // hash could silently drop a structure on collision, so equality is
-    // always verified and the hash only picks the bucket.
+    // Binomials up to the largest orbit. Every one the ranking reads is at
+    // most its stage's number of combinations, so at most the search space.
+    const mMax = Math.max(...perOrbit.map((e) => e.sites.length));
+    const binom: number[][] = [];
+    for (let a = 0; a <= mMax; a++) {
+      binom.push([1]);
+      for (let k = 1; k <= a; k++)
+        binom[a]!.push(binom[a - 1]![k - 1]! + (binom[a - 1]![k] ?? 0));
+    }
+    const C = (a: number, k: number) => (k < 0 || k > a ? 0 : binom[a]![k]!);
+
+    // Stages: each orbit's species but the last, in order (orbit-major). A
+    // stage puts its species on a combination of the orbit's sites that
+    // earlier stages left free (its pool); the orbit's last species takes the
+    // rest. Ranking each stage's combination lexicographically and the stages
+    // as mixed-radix digits (stage 0 most significant) numbers the labelings
+    // 0..space-1.
+    const stages = perOrbit.flatMap(({ sites, ids, counts, pools }) =>
+      counts.slice(0, -1).map((count, l) => ({
+        sites,
+        id: ids[l]!,
+        count,
+        pool: pools[l]!,
+      })),
+    );
+
+    // The representative of a class is its lowest-ranked labeling: the
+    // lowest stage-0 combination over the whole group, then the lowest
+    // stage-1 combination over the subgroup that keeps that stage-0 choice,
+    // and so on (Morgan, Hart & Forcade, Comput. Mater. Sci. 136, 144 (2017)).
+    // At each stage, scan the combinations in rank order with a bitset: an
+    // unmarked one is the lowest of its orbit under the current subgroup, so
+    // it is chosen; marking its images covers that orbit, and the elements
+    // that map it to itself form the subgroup for the next stage. Every class
+    // is reached exactly once, in rank order, and the group shrinks with
+    // depth, so only the first stage pays for the whole group.
     const lab = new Uint8Array(n);
-    const img = new Uint8Array(n);
-    const seen = new Map<number, Uint8Array[]>();
+    const assigned = new Uint8Array(n);
+    const inSet = new Uint8Array(n);
     const reps: Uint8Array[] = [];
-    // Find-or-store in one hash.
-    const known = (a: Uint8Array): boolean => {
-      const h = fnv1a32(a);
-      const bucket = seen.get(h);
-      if (bucket === undefined) {
-        seen.set(h, [a.slice()]);
-        return false;
-      }
-      for (const b of bucket) {
-        let same = true;
-        for (let i = 0; i < n; i++) {
-          if (b[i]! !== a[i]!) {
-            same = false;
-            break;
-          }
+    let covered = 0;
+
+    const search = (s: number, sub: readonly Int32Array[]): void => {
+      const stage = stages[s];
+      if (!stage) {
+        // the remaining sites of each orbit take its last species
+        for (const { sites, ids } of perOrbit) {
+          const last = ids[ids.length - 1]!;
+          for (const i of sites) if (!assigned[i]) lab[i] = last;
         }
-        if (same) return true;
-      }
-      bucket.push(a.slice());
-      return false;
-    };
-    const visit = (oi: number) => {
-      const entry = perOrbit[oi];
-      if (!entry) {
-        if (known(lab)) return;
-        for (const g of group) {
-          for (let i = 0; i < n; i++) img[i] = lab[g[i]!]!;
-          known(img);
-        }
+        // orbit-stabilizer: the class has |group| / |stabilizer| labelings
+        covered += group.length / sub.length;
         if (
           derivative &&
           shifts.some((t) => t.every((j, i) => lab[j] === lab[i]))
@@ -424,13 +533,76 @@ function planCell(
         reps.push(lab.slice());
         return;
       }
-      const { sites, patterns } = entry;
-      for (const pat of patterns) {
-        for (let j = 0; j < sites.length; j++) lab[sites[j]!] = pat[j]!;
-        visit(oi + 1);
+      const { sites, id, count, pool: size } = stage;
+      const pool = sites.filter((i) => !assigned[i]);
+      const radix = C(size, count);
+      if (radix > 2 ** 32) {
+        throw new Error(
+          `orderDisorderedStructure: ${radix} combinations at one stage is beyond the bitset's range`,
+        );
+      }
+      // rank of the combination marked in inSet, over this pool
+      const rankSet = (): number => {
+        let need = count;
+        let r = 0;
+        for (let p = 0; p < size && need > 0; p++) {
+          if (inSet[pool[p]!]) need--;
+          else r += C(size - 1 - p, need - 1);
+        }
+        return r;
+      };
+      const seen = new Uint32Array(Math.ceil(radix / 32));
+      const chosen: number[] = [];
+      for (let w = 0; w < seen.length; w++) {
+        for (;;) {
+          const free = ~seen[w]!;
+          if (free === 0) break;
+          const q = w * 32 + (31 - Math.clz32(free & -free));
+          if (q >= radix) break;
+          // unrank q into the chosen sites
+          chosen.length = 0;
+          let need = count;
+          let rest = q;
+          for (let p = 0; p < size && need > 0; p++) {
+            const skip = C(size - 1 - p, need - 1);
+            if (rest < skip) {
+              chosen.push(pool[p]!);
+              need--;
+            } else rest -= skip;
+          }
+          // mark the images of this combination; keep the elements fixing it
+          const next: Int32Array[] = [];
+          for (const g of sub) {
+            for (const i of chosen) inSet[g[i]!] = 1;
+            const r = rankSet();
+            for (const i of chosen) inSet[g[i]!] = 0;
+            seen[r >>> 5] = seen[r >>> 5]! | (1 << (r & 31));
+            if (r === q) next.push(g);
+          }
+          seen[q >>> 5] = seen[q >>> 5]! | (1 << (q & 31));
+          for (const i of chosen) {
+            lab[i] = id;
+            assigned[i] = 1;
+          }
+          search(s + 1, next);
+          for (const i of chosen) assigned[i] = 0;
+        }
       }
     };
-    visit(0);
+    search(0, group);
+
+    // the classes found must cover every labeling exactly once
+    if (covered !== space) {
+      throw new Error(
+        `orderDisorderedStructure: classes cover ${covered} labelings, expected ${space}`,
+      );
+    }
+    // Burnside counts every class; derivative mode drops the superperiodic ones.
+    if (derivative ? reps.length > count : reps.length !== count) {
+      throw new Error(
+        `orderDisorderedStructure: found ${reps.length} structures, Burnside's lemma counts ${count}`,
+      );
+    }
 
     return reps.map((r) => ({
       lattice: sc.lattice,
@@ -441,7 +613,7 @@ function planCell(
     }));
   };
 
-  return { space, run };
+  return { space, count, sites: n, run };
 }
 
 function checkSupercellMatrix(H: Matrix): Matrix {
@@ -474,7 +646,7 @@ function checkSupercellMatrix(H: Matrix): Matrix {
  *
  * @param parent - Disordered parent structure.
  * @param H - Integer supercell matrix (rows = new lattice vectors).
- * @param opts - Tolerances and search cap.
+ * @param opts - Tolerances, and caps on the search space and output.
  * @returns Unique ordered supercell structures.
  * @api
  */
@@ -484,13 +656,8 @@ export async function orderDisorderedStructure(
   opts: EnumOptions = {},
 ): Promise<Structure[]> {
   const Hm = checkSupercellMatrix(H);
-  const maxCombinations = opts.maxCombinations ?? DEFAULT_MAX_COMBINATIONS;
   const plan = planCell(await analyzeParent(parent, opts), Hm, false)!;
-  if (plan.space > maxCombinations) {
-    throw new Error(
-      `orderDisorderedStructure: search space ${plan.space} exceeds cap ${maxCombinations}`,
-    );
-  }
+  checkCaps("orderDisorderedStructure", [plan], opts, false);
   return plan.run();
 }
 
@@ -533,7 +700,7 @@ function inequivalentSupercells(a: ParentAnalysis, n: number): Matrix[] {
  * cells of the given parent, so pass a primitive cell to match enumlib.
  *
  * @param parent - Disordered parent structure.
- * @param opts - Size range, tolerances, and a cap on the total search space.
+ * @param opts - Size range, tolerances, and caps on the total search space and output.
  * @returns Unique ordered structures, smallest cells first.
  * @api
  */
@@ -552,24 +719,17 @@ export async function enumerateDerivativeStructures(
       "enumerateDerivativeStructures: need integers 1 <= minSize <= maxSize",
     );
   }
-  const maxCombinations = opts.maxCombinations ?? DEFAULT_MAX_COMBINATIONS;
   const analysis = await analyzeParent(parent, opts);
 
-  // Plan every cell first so the cap applies to the whole search.
+  // Plan every cell first so the caps apply to the whole search.
   const plans: CellPlan[] = [];
-  let space = 0;
   for (let size = minSize; size <= maxSize; size++) {
     for (const H of inequivalentSupercells(analysis, size)) {
       const plan = planCell(analysis, H, true);
-      if (!plan) continue;
-      space += plan.space;
-      if (space > maxCombinations) {
-        throw new Error(
-          `enumerateDerivativeStructures: search space exceeds cap ${maxCombinations} (at size ${size})`,
-        );
-      }
-      plans.push(plan);
+      if (plan) plans.push(plan);
     }
   }
+  // Burnside also counts superperiodic decorations, so the count is an upper bound here.
+  checkCaps("enumerateDerivativeStructures", plans, opts, true);
   return plans.flatMap((plan) => plan.run());
 }

@@ -98,6 +98,9 @@ describe("orderDisorderedStructure", () => {
     await expect(
       orderDisorderedStructure(ok, diag(2, 2, 2), { maxCombinations: 5 }),
     ).rejects.toThrow(/exceeds cap/);
+    await expect(
+      orderDisorderedStructure(ok, diag(2, 2, 2), { maxStructures: 1 }),
+    ).rejects.toThrow(/exceeds cap maxStructures/);
     // Hand-built literal bypassing createDisorderedSite's validation.
     const dup: DisorderedStructure = {
       ...ok,
@@ -114,5 +117,31 @@ describe("orderDisorderedStructure", () => {
     await expect(orderDisorderedStructure(dup, diag(2, 1, 1))).rejects.toThrow(
       /duplicate species/,
     );
+  });
+});
+
+describe("orderDisorderedStructure caps", () => {
+  // 20-site binary 10/10: C(20,10) = 184,756 candidates, 2,548 distinct structures
+  const parent = primCubic(3, [
+    ["Ag", 0.5],
+    ["Pd", 0.5],
+  ]);
+  const H = diag(4, 5, 1);
+
+  it("counts the output exactly (Burnside) before enumerating, and says how to rerun", async () => {
+    const error = await orderDisorderedStructure(parent, H, {
+      maxStructures: 100,
+      maxCombinations: 1000,
+    }).catch((e: Error) => e);
+    expect(String(error)).toMatch(/2,548 distinct structures/);
+    expect(String(error)).toMatch(/184,756 candidate decorations/);
+    expect(String(error)).toMatch(
+      /pass \{ maxStructures: 2548, maxCombinations: 184756 \}/,
+    );
+    const out = await orderDisorderedStructure(parent, H, {
+      maxStructures: 2548,
+      maxCombinations: 184756,
+    });
+    expect(out).toHaveLength(2548);
   });
 });

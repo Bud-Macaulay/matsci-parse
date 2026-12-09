@@ -1,34 +1,5 @@
-import { createMatrix, identity, index, type Matrix } from "../matrix";
-import { add } from "./add";
+import { createMatrix, type Matrix } from "../matrix";
 import { determinant } from "./determinant";
-import { mul } from "./mul";
-import { outerProduct } from "./outerProduct";
-import { row } from "./row";
-import { scale } from "./scale";
-
-// Elementary row operations, as left-multiplication by elementary matrices.
-const get = (M: Matrix, i: number, j: number) => M.data[index(3, i, j)]!;
-const unit = (i: number) => row(identity(3), i);
-
-/** Row t += k * row s. */
-const addScaledRow = (M: Matrix, t: number, s: number, k: number) =>
-  mul(add(identity(3), scale(outerProduct(unit(t), unit(s)), k)), M);
-
-/** Swap rows i and j. */
-const swapRows = (M: Matrix, i: number, j: number) => {
-  const order = [0, 1, 2].map((r) => (r === i ? j : r === j ? i : r));
-  return mul(
-    createMatrix(
-      3,
-      3,
-      order.flatMap((r) => [...unit(r)]),
-    ),
-    M,
-  );
-};
-
-/** Row i *= -1. */
-const negateRow = (M: Matrix, i: number) => addScaledRow(M, i, i, -2);
 
 /**
  * Canonical form of the integer lattice spanned by the rows of a
@@ -47,28 +18,40 @@ export function hermiteNormalForm(M: Matrix): Matrix {
   if (Math.abs(determinant(M)) < 0.5) {
     throw new Error("hermiteNormalForm: singular matrix");
   }
-  let H = createMatrix(3, 3, Array.from(M.data, Math.round));
+  // Unimodular row operations, in place on a row-major copy.
+  const H = Array.from(M.data, Math.round);
+  const at = (i: number, j: number) => H[3 * i + j]!;
+  /** Row t += k * row s. */
+  const addScaledRow = (t: number, s: number, k: number) => {
+    for (let j = 0; j < 3; j++) H[3 * t + j] = at(t, j) + k * at(s, j);
+  };
+  const swapRows = (i: number, j: number) => {
+    for (let c = 0; c < 3; c++)
+      [H[3 * i + c], H[3 * j + c]] = [at(j, c), at(i, c)];
+  };
 
   // 1. Triangularize, right to left: for pivot p, run Euclid over rows
   //    0..p in column p until only row p is non-zero there.
   for (let p = 2; p >= 0; p--) {
-    const rows = [...Array(p + 1).keys()];
-    while (rows.some((i) => i < p && get(H, i, p) !== 0)) {
+    for (;;) {
+      let best = -1;
+      let others = false;
+      for (let i = 0; i <= p; i++) {
+        if (at(i, p) === 0) continue;
+        if (i < p) others = true;
+        if (best === -1 || Math.abs(at(i, p)) < Math.abs(at(best, p))) best = i;
+      }
+      if (!others) break;
       // Smallest non-zero entry becomes the pivot...
-      const best = rows
-        .filter((i) => get(H, i, p) !== 0)
-        .reduce((a, b) =>
-          Math.abs(get(H, b, p)) < Math.abs(get(H, a, p)) ? b : a,
-        );
-      if (best !== p) H = swapRows(H, best, p);
+      if (best !== p) swapRows(best, p);
       // ...and the rows above keep only their remainder.
-      for (const i of rows.slice(0, p)) {
-        const k = Math.trunc(get(H, i, p) / get(H, p, p));
-        if (k !== 0) H = addScaledRow(H, i, p, -k);
+      for (let i = 0; i < p; i++) {
+        const k = Math.trunc(at(i, p) / at(p, p));
+        if (k !== 0) addScaledRow(i, p, -k);
       }
     }
     // 2. Positive pivot.
-    if (get(H, p, p) < 0) H = negateRow(H, p);
+    if (at(p, p) < 0) addScaledRow(p, p, -2);
   }
 
   // 3. Reduce off-diagonals modulo their column's pivot: e mod c first
@@ -78,10 +61,14 @@ export function hermiteNormalForm(M: Matrix): Matrix {
     [2, 0],
     [1, 0],
   ] as const) {
-    const k = Math.floor(get(H, i, col) / get(H, col, col));
-    if (k !== 0) H = addScaledRow(H, i, col, -k);
+    const k = Math.floor(at(i, col) / at(col, col));
+    if (k !== 0) addScaledRow(i, col, -k);
   }
-  return H;
+  return createMatrix(
+    3,
+    3,
+    H.map((v) => v + 0),
+  ); // + 0 turns -0 into 0
 }
 
 /**

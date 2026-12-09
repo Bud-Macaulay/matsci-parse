@@ -1,13 +1,10 @@
-import { reciprocalLatticeCrystallographic } from "../../../../lattice/reciprocalLatticeCrystallographic";
-import { isHexagonal } from "../../../../lattice/properties/isHexagonal";
 import { Structure } from "../../../structure";
 import { scatterers, type DisorderedStructure } from "../../../disordered";
 import { SymbolToAtomicNumber } from "../../../../data/periodictable/atomicData";
 import { getXrayScatteringParams } from "../../../../data/periodictable/xrayScattering";
-import { MillerFamily, getUniqueFamilies } from "../uniqueFamilies";
+import { MillerFamily } from "../uniqueFamilies";
 import { resolveWavelength } from "./wavelengths";
-import { pointsInSphere, twoThetaRangeToRadii } from "../reciprocalPoints";
-import { SCALED_INTENSITY_TOL, TWO_THETA_TOL } from "../constants";
+import { PowderSite, powderPattern } from "../powder";
 
 /** Prefactor in the Waasmaier-Kirfel scattering factor formula. */
 const SCATTERING_PREFACTOR = 41.78214;
@@ -36,45 +33,39 @@ export interface XrdPattern {
   dSpacings: number[];
 }
 
-interface ExpandedSite {
-  z: number;
-  coeffs: ReadonlyArray<readonly [number, number]>;
-  occu: number;
-  dw: number;
-  fx: number;
-  fy: number;
-  fz: number;
-}
+/** The scatterers of a structure as powder sites, one species per element symbol, with each
+ * species' form-factor coefficients, atomic number and Debye-Waller factor. */
+function expandSites(structure: Structure | DisorderedStructure, debyeWallerFactors: Readonly<Record<string, number>>) {
+  const symbols: string[] = [];
+  const species: { z: number; coeffs: ReadonlyArray<readonly [number, number]>; dw: number }[] = [];
 
-function expandSites(structure: Structure | DisorderedStructure, debyeWallerFactors: Readonly<Record<string, number>>): ExpandedSite[] {
-  return scatterers(structure).map((site) => {
+  const sites: PowderSite[] = scatterers(structure).map((site) => {
     const symbol = site.symbol;
-    const coeffs = getXrayScatteringParams(symbol);
+    let index = symbols.indexOf(symbol);
 
-    if (coeffs === undefined) {
-      throw new Error(
-        `Unable to calculate XRD pattern as there is no scattering coefficients for ${symbol}.`,
-      );
+    if (index === -1) {
+      const coeffs = getXrayScatteringParams(symbol);
+
+      if (coeffs === undefined) {
+        throw new Error(
+          `Unable to calculate XRD pattern as there is no scattering coefficients for ${symbol}.`,
+        );
+      }
+
+      const z = SymbolToAtomicNumber.get(symbol);
+
+      if (z === undefined) {
+        throw new Error(`Unable to calculate XRD pattern as there is no atomic number for ${symbol}.`);
+      }
+
+      index = symbols.push(symbol) - 1;
+      species.push({ z, coeffs, dw: debyeWallerFactors[symbol] ?? 0 });
     }
 
-    const z = SymbolToAtomicNumber.get(symbol);
-
-    if (z === undefined) {
-      throw new Error(`Unable to calculate XRD pattern as there is no atomic number for ${symbol}.`);
-    }
-
-    const frac = site.frac;
-
-    return {
-      z,
-      coeffs,
-      occu: site.occupancy,
-      dw: debyeWallerFactors[symbol] ?? 0,
-      fx: frac[0],
-      fy: frac[1],
-      fz: frac[2],
-    };
+    return { species: index, occupancy: site.occupancy, frac: site.frac };
   });
+
+  return { sites, species };
 }
 
 /** Compute the X-ray powder diffraction pattern of a crystal structure.
@@ -92,112 +83,29 @@ function expandSites(structure: Structure | DisorderedStructure, debyeWallerFact
  * @api
  */
 export function calculateXrdPattern(structure: Structure | DisorderedStructure, options?: XrdOptions): XrdPattern {
-  const wavelength = resolveWavelength(options?.wavelength ?? "CuKa");
-  const range = options?.twoThetaRange === undefined ? ([0, 90] as const) : options.twoThetaRange;
-  const scaled = options?.scaled ?? true;
-  const debyeWallerFactors = options?.debyeWallerFactors ?? {};
+  const { sites, species } = expandSites(structure, options?.debyeWallerFactors ?? {});
 
-  const DEG = 180 / Math.PI;
+  return powderPattern({
+    lattice: structure.lattice,
+    sites,
+    speciesCount: species.length,
+    // f(s) = Z - 41.78214 s^2 sum_i a_i e^(-b_i s^2), damped by e^(-B s^2); real
+    amplitudes: (s2, re) => {
+      for (let e = 0; e < species.length; e++) {
+        const { z, coeffs, dw } = species[e];
+        let gauss = 0;
 
-  const [minR, maxR] = twoThetaRangeToRadii(range, wavelength);
+        for (let c = 0; c < coeffs.length; c++) {
+          gauss += coeffs[c][0] * Math.exp(-coeffs[c][1] * s2);
+        }
 
-  const sites = expandSites(structure, debyeWallerFactors);
-  const hex = isHexagonal(structure.lattice);
-  const recip = reciprocalLatticeCrystallographic(structure.lattice);
-  const points = pointsInSphere(structure.lattice, recip, maxR, minR);
-
-  interface Peak {
-    intensity: number;
-    hkls: number[][];
-    twoTheta: number;
-    d: number;
-  }
-
-  // Reflections come sorted by |g|, so by two-theta: one within TWO_THETA_TOL of
-  // the previous reflection joins its peak (a close pair is never split).
-  const peaks: Peak[] = [];
-  let previousTwoTheta = -Infinity;
-
-  for (const pt of points) {
-    const theta = Math.asin(Math.max(-1, Math.min(1, (wavelength * pt.g) / 2)));
-    const s2 = (pt.g / 2) * (pt.g / 2);
-
-    let re = 0;
-    let im = 0;
-
-    for (const site of sites) {
-      let gauss = 0;
-      const coeffs = site.coeffs;
-
-      for (let c = 0; c < coeffs.length; c++) {
-        gauss += coeffs[c][0] * Math.exp(-coeffs[c][1] * s2);
+        re[e] = (z - SCATTERING_PREFACTOR * s2 * gauss) * Math.exp(-dw * s2);
       }
-
-      const f = site.z - SCATTERING_PREFACTOR * s2 * gauss;
-      const amp = f * site.occu * Math.exp(-site.dw * s2);
-      const phase = 2 * Math.PI * (pt.h * site.fx + pt.k * site.fy + pt.l * site.fz);
-
-      re += amp * Math.cos(phase);
-      im += amp * Math.sin(phase);
-    }
-
-    const cos2t = Math.cos(2 * theta);
-    const sinT = Math.sin(theta);
-    const lorentz = (1 + cos2t * cos2t) / (sinT * sinT * Math.cos(theta));
-    const intensity = (re * re + im * im) * lorentz;
-    const twoTheta = 2 * theta * DEG;
-
-    // The Miller-Bravais i index is exactly zero (not -0) when h == k == 0.
-    const bIndex = -pt.h - pt.k;
-    const hkl = hex ? [pt.h, pt.k, bIndex === 0 ? 0 : bIndex, pt.l] : [pt.h, pt.k, pt.l];
-
-    if (twoTheta - previousTwoTheta < TWO_THETA_TOL) {
-      const peak = peaks[peaks.length - 1];
-      peak.intensity += intensity;
-      peak.hkls.push(hkl);
-    } else {
-      peaks.push({ intensity, hkls: [hkl], twoTheta, d: 1 / pt.g });
-    }
-
-    previousTwoTheta = twoTheta;
-  }
-
-  let maxIntensity = 0;
-
-  for (const peak of peaks) {
-    if (peak.intensity > maxIntensity) {
-      maxIntensity = peak.intensity;
-    }
-  }
-
-
-  const twoTheta: number[] = [];
-  const intensities: number[] = [];
-  const hkls: MillerFamily[][] = [];
-  const dSpacings: number[] = [];
-
-  for (const peak of peaks) {
-    if ((peak.intensity / maxIntensity) * 100 > SCALED_INTENSITY_TOL) {
-      twoTheta.push(peak.twoTheta);
-      intensities.push(peak.intensity);
-      hkls.push(getUniqueFamilies(peak.hkls));
-      dSpacings.push(peak.d);
-    }
-  }
-
-  if (scaled && intensities.length > 0) {
-    let max = 0;
-
-    for (const v of intensities) {
-      if (v > max) {
-        max = v;
-      }
-    }
-
-    for (let i = 0; i < intensities.length; i++) {
-      intensities[i] = (intensities[i] / max) * 100;
-    }
-  }
-
-  return { twoTheta, intensities, hkls, dSpacings };
+    },
+    real: true,
+    polarized: true,
+    wavelength: resolveWavelength(options?.wavelength ?? "CuKa"),
+    twoThetaRange: options?.twoThetaRange === undefined ? [0, 90] : options.twoThetaRange,
+    scaled: options?.scaled ?? true,
+  });
 }

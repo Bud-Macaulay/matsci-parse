@@ -11,7 +11,7 @@ describe("orderDisorderedStructure", () => {
 });
 
 describe("orderDisorderedStructure large", () => {
-  // C(20,10) = 184756 space; needs a raised cap. Slow (~1s) by design:
+  // C(20,10) = 184756 candidates (~0.1 s):
   // guards the top end of the scaling curve.
   const parent = primCubic(3, [
     ["Ag", 0.5],
