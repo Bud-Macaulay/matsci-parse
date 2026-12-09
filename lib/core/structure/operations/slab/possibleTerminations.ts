@@ -46,14 +46,19 @@ export function possibleTerminations(
   const height =
     Math.abs(dot(normal, row(ouc.lattice.basis, 2))) / norm(normal);
 
-  // Single-linkage clustering on PBC z-distances (Kruskal, no deps).
-  const edges: [number, number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const dz = Math.abs(zs[i] - zs[j] - Math.round(zs[i] - zs[j])) * height;
-      edges.push([dz, i, j]);
-    }
-  }
+  // Single-linkage clustering on PBC z-distances (Kruskal, no deps). On a
+  // circle, two heights within ftol are joined through every height between
+  // them, so only neighbours in sorted (wrapped) order need an edge: n edges,
+  // the same clusters as all n^2 / 2 pairs.
+  const order = zs
+    .map((z, i) => [z - Math.floor(z), i] as const)
+    .sort((a, b) => a[0] - b[0])
+    .map(([, i]) => i);
+  const edges: [number, number, number][] = order.map((i, k) => {
+    const j = order[(k + 1) % n];
+    const dz = Math.abs(zs[i] - zs[j] - Math.round(zs[i] - zs[j])) * height;
+    return [dz, i, j];
+  });
   edges.sort((a, b) => a[0] - b[0]);
   const parent = Array.from({ length: n }, (_, i) => i);
   const find = (x: number): number =>

@@ -451,7 +451,6 @@ export function getCoordinationNumbers(
   structure: Structure,
   options?: NeighborOptions,
 ): number[] {
-  return structure.sites.map(
-    (_, i) => getNeighbors(structure, i, options).length,
-  );
+  // the binned neighbour list (~O(N)) finds the same neighbours as getNeighbors per site (O(N^2))
+  return getNeighborList(structure, options).map((row) => row.length);
 }

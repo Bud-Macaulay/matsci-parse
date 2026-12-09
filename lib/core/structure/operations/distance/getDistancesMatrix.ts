@@ -1,10 +1,8 @@
 import { Structure } from "../../structure";
 import { metricTensor } from "../../../lattice/metricTensor";
 
-import { distanceSquared } from "./utils";
-import { getDisplacement } from "./getDisplacement";
+import { distanceSquared, micDistanceSquared } from "./utils";
 
-/** Pairwise distance matrix for all sites, stored as an array of Float64Array rows. */
 export function getDistancesMatrix(structure: Structure): Float64Array[] {
   const n = structure.sites.length;
 
@@ -14,14 +12,22 @@ export function getDistancesMatrix(structure: Structure): Float64Array[] {
   );
 
   const G = metricTensor(structure.lattice).data;
+  const sites = structure.sites;
 
   for (let i = 0; i < n; i++) {
-    matrix[i][i] = 0;
+    const a = sites[i].frac;
 
     for (let j = i + 1; j < n; j++) {
-      const disp = getDisplacement(structure, i, j);
-
-      const d = Math.sqrt(distanceSquared(disp, G));
+      const b = sites[j].frac;
+      const d0 = b[0] - a[0];
+      const d1 = b[1] - a[1];
+      const d2 = b[2] - a[2];
+      // as getDistance: the minimum image, except in a molecule's box
+      const d = Math.sqrt(
+        structure.moleculeBox
+          ? distanceSquared(Float64Array.of(d0, d1, d2), G)
+          : micDistanceSquared(d0, d1, d2, G),
+      );
 
       matrix[i][j] = d;
       matrix[j][i] = d;

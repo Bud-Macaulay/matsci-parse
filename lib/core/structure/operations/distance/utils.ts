@@ -36,6 +36,36 @@ export function distanceSquared(mic: Vec3, G: Float64Array): number {
  * images around the wrapped vector finds the shortest one (same ±1 standard
  * as the assignment search in symmetry/assign.ts). Returns the fractional
  * displacement vector, not a distance. */
+/** distanceSquared(micDisplacement([d0, d1, d2], G), G), without allocating. */
+export function micDistanceSquared(
+  d0: number,
+  d1: number,
+  d2: number,
+  G: ArrayLike<number>,
+): number {
+  const w0 = d0 - Math.round(d0);
+  const w1 = d1 - Math.round(d1);
+  const w2 = d2 - Math.round(d2);
+  let best = Infinity;
+
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      for (let k = -1; k <= 1; k++) {
+        const x = w0 + i;
+        const y = w1 + j;
+        const z = w2 + k;
+        const d =
+          x * (G[0] * x + G[1] * y + G[2] * z) +
+          y * (G[3] * x + G[4] * y + G[5] * z) +
+          z * (G[6] * x + G[7] * y + G[8] * z);
+        if (d < best) best = d;
+      }
+    }
+  }
+
+  return best;
+}
+
 export function micDisplacement(df: Vec3, G: Float64Array): Float64Array {
   const wrapped = minimumImage(df);
   const best = Float64Array.from(wrapped);
