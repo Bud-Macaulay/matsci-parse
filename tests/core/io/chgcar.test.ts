@@ -39,14 +39,16 @@ describe("CHGCAR parser", () => {
 
       // Volumetric data with real values
       expectArrayClose(result.volumetric.data.slice(0, 5), [
-        6.673841968480538e-7,
-        6.760645266883274e-7,
-        7.01198541029183e-7,
-        7.403735339120206e-7,
-        7.908179709218608e-7,
+        0.02186884536231703,
+        0.022153282410523112,
+        0.02297687379244427,
+        0.02426055995922909,
+        0.025913523271167534,
       ]);
+      // ρ in electrons/Å³: mean ρ × cell volume is the electron count (1 for this Li).
       const sum = Array.from(result.volumetric.data).reduce((a, b) => a + b, 0);
-      expect(sum).toBeCloseTo(0.04963182395015282, 15);
+      const V = result.volumetric.metadata!.sourceCellVolume as number;
+      expect((sum / 32768) * V).toBeCloseTo(1, 6);
     });
   });
 
@@ -66,7 +68,7 @@ describe("CHGCAR parser", () => {
 
       const charge = Array.from(result.volumetric.data);
 
-      expect(charge).toEqual([1.25, 0.125, 1.25, 0.25, 1.25, 0.375, 1.25, 0.5]);
+      expect(charge).toEqual([10, 1, 10, 2, 10, 3, 10, 4]);
       expect(result.volumetric.field).toBe("charge_density_total");
 
       // Metadata
@@ -99,8 +101,8 @@ Direct
 ${Array.from({ length: 24 }, (_, i) => i).join(" ")}
 `;
     const vol = fromCHGCAR(text).volumetric as VolumetricData;
-    // undo the 1 / (N · V) scaling (V = 1 Å³)
-    const at = (ia: number, ib: number, ic: number) => getVoxel(vol, ia, ib, ic)[0] * 24;
+    // V = 1 Å³, so ρ = value / V is the file value itself
+    const at = (ia: number, ib: number, ic: number) => getVoxel(vol, ia, ib, ic)[0];
 
     it("lists the shape slowest axis first, [ngz, ngy, ngx]", () => {
       expect(vol.shape).toEqual([4, 3, 2]);
@@ -112,7 +114,7 @@ ${Array.from({ length: 24 }, (_, i) => i).join(" ")}
       expect(at(0, 1, 0)).toBeCloseTo(2, 12);
       expect(at(0, 0, 1)).toBeCloseTo(6, 12);
       expect(at(1, 2, 3)).toBeCloseTo(23, 12);
-      expect(sampleNearest(vol, 1, 2, 3, 0) * 24).toBeCloseTo(23, 12);
+      expect(sampleNearest(vol, 1, 2, 3, 0)).toBeCloseTo(23, 12);
     });
   });
 });

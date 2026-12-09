@@ -173,9 +173,9 @@ function createVolumetricDataFromCHGCAR(
 
   const gridVolume = ngx * ngy * ngz;
 
-  // Convert data to proper charge density units (1/Å³)
-  // n(r) = data(r) / (V_grid * V_cell)
-  const scaleFactor = 1.0 / (gridVolume * cellVolume);
+  // CHGCAR stores ρ(r)·V_cell, so ρ (electrons/Å³) is data / V_cell; the grid's mean ρ times
+  // V_cell is then the electron count.
+  const scaleFactor = 1.0 / cellVolume;
   const scaledData = new Float64Array(totalGridPoints);
   for (let i = 0; i < totalGridPoints; i++) {
     scaledData[i] = dataValues[i] * scaleFactor;
