@@ -26,10 +26,15 @@ export function initMoyo() {
     ready = (async () => {
       try {
         // In Node.js (tests) read the wasm bytes from disk; the browser fetches
-        // the URL that the package resolves for itself.
+        // the URL that the package resolves for itself. The specifiers are
+        // hidden from bundlers: a library build would otherwise replace them
+        // with empty browser stubs, and Node would then get no readFileSync.
         if (typeof process !== "undefined" && process.versions?.node) {
-          const { readFileSync } = await import("fs");
-          const { createRequire } = await import("module");
+          // (built at run time: a minifier would fold constant strings back in)
+          const nodeFs = ["node", "fs"].join(":");
+          const nodeModule = ["node", "module"].join(":");
+          const { readFileSync } = await import(/* @vite-ignore */ nodeFs);
+          const { createRequire } = await import(/* @vite-ignore */ nodeModule);
           const require = createRequire(import.meta.url);
           const wasmPath = require.resolve(
             "@spglib/moyo-wasm/moyo_wasm_bg.wasm",
