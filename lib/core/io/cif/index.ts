@@ -16,6 +16,7 @@ import {
 import { LineReader, moleculeBox } from "../helpers";
 import { wrapFrac } from "../../math/numeric";
 import { fractional } from "../../site/fractional";
+import { SymbolToAtomicNumber } from "../../data/periodictable/atomicData";
 
 function cleanValue(value: string | undefined): number {
   if (value === undefined) return NaN;
@@ -76,6 +77,49 @@ function cleanSpeciesSymbol(raw: string | undefined): string {
   const unquoted = raw.replace(/^['"]+|['"]+$/g, "").trim();
   const m = unquoted.match(/^([A-Z][a-z]?)/);
   return m ? m[1] : unquoted;
+}
+
+/** An element up to Lr (Z ≤ 103): superheavy symbols are not read from
+ * labels, where e.g. "NH4" (ammonium) would otherwise be nihonium. */
+const isLabelElement = (symbol: string) => (SymbolToAtomicNumber.get(symbol) ?? Infinity) <= 103;
+
+/** The element of an atom site label ("O1" → "O", "Ca2a" → "Ca", "CA1" →
+ * "Ca", "Ow" → "O", "NH4" → "N"): the longest element symbol at its start,
+ * or null. */
+function elementOfLabel(label: string): string | null {
+  // hot for label-only files: character checks, no regexes
+  let i = 0;
+  while (label[i] === "'" || label[i] === '"') i++;
+  const isLetter = (k: number) => ((label.charCodeAt(k) | 32) - 97) >>> 0 < 26;
+  if (!isLetter(i)) return null;
+  const one = label[i].toUpperCase();
+  if (isLetter(i + 1)) {
+    const two = one + label[i + 1].toLowerCase();
+    if (isLabelElement(two)) return two;
+  }
+  return isLabelElement(one) ? one : null;
+}
+
+/** The column of each atom site's element and how to read it:
+ * _atom_site_type_symbol, else the element at the start of _atom_site_label
+ * (many COD files have only the label). Column -1 when there is neither. */
+function speciesColumn(atomHeaders: string[]): {
+  column: number;
+  read: (raw: string | undefined) => string;
+} {
+  const symbol = atomHeaders.findIndex((x) => x.includes("type_symbol"));
+  if (symbol >= 0) return { column: symbol, read: cleanSpeciesSymbol };
+  const label = atomHeaders.findIndex((x) => x === "_atom_site_label");
+  return {
+    column: label,
+    read: (raw) => {
+      const element = elementOfLabel(raw ?? "");
+      if (!element) {
+        throw new Error(`fromCIF: no element in the atom site label "${raw}" (and no _atom_site_type_symbol)`);
+      }
+      return element;
+    },
+  };
 }
 
 /**
@@ -237,7 +281,12 @@ export function fromCIF(text: string): Structure | DisorderedStructure {
   const column = (name: string) => atomHeaders.findIndex((x) => x.includes(name));
 
   if (column("fract_x") < 0 && column("Cartn_x") >= 0) {
-    return moleculeFromCartesian(atomRows, column, a > 0 || b > 0 || c > 0);
+    return moleculeFromCartesian(
+      atomRows,
+      column,
+      speciesColumn(atomHeaders),
+      a > 0 || b > 0 || c > 0,
+    );
   }
 
   const lattice = fromParameters(a, b, c, alpha, beta, gamma);
@@ -248,7 +297,7 @@ export function fromCIF(text: string): Structure | DisorderedStructure {
 
   const iz = atomHeaders.findIndex((x) => x.includes("fract_z"));
 
-  const ispecies = atomHeaders.findIndex((x) => x.includes("type_symbol"));
+  const { column: ispecies, read: readSpecies } = speciesColumn(atomHeaders);
 
   if (ix < 0 || iy < 0 || iz < 0 || ispecies < 0) {
     throw new Error("Missing required atom site columns");
@@ -263,7 +312,7 @@ export function fromCIF(text: string): Structure | DisorderedStructure {
 
     return {
       species: {
-        symbol: cleanSpeciesSymbol(row[ispecies]),
+        symbol: readSpecies(row[ispecies]),
       },
 
       frac: new Float64Array([
@@ -337,6 +386,7 @@ export function fromCIF(text: string): Structure | DisorderedStructure {
 function moleculeFromCartesian(
   atomRows: string[][],
   column: (name: string) => number,
+  species: ReturnType<typeof speciesColumn>,
   hasCell: boolean,
 ): Structure {
   if (hasCell) {
@@ -347,7 +397,7 @@ function moleculeFromCartesian(
   const ix = column("Cartn_x");
   const iy = column("Cartn_y");
   const iz = column("Cartn_z");
-  const ispecies = column("type_symbol");
+  const { column: ispecies, read: readSpecies } = species;
   if (iy < 0 || iz < 0 || ispecies < 0) {
     throw new Error("Missing required atom site columns");
   }
@@ -359,7 +409,7 @@ function moleculeFromCartesian(
       throw new Error("Incomplete atom site data row");
     }
     return {
-      symbol: cleanSpeciesSymbol(row[ispecies]),
+      symbol: readSpecies(row[ispecies]),
       position: [cleanValue(row[ix]), cleanValue(row[iy]), cleanValue(row[iz])],
     };
   });

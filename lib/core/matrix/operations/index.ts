@@ -13,6 +13,7 @@ export * from "./negate";
 export * from "./norms";
 export * from "./outerProduct";
 export * from "./pow";
+export * from "./rotation";
 export * from "./predicates";
 export * from "./rank";
 export * from "./row";
