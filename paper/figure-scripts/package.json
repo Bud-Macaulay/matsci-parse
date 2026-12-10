@@ -1,0 +1,9 @@
+{
+  "name": "matsci-parse-paper-figure-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Benchmarks and validation of the matsci-parse paper (the published package, pinned)",
+  "dependencies": {
+    "matsci-parse": "0.18.32"
+  }
+}

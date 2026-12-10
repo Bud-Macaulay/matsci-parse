@@ -17,20 +17,24 @@
 \section{Brainstorming}
 
 Titles:
-
 \begin{itemize}
     \item matsci-lib — A Modern, High-Performance Library for Computational Materials Science Data.
-
 \end{itemize}
 
-
-Topics:
-
+Take away messages [ORDERED]:
 \begin{itemize}
-    \item Design, performance and end-goals (functional, tree-shaken)
-    \item Correctness, interoperability and generalisability
-    \item Rewriting materialscloud legacy tools to be client-first, performant and standalone - mention something like seekpath for BZ
-    \item Cross domain usage - via autobuilt RESTAPI
+    \item development of materials science tooling has been often limited to the python / hpc ecosystem and thus building web applications requires interface layers (Rest/Jupyter/etc)
+    \item new lib is meant to be complimentary and intended to reduce latency/load/storage of backend infrastructure
+    i.e. interfaces very well with already existing ecosystem just web native
+    \item In use across materials cloud (and potentially other platforms) already
+    \item Closer computation to user improves performance/networking often improving performance
+    \item Modern TS ecosystem alongside cloud first platforms (cloudflare github etc). Means that standalone scientific applications that are safely sandboxed by the browser can be written easily. (reduction in infrastructure)
+    \item composable design - build your web-tool with only what you need.
+    \item mention of AI driven science - claude chrome + nice platform = native enviroments to build
+    \item test suite and correctness?
+    \item still not limited to the TS ecosystem with serverside (Node) and RESTAPI interface users can do performant science nicely.
 \end{itemize}
+
+
 
 \end{document}
