@@ -49,6 +49,8 @@ export async function getBrillouinZoneData(
   const res = await getExplicitKPath(structure, opts);
 
   const [b1, b2, b3] = res.reciprocal_primitive_lattice;
+  // brillouinzone-visualizer 1.x builds the zone from b1..b3 itself; the
+  // triangulated zone is kept for exporters of this data.
   const faces_data = getBZPolyhedron(b1, b2, b3);
 
   const kpoints: Record<string, number[]> = {};
