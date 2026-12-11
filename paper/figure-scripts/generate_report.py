@@ -21,6 +21,9 @@ EXPERIMENTS = [
     ("xrd", "X-ray powder pattern (Cu Kα, 2θ 0–90°)", "peaks with scaled intensity ≥ 1e-3: same number; positions within 1e-4°, intensities within 0.01 (pairs)"),
     ("neutron", "Neutron powder pattern (λ = 1.54184 Å)", "as for X-rays; matsci-parse uses complex scattering lengths of absorbing elements, pymatgen their real part"),
     ("match", "Structure matching (structure vs its 2×1×1 supercell)", "match found (expected: always)"),
+    ("rdf", "Radial distribution function (r ≤ 6 Å, 120 bins)", "every bin of the total and partial g(r), 1e-9; ASE runs on the smallest supercell it accepts (2 rmax thick)"),
+    ("pdf", "Pair distribution function (X-ray, 0–10 Å, U_iso 0.005 Å²)", "max |dG| / max |G| ≤ 1e-4 against diffpy (electron-count weights)"),
+    ("electron", "Electron diffraction ([001], 200 kV, |g| ≤ 1 Å⁻¹)", "the spots both codes select: same set, d, normalized intensity and geometry to 1e-9"),
 ]
 SHOW = 10  # differing / slowest structures listed per entry
 

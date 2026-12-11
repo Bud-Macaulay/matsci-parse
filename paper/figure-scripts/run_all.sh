@@ -14,6 +14,12 @@ for name in cif_parse cif_write neighbors symmetry kpath xrd neutron match; do
   node --max-old-space-size=16384 "generate_result_$name.mjs" "$CIFS"
   uv run "generate_result_$name.py" "$CIFS"
 done
+# Not in the pinned release yet: set MATSCI_PARSE=/path/to/matsci-parse/dist/index.js
+# (a build with calculateRdf, calculatePdf and calculateElectronPattern).
+for name in rdf pdf electron; do
+  node --max-old-space-size=16384 "generate_result_$name.mjs" "$CIFS"
+  uv run "generate_result_$name.py" "$CIFS"
+done
 node --max-old-space-size=16384 generate_result_enumeration.mjs
 # enumlib's timings need enum.x and makestr.x on PATH (see generate_result_enumeration.py)
 if command -v enum.x >/dev/null && command -v makestr.x >/dev/null; then uv run generate_result_enumeration.py; fi

@@ -167,7 +167,7 @@ def run(name, refs, compare, packages, key=None, same=None, **extra):
     files = [r["file"] for r in rec]
     nsites = [r["nsites"] for r in rec]
     ms_by = {"matsci-parse": [r["ms"] for r in rec]}
-    meta = {"matsci-parse": {"version": js["version"], "runtime": js["runtime"]}}
+    meta = {"matsci-parse": {"version": js["version"], "runtime": js["runtime"], "build": js.get("build")}}
     validation = {}
     outputs_by = {"matsci-parse": rec}
     for label, (fn, inputs) in refs.items():

@@ -1,0 +1,1 @@
+{"library":"matsci-parse","version":"0.18.32","build":"base commit: e5522e9 + uncommitted rdf/pdf/electron","runtime":"Node.js v24.16.0","repeats":2,"options":{"rMin":0,"rMax":10,"rStep":0.01,"uiso":0.005,"radiation":"xray"}}

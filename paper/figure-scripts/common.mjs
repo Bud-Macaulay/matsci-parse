@@ -6,9 +6,24 @@
 // then REPEATS timed passes; the time of a structure is its fastest run.
 
 import { readFileSync, writeFileSync, mkdirSync, openSync, writeSync, closeSync } from "node:fs";
-import * as msp from "matsci-parse"; // the published package, pinned in package.json (npm ci)
+import { dirname, join } from "node:path";
 
-export { msp };
+// The published package pinned in package.json (npm ci), or another build:
+// MATSCI_PARSE=/path/to/dist/index.js (e.g. features not released yet). The
+// build's package.json (and BUILD.txt, if any) are recorded in each result.
+const SOURCE = process.env.MATSCI_PARSE;
+export const msp = SOURCE ? await import(SOURCE) : await import("matsci-parse");
+const PACKAGE = SOURCE
+  ? join(dirname(SOURCE), "..", "package.json")
+  : new URL("node_modules/matsci-parse/package.json", import.meta.url);
+function buildNote() {
+  if (!SOURCE) return undefined;
+  try {
+    return readFileSync(join(dirname(SOURCE), "..", "BUILD.txt"), "utf8").trim();
+  } catch {
+    return `local build ${SOURCE}`;
+  }
+}
 export const REPEATS = 2;
 const RESULTS = new URL("results/", import.meta.url);
 
@@ -62,10 +77,11 @@ export function writeJsonl(file, rows) {
  * (one line per structure). `perStructure` is one object per structure. */
 export function writeResult(name, perStructure, extra = {}) {
   mkdirSync(RESULTS, { recursive: true });
-  const pkg = JSON.parse(readFileSync(new URL("node_modules/matsci-parse/package.json", import.meta.url), "utf8"));
+  const pkg = JSON.parse(readFileSync(PACKAGE, "utf8"));
   const out = {
     library: "matsci-parse",
     version: pkg.version,
+    build: buildNote(),
     runtime: `Node.js ${process.version}`,
     repeats: REPEATS,
     ...extra,

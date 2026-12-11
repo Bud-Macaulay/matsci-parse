@@ -28,6 +28,9 @@ EXPERIMENTS = [
     ("xrd", "X-ray pattern"),
     ("neutron", "Neutron pattern"),
     ("match", "Structure matching"),
+    ("rdf", "Radial distribution function"),
+    ("pdf", "Pair distribution function"),
+    ("electron", "Electron diffraction"),
 ]
 VALIDATION = {
     "cif_parse": "composition, lattice, positions",
@@ -38,6 +41,9 @@ VALIDATION = {
     "xrd": "number of peaks",
     "neutron": "number of peaks",
     "match": "match found",
+    "rdf": "every bin, total and partial",
+    "pdf": "$G(r)$ to $10^{-4}$",
+    "electron": "spots, $d$, intensities, geometry",
 }
 
 

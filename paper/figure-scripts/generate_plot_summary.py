@@ -23,9 +23,12 @@ EXPERIMENTS = [
     ("xrd", "X-ray pattern"),
     ("neutron", "Neutron pattern"),
     ("match", "Structure matching"),
+    ("rdf", "RDF (6 Å)"),
+    ("pdf", "PDF (10 Å)"),
+    ("electron", "Electron diffraction"),
 ]
 
-fig, axes = plt.subplots(2, 4, figsize=(7.2, 4.0))
+fig, axes = plt.subplots(3, 4, figsize=(7.2, 5.8))
 for ax, (name, title) in zip(axes.flat, EXPERIMENTS):
     t = load(name)["timings"]
     libs = list(t)
