@@ -428,11 +428,16 @@ function planCell(
       offer(comp);
     }
   }
-  // Non-identity translations: a decoration they leave unchanged has a
-  // smaller true period (superperiodic) and belongs to a smaller cell.
-  const shifts = translations
-    .filter((t) => t.some((j, i) => j !== i))
-    .map((t) => Int32Array.from(t));
+  // Non-identity translations, as members of `group`: a decoration they leave
+  // unchanged has a smaller true period (superperiodic) and belongs to a
+  // smaller cell. The search reaches each decoration with its stabilizer in
+  // hand, so the test is whether that stabilizer holds one of these.
+  const shiftKeys = new Set(
+    translations
+      .filter((t) => t.some((j, i) => j !== i))
+      .map((t) => keyOf(t)),
+  );
+  const shifts = new Set(group.filter((g) => shiftKeys.has(keyOf(g))));
 
   const count = burnside(
     group,
@@ -524,10 +529,9 @@ function planCell(
         }
         // orbit-stabilizer: the class has |group| / |stabilizer| labelings
         covered += group.length / sub.length;
-        if (
-          derivative &&
-          shifts.some((t) => t.every((j, i) => lab[j] === lab[i]))
-        ) {
+        // `sub` is exactly the stabilizer of this decoration: each stage kept
+        // the elements mapping its chosen sites onto themselves.
+        if (derivative && sub.some((g) => shifts.has(g))) {
           return;
         }
         reps.push(lab.slice());
@@ -604,10 +608,13 @@ function planCell(
       );
     }
 
+    // One species object per symbol, shared by every output site (as supercell
+    // shares its input's); frozen, so no structure can change another's.
+    const species = symbols.map((symbol) => Object.freeze({ symbol }));
     return reps.map((r) => ({
       lattice: sc.lattice,
       sites: sc.sites.map((site, i) => ({
-        species: { symbol: symbols[r[i]!]! },
+        species: species[r[i]!]!,
         frac: site.frac,
       })),
     }));
