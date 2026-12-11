@@ -83,7 +83,14 @@ export function powderPattern(input: PowderInput): PowderPattern {
   const b3b3 = m[6] * m[6] + m[7] * m[7] + m[8] * m[8];
 
   const N = sites.length;
-  const species = Int32Array.from(sites, (site) => site.species);
+  // Sites grouped by species, so each species' phase sum runs over a
+  // contiguous range (start[e] .. start[e + 1]) with no per-site lookup.
+  const order = Array.from({ length: N }, (_, j) => j).sort((a, b) => sites[a].species - sites[b].species);
+  const start = new Int32Array(S + 1);
+  for (const site of sites) start[site.species + 1]++;
+  for (let e = 0; e < S; e++) start[e + 1] += start[e];
+  const occupancy = Float64Array.from(order, (j) => sites[j].occupancy);
+  const fracOf = (j: number) => sites[order[j]].frac;
 
   // phase tables: e^(2 pi i n x) for n in [-nn, nn], per site
   const table = (axis: number, nn: number): [Float64Array, Float64Array] => {
@@ -93,7 +100,7 @@ export function powderPattern(input: PowderInput): PowderPattern {
 
     for (let j = 0; j < N; j++) {
       for (let n = -nn; n <= nn; n++) {
-        const phase = 2 * Math.PI * n * sites[j].frac[axis];
+        const phase = 2 * Math.PI * n * fracOf(j)[axis];
         re[j * width + n + nn] = Math.cos(phase);
         im[j * width + n + nn] = Math.sin(phase);
       }
@@ -158,22 +165,23 @@ export function powderPattern(input: PowderInput): PowderPattern {
           for (let j = 0; j < N; j++) {
             const a = j * w0 + h + n0;
             const b = j * w1 + k + n1;
-            const occupancy = sites[j].occupancy;
-            rowRe[j] = occupancy * (xr[a] * yr[b] - xi[a] * yi[b]);
-            rowIm[j] = occupancy * (xr[a] * yi[b] + xi[a] * yr[b]);
+            rowRe[j] = occupancy[j] * (xr[a] * yr[b] - xi[a] * yi[b]);
+            rowIm[j] = occupancy[j] * (xr[a] * yi[b] + xi[a] * yr[b]);
           }
 
           rowReady = true;
         }
 
-        sumRe.fill(0);
-        sumIm.fill(0);
-
-        for (let j = 0; j < N; j++) {
-          const c = j * w2 + l + n2;
-          const e = species[j];
-          sumRe[e] += rowRe[j] * zr[c] - rowIm[j] * zi[c];
-          sumIm[e] += rowRe[j] * zi[c] + rowIm[j] * zr[c];
+        for (let e = 0; e < S; e++) {
+          let sr = 0;
+          let si = 0;
+          for (let j = start[e]; j < start[e + 1]; j++) {
+            const c = j * w2 + l + n2;
+            sr += rowRe[j] * zr[c] - rowIm[j] * zi[c];
+            si += rowRe[j] * zi[c] + rowIm[j] * zr[c];
+          }
+          sumRe[e] = sr;
+          sumIm[e] = si;
         }
 
         input.amplitudes((g / 2) * (g / 2), ampRe, ampIm);
@@ -186,13 +194,14 @@ export function powderPattern(input: PowderInput): PowderPattern {
           im += ampRe[e] * sumIm[e] + ampIm[e] * sumRe[e];
         }
 
-        const theta = Math.asin(
-          Math.max(-1, Math.min(1, (wavelength * g) / 2)),
-        );
-        const sinT = Math.sin(theta);
-        const cos2t = Math.cos(2 * theta);
+        // sin(theta) = lambda g / 2 (Bragg); cos(theta) and cos(2 theta) follow
+        // from it, so only 2 theta itself needs an asin
+        const sinT = Math.min(1, (wavelength * g) / 2);
+        const sin2 = sinT * sinT;
+        const cos2t = 1 - 2 * sin2;
+        const theta = Math.asin(sinT);
         const lorentz =
-          (polarized ? 1 + cos2t * cos2t : 1) / (sinT * sinT * Math.cos(theta));
+          (polarized ? 1 + cos2t * cos2t : 1) / (sin2 * Math.sqrt(1 - sin2));
         const intensity = (re * re + im * im) * lorentz;
         const twoTheta = 2 * theta * DEG;
 
