@@ -1,0 +1,586 @@
+{
+ "library": "enumlib",
+ "pymatgen": "2026.10.24",
+ "repeats": 2,
+ "limit_s": 600,
+ "cases": [
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 2,
+   "way": "enum.x",
+   "count": 2,
+   "ms": 6.241768132895231,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 2,
+   "way": "enum.x + makestr.x",
+   "count": 2,
+   "ms": 9.151956997811794,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 2,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 2,
+   "ms": 9.897040901705623,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 2,
+   "way": "pymatgen transformation",
+   "count": 2,
+   "ms": 1404.0642720647156,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 4,
+   "way": "enum.x",
+   "count": 5,
+   "ms": 18.123269081115723,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 4,
+   "way": "enum.x + makestr.x",
+   "count": 5,
+   "ms": 24.08439596183598,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 4,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 5,
+   "ms": 22.31096592731774,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 4,
+   "way": "pymatgen transformation",
+   "count": 5,
+   "ms": 1469.0458129625767,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 6,
+   "way": "enum.x",
+   "count": 20,
+   "ms": 44.1046969499439,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 6,
+   "way": "enum.x + makestr.x",
+   "count": 20,
+   "ms": 48.85906307026744,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 6,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 20,
+   "ms": 54.607836063951254,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 6,
+   "way": "pymatgen transformation",
+   "count": 20,
+   "ms": 97.59825095534325,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 8,
+   "way": "enum.x",
+   "count": 94,
+   "ms": 126.49133312515914,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 8,
+   "way": "enum.x + makestr.x",
+   "count": 94,
+   "ms": 122.75812099687755,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 8,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 94,
+   "ms": 176.98428803123534,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 8,
+   "way": "pymatgen transformation",
+   "count": 94,
+   "ms": 338.22433184832335,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 10,
+   "way": "enum.x",
+   "count": 263,
+   "ms": 169.69021898694336,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 10,
+   "way": "enum.x + makestr.x",
+   "count": 263,
+   "ms": 211.02695213630795,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 10,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 263,
+   "ms": 274.16984597221017,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 10,
+   "way": "pymatgen transformation",
+   "count": 263,
+   "ms": 708.7221639230847,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 12,
+   "way": "enum.x",
+   "count": 1552,
+   "ms": 688.8643619604409,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 12,
+   "way": "enum.x + makestr.x",
+   "count": 1552,
+   "ms": 870.2590290922672,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 12,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 1552,
+   "ms": 1577.485989080742,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 12,
+   "way": "pymatgen transformation",
+   "count": 1552,
+   "ms": 3404.188998043537,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 14,
+   "way": "enum.x",
+   "count": 3610,
+   "ms": 449.0950698964298,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 14,
+   "way": "enum.x + makestr.x",
+   "count": 3610,
+   "ms": 865.581716876477,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 14,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 3610,
+   "ms": 2823.646117001772,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 14,
+   "way": "pymatgen transformation",
+   "count": 3610,
+   "ms": 7205.766493920237,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 16,
+   "way": "enum.x",
+   "count": 18425,
+   "ms": 1458.3639409393072,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 16,
+   "way": "enum.x + makestr.x",
+   "count": 18425,
+   "ms": 3467.641341034323,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 16,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 18425,
+   "ms": 14774.327683029696,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/2 B1/2",
+   "size": 16,
+   "way": "pymatgen transformation",
+   "count": 18425,
+   "ms": 34558.65569715388,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 4,
+   "way": "enum.x",
+   "count": 7,
+   "ms": 17.773360945284367,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 4,
+   "way": "enum.x + makestr.x",
+   "count": 7,
+   "ms": 27.29248791001737,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 4,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 7,
+   "ms": 26.714872801676393,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 4,
+   "way": "pymatgen transformation",
+   "count": 7,
+   "ms": 50.88221491314471,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 8,
+   "way": "enum.x",
+   "count": 42,
+   "ms": 125.07770792581141,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 8,
+   "way": "enum.x + makestr.x",
+   "count": 42,
+   "ms": 124.94857190176845,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 8,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 42,
+   "ms": 136.3343670964241,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 8,
+   "way": "pymatgen transformation",
+   "count": 42,
+   "ms": 228.6988850682974,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 12,
+   "way": "enum.x",
+   "count": 391,
+   "ms": 677.8074230533093,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 12,
+   "way": "enum.x + makestr.x",
+   "count": 391,
+   "ms": 739.806876052171,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 12,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 391,
+   "ms": 870.5685450695455,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 12,
+   "way": "pymatgen transformation",
+   "count": 391,
+   "ms": 1328.935633180663,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 16,
+   "way": "enum.x",
+   "count": 3010,
+   "ms": 1242.2820848878473,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 16,
+   "way": "enum.x + makestr.x",
+   "count": 3010,
+   "ms": 1623.7085561733693,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 16,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 3010,
+   "ms": 3398.7532099708915,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 16,
+   "way": "pymatgen transformation",
+   "count": 3010,
+   "ms": 6811.617499915883,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 20,
+   "way": "enum.x",
+   "count": 26199,
+   "ms": 3122.660164022818,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 20,
+   "way": "enum.x + makestr.x",
+   "count": 26199,
+   "ms": 6340.914705069736,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 20,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 26199,
+   "ms": 25479.81337411329,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/4 B3/4",
+   "size": 20,
+   "way": "pymatgen transformation",
+   "count": 26199,
+   "ms": 61501.979087945074,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 3,
+   "way": "enum.x",
+   "count": 3,
+   "ms": 3.902318887412548,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 3,
+   "way": "enum.x + makestr.x",
+   "count": 3,
+   "ms": 11.159328976646066,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 3,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 3,
+   "ms": 12.713073985651135,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 3,
+   "way": "pymatgen transformation",
+   "count": 3,
+   "ms": 27.112691197544336,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 6,
+   "way": "enum.x",
+   "count": 100,
+   "ms": 38.97269908338785,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 6,
+   "way": "enum.x + makestr.x",
+   "count": 100,
+   "ms": 60.85532600991428,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 6,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 100,
+   "ms": 116.0693981219083,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 6,
+   "way": "pymatgen transformation",
+   "count": 100,
+   "ms": 276.55452000908554,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 9,
+   "way": "enum.x",
+   "count": 1061,
+   "ms": 90.69800097495317,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 9,
+   "way": "enum.x + makestr.x",
+   "count": 1061,
+   "ms": 190.41414698585868,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 9,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 1061,
+   "ms": 522.7685631252825,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 9,
+   "way": "pymatgen transformation",
+   "count": 1061,
+   "ms": 1945.792393060401,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 12,
+   "way": "enum.x",
+   "count": 47126,
+   "ms": 825.7919091265649,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 12,
+   "way": "enum.x + makestr.x",
+   "count": 47126,
+   "ms": 5639.5462770015,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 12,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 47126,
+   "ms": 27668.311077868566,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 12,
+   "way": "pymatgen transformation",
+   "count": 47126,
+   "ms": 66538.80554414354,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 15,
+   "way": "enum.x",
+   "count": 675780,
+   "ms": 2929.2584978975356,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 15,
+   "way": "enum.x + makestr.x",
+   "count": 675780,
+   "ms": 82538.28570689075,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 15,
+   "way": "pymatgen EnumlibAdaptor",
+   "count": 675780,
+   "ms": 467827.13061594404,
+   "agree": true
+  },
+  {
+   "parent": "bcc A1/3 B1/3 C1/3",
+   "size": 15,
+   "way": "pymatgen transformation",
+   "count": 675780,
+   "ms": 1100938.9623089228,
+   "agree": true
+  }
+ ],
+ "agree": 72,
+ "compared": 72
+}

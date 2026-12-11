@@ -9,16 +9,17 @@
 
 \usepackage[left=2.0cm, right=2.0cm, top=2.0cm, bottom=2.0cm]{geometry}
 \usepackage[compact]{titlesec}
+\usepackage[T1]{fontenc} % straight " in code (OT1 has none)
 \usepackage{inconsolata} % monospace font for \texttt and \verb
 
-\usepackage{libertine}
+\usepackage[mono=false]{libertine} % keep Inconsolata as the monospace font
 \usepackage{newtxmath}
 
 \usepackage{authblk} % author affiliations
 \usepackage{svg}
 \usepackage{orcidlink}
 \usepackage{xcolor}
-\usepackage{url}
+\usepackage{xurl} % URLs may break anywhere (long links in the text and bibliography)
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{setspace}
@@ -26,13 +27,17 @@
 \usepackage{makecell}
 \usepackage{tabularx}
 \usepackage{listings}
+\usepackage{textcomp} % for upquote
 \usepackage[font=small,labelfont=bf]{caption}
 
 \usepackage{hyperref}
 % Must come after hyperref:
 \usepackage{cleveref}
+\crefname{listing}{listing}{listings}
+\Crefname{listing}{Listing}{Listings}
 \usepackage{siunitx}
 \sisetup{group-minimum-digits=4}
+\DeclareSIUnit{\angstrom}{\text{\AA}}
 
 \usepackage[
   backend=biber,
@@ -43,6 +48,10 @@
 ]{biblatex}
 
 \addbibresource{references.bib}
+% let long DOIs and URLs break at digits and letters too
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
 
 % Clear unneeded fields from the .bib file
 \AtEveryBibitem{%
@@ -87,8 +96,13 @@
   xrightmargin=4pt,
   aboveskip=8pt,
   belowskip=4pt,
-  columns=fullflexible,
+  columns=fixed, % monospaced cells: code and trailing comments line up
+  basewidth=0.5em,
   keepspaces=true,
+  upquote=true,
+  literate=
+    { \{}{{\{}}1
+    { \}}{{\}}}1
 }
 
 \setstretch{1.25}
@@ -212,7 +226,7 @@ import { parseStructure, getSymmetry, getExplicitKPath,
 
 const { structure } = parseStructure(text, { fileName: "SiO2.cif" });
 const { calculationResults } = await getSymmetry(structure);   // moyo (WASM)
-const kpath = await getExplicitKPath(structure);                // HPKOT path
+const kpath = await getExplicitKPath(structure);               // HPKOT path
 const xrd = calculateXrdPattern(structure, { wavelength: "CuKa" });
 const poscar = toPOSCAR(supercell(structure, [2, 2, 1]));
 \end{lstlisting}
@@ -238,11 +252,15 @@ The references are pymatgen~\res{version@pymatgen}, ASE~\res{version@ase}, gemmi
 
 \subsection{Correctness}
 
-\Cref{tab:validation} summarises the agreement with \msp, and \cref{tab:pairs} the agreement between every pair of methods. Parsing gives the same structures as ASE on \res{cif_parse@pairs@msp-ASE} and as gemmi on \res{cif_parse@pairs@msp-gemmi} of the \num{\res{cif_parse@sample@n}} structures, and the same as pymatgen on all but \res{cif_parse@pymatgen@differ}: in these, pymatgen snaps coordinates close to simple fractions (for example $0.666718$ to $2/3$), while \msp, ASE and gemmi keep the values in the file. The Cartesian orientation of the cell can differ by a rotation, a convention that does not affect any analysis. Every file written by \msp\ reads back to the structure written, and neighbour lists agree with all references.
+\Cref{tab:validation} summarises the agreement with \msp, and \cref{tab:pairs} the agreement between every pair of methods, on all \num{\res{cif_parse@sample@n}} structures.
 
-Space groups agree with moyopy on every structure, as they should, since both run the same engine. With spglib they differ on \res{symmetry@spglib@differ} structures, which are distorted from a higher symmetry by about the tolerance: the two engines cross the symmetry threshold at slightly different points. The $k$-paths differ from those of SeeK-path, which uses spglib, on \res{kpath@seekpath@differ} structures, of the same kind.
+\paragraph{Parsing and writing.} \msp, ASE and gemmi read the same structures from all but a handful of files, while pymatgen differs from all three on \res{cif_parse@pymatgen@differ}: it snaps coordinates close to simple fractions (for example $0.666718$ to $2/3$), where the others keep the values in the file. \msp\ differs from ASE and gemmi on \res{cif_parse@pairsdiffer@msp-ASE} structures, long-period ZnS polytypes with axes of up to \SI{87}{\angstrom}: \msp\ sets fractional coordinates within $10^{-6}$ of a cell edge to zero, which on such an axis moves an atom by up to \SI{1e-4}{\angstrom}. The Cartesian orientation of the cell can differ between libraries by a rotation, a convention that does not affect any analysis. Every file written by \msp, pymatgen and ASE reads back to the structure written, and the neighbour lists of all five implementations agree on every structure.
 
-Where the X-ray patterns have the same peaks, peak positions agree with pymatgen to \SI{\res{xrd@pymatgen@maxtwothetadiffdeg}}{\degree} and scaled intensities to \res{xrd@pymatgen@maxintensitydiff} (on a scale of 100). The number of peaks (above pymatgen's threshold of $10^{-3}$ in scaled intensity) differs on \res{xrd@pymatgen@differ} structures: both codes merge reflections whose $2\theta$ differ by less than a tolerance, and for pseudo-symmetric cells, where several reflections lie within it of each other, the result depends on the order in which reflections are visited. xrd-rust, which follows pymatgen's algorithm, agrees with \msp\ in the number of peaks on \res{xrd@xrd-rust@agree} structures. Neutron patterns agree in the same way on the \num{\res{neutron@pymatgen@plaincompared}} structures without absorbing elements (\res{neutron@pymatgen@plainagree} agree in the number of peaks). For absorbing elements such as boron and cadmium, \msp\ uses the complex coherent scattering length, whereas pymatgen uses only its real part, so intensities differ by design. Structure matching with \msp\ finds every structure equivalent to its $2\times1\times1$ supercell; pymatgen's \texttt{StructureMatcher}, with its default tolerances, misses \res{match@pymatgen@differ} of them.
+\paragraph{Symmetry and $k$-paths.} Space groups from \msp\ agree with those of moyopy on all but \res{symmetry@moyopy@differ} structures; both run moyo, but in different versions (0.21 as WebAssembly in \msp, 0.22.3 in moyopy). With spglib they differ on \res{symmetry@spglib@differ} structures, which are distorted from a higher symmetry by about the tolerance: the two engines cross the symmetry threshold at slightly different points. The $k$-paths differ from those of SeeK-path, which uses spglib, on \res{kpath@seekpath@differ} structures, of the same kind.
+
+\paragraph{Diffraction.} Where the X-ray patterns have the same peaks, peak positions agree with pymatgen to \SI{\res{xrd@pymatgen@maxtwothetadiffdeg}}{\degree} and scaled intensities to \res{xrd@pymatgen@maxintensitydiff} (on a scale of 100). The number of peaks above pymatgen's threshold of $10^{-3}$ in scaled intensity differs on \res{xrd@pymatgen@differ} structures, because the two codes merge nearly coincident reflections differently: pymatgen rounds $2\theta$ to fixed bins of \SI{1e-5}{\degree}, which can split two reflections closer than that if they straddle a bin edge, while \msp\ also joins neighbouring bins (single linkage), so that reflections closer than the tolerance always form one peak. xrd-rust, which applies the intensity threshold to each reflection before merging and scaling, keeps weaker peaks than the other two and agrees with \msp\ in the number of peaks on \res{xrd@xrd-rust@agree} structures. Neutron patterns agree in the same way on the \num{\res{neutron@pymatgen@plaincompared}} structures without absorbing elements (\res{neutron@pymatgen@plainagree} agree in the number of peaks, with intensities within \res{neutron@pymatgen@plainmaxintensitydiff}). For absorbing elements such as boron and cadmium, \msp\ uses the complex coherent scattering length, whereas pymatgen uses only its real part, so intensities differ by design.
+
+\paragraph{Structure matching.} \msp\ finds every structure equivalent to its $2\times1\times1$ supercell; pymatgen's \texttt{StructureMatcher}, with its default tolerances, misses \res{match@pymatgen@differ} of them.
 
 \begin{table}[t]
   \centering

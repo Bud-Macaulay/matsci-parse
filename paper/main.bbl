@@ -1,0 +1,2743 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global}
+    \entry{jainMaterialsProject2013}{article}{}
+      \name{author}{11}{}{%
+        {{hash=1a7df34f95bdb077e13b78311841ed67}{%
+           family={Jain},
+           familyi={J\bibinitperiod},
+           given={Anubhav},
+           giveni={A\bibinitperiod}}}%
+        {{hash=ec35ac10384a057f3608216b62bde711}{%
+           family={Ong},
+           familyi={O\bibinitperiod},
+           given={Shyue\bibnamedelima Ping},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=9492618befda84af2f30c9f7d944783a}{%
+           family={Hautier},
+           familyi={H\bibinitperiod},
+           given={Geoffroy},
+           giveni={G\bibinitperiod}}}%
+        {{hash=06debc36f6b61a405e8f0da1c7ccd6ca}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Wei},
+           giveni={W\bibinitperiod}}}%
+        {{hash=7a4053b9fa91834fbc95a799bd91dfd4}{%
+           family={Richards},
+           familyi={R\bibinitperiod},
+           given={William\bibnamedelima Davidson},
+           giveni={W\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=646cdc10187b872c480b8f3aa1005258}{%
+           family={Dacek},
+           familyi={D\bibinitperiod},
+           given={Stephen},
+           giveni={S\bibinitperiod}}}%
+        {{hash=2fe72fe0e3063bf47737d661d057bfbb}{%
+           family={Cholia},
+           familyi={C\bibinitperiod},
+           given={Shreyas},
+           giveni={S\bibinitperiod}}}%
+        {{hash=33a335e9d1139fd3b19e94f7d27752bf}{%
+           family={Gunter},
+           familyi={G\bibinitperiod},
+           given={Dan},
+           giveni={D\bibinitperiod}}}%
+        {{hash=11bf7d6db288ef4a60f0b89ec9a0421d}{%
+           family={Skinner},
+           familyi={S\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+        {{hash=1119594242bcd7037a1f252b0626e411}{%
+           family={Ceder},
+           familyi={C\bibinitperiod},
+           given={Gerbrand},
+           giveni={G\bibinitperiod}}}%
+        {{hash=d823a736a8705c23b18ef2b370c1426b}{%
+           family={Persson},
+           familyi={P\bibinitperiod},
+           given={Kristin\bibnamedelima A.},
+           giveni={K\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{d8629080c79402ef687b0ad7f85bd02f}
+      \strng{fullhash}{702fd5245039e3ef0b1f5d54e8fd55f8}
+      \strng{bibnamehash}{d8629080c79402ef687b0ad7f85bd02f}
+      \strng{authorbibnamehash}{d8629080c79402ef687b0ad7f85bd02f}
+      \strng{authornamehash}{d8629080c79402ef687b0ad7f85bd02f}
+      \strng{authorfullhash}{702fd5245039e3ef0b1f5d54e8fd55f8}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{APL Materials}
+      \field{number}{1}
+      \field{title}{Commentary: {The} {Materials} {Project}: {A} materials genome approach to accelerating materials innovation}
+      \field{volume}{1}
+      \field{year}{2013}
+      \field{pages}{011002}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1063/1.4812323
+      \endverb
+    \endentry
+    \entry{saalOQMD2013}{article}{}
+      \name{author}{5}{}{%
+        {{hash=abd835127b167f07daff2f678d64ae71}{%
+           family={Saal},
+           familyi={S\bibinitperiod},
+           given={James\bibnamedelima E.},
+           giveni={J\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=aed9a511bd4e7d4a672d37554c5bbee3}{%
+           family={Kirklin},
+           familyi={K\bibinitperiod},
+           given={Scott},
+           giveni={S\bibinitperiod}}}%
+        {{hash=06313a4a592fbd8d211b5429bb48ba83}{%
+           family={Aykol},
+           familyi={A\bibinitperiod},
+           given={Muratahan},
+           giveni={M\bibinitperiod}}}%
+        {{hash=1326a17db07f422b8b23ed69f01a3fc6}{%
+           family={Meredig},
+           familyi={M\bibinitperiod},
+           given={Bryce},
+           giveni={B\bibinitperiod}}}%
+        {{hash=f56ab88248cce67077b58967962f4bdc}{%
+           family={Wolverton},
+           familyi={W\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{298cab8dfe1dbc8e194bc49645298072}
+      \strng{fullhash}{298cab8dfe1dbc8e194bc49645298072}
+      \strng{bibnamehash}{298cab8dfe1dbc8e194bc49645298072}
+      \strng{authorbibnamehash}{298cab8dfe1dbc8e194bc49645298072}
+      \strng{authornamehash}{298cab8dfe1dbc8e194bc49645298072}
+      \strng{authorfullhash}{298cab8dfe1dbc8e194bc49645298072}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{JOM}
+      \field{number}{11}
+      \field{title}{Materials {Design} and {Discovery} with {High}-{Throughput} {Density} {Functional} {Theory}: {The} {Open} {Quantum} {Materials} {Database} ({OQMD})}
+      \field{volume}{65}
+      \field{year}{2013}
+      \field{pages}{1501\bibrangedash 1509}
+      \range{pages}{9}
+      \verb{doi}
+      \verb 10.1007/s11837-013-0755-4
+      \endverb
+    \endentry
+    \entry{kirklinOQMD2015}{article}{}
+      \name{author}{8}{}{%
+        {{hash=aed9a511bd4e7d4a672d37554c5bbee3}{%
+           family={Kirklin},
+           familyi={K\bibinitperiod},
+           given={Scott},
+           giveni={S\bibinitperiod}}}%
+        {{hash=abd835127b167f07daff2f678d64ae71}{%
+           family={Saal},
+           familyi={S\bibinitperiod},
+           given={James\bibnamedelima E.},
+           giveni={J\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=1326a17db07f422b8b23ed69f01a3fc6}{%
+           family={Meredig},
+           familyi={M\bibinitperiod},
+           given={Bryce},
+           giveni={B\bibinitperiod}}}%
+        {{hash=043923d36a88f125112185f970b83d6d}{%
+           family={Thompson},
+           familyi={T\bibinitperiod},
+           given={Alex},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a0d9113cc7701b8a4313438b2580e3cb}{%
+           family={Doak},
+           familyi={D\bibinitperiod},
+           given={Jeff\bibnamedelima W.},
+           giveni={J\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=06313a4a592fbd8d211b5429bb48ba83}{%
+           family={Aykol},
+           familyi={A\bibinitperiod},
+           given={Muratahan},
+           giveni={M\bibinitperiod}}}%
+        {{hash=10382ebc2fd2f6adfdf9180c49df7dfc}{%
+           family={Rühl},
+           familyi={R\bibinitperiod},
+           given={Stephan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=47449357f6b2d532195b0e84b4c8066d}{%
+           family={Wolverton},
+           familyi={W\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{5cbc926decffe49753ba8cb90cd0029f}
+      \strng{fullhash}{5cbc926decffe49753ba8cb90cd0029f}
+      \strng{bibnamehash}{5cbc926decffe49753ba8cb90cd0029f}
+      \strng{authorbibnamehash}{5cbc926decffe49753ba8cb90cd0029f}
+      \strng{authornamehash}{5cbc926decffe49753ba8cb90cd0029f}
+      \strng{authorfullhash}{5cbc926decffe49753ba8cb90cd0029f}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{npj Computational Materials}
+      \field{title}{The {Open} {Quantum} {Materials} {Database} ({OQMD}): assessing the accuracy of {DFT} formation energies}
+      \field{volume}{1}
+      \field{year}{2015}
+      \field{pages}{15010}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/npjcompumats.2015.10
+      \endverb
+    \endentry
+    \entry{schmidtAlexandria2024}{article}{}
+      \name{author}{8}{}{%
+        {{hash=7edfead299e26551c56379f4f0ace5a7}{%
+           family={Schmidt},
+           familyi={S\bibinitperiod},
+           given={Jonathan},
+           giveni={J\bibinitperiod}}}%
+        {{hash=8829cf29c0ff34ab20c34e25ebb5be75}{%
+           family={Cerqueira},
+           familyi={C\bibinitperiod},
+           given={Tiago\bibnamedelimb F.\bibnamedelimi T.},
+           giveni={T\bibinitperiod\bibinitdelim F\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=0f9f2045c294bb18b409fe8b2b088316}{%
+           family={Romero},
+           familyi={R\bibinitperiod},
+           given={Aldo\bibnamedelima H.},
+           giveni={A\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=120e26b94f651cc8fd63cf5f533c401e}{%
+           family={Loew},
+           familyi={L\bibinitperiod},
+           given={Antoine},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a217a85ca9d56456c90b1debc465e7d8}{%
+           family={Jäger},
+           familyi={J\bibinitperiod},
+           given={Fabian},
+           giveni={F\bibinitperiod}}}%
+        {{hash=9784b1147260f813b771602d73a73162}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Hai-Chen},
+           giveni={H\bibinithyphendelim C\bibinitperiod}}}%
+        {{hash=d98a367409043df47dafe05549f8cb2c}{%
+           family={Botti},
+           familyi={B\bibinitperiod},
+           given={Silvana},
+           giveni={S\bibinitperiod}}}%
+        {{hash=da7b6d81edf242e9331544c871c2078b}{%
+           family={Marques},
+           familyi={M\bibinitperiod},
+           given={Miguel\bibnamedelimb A.\bibnamedelimi L.},
+           giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{616e778b00938461ac6eb491b32fb955}
+      \strng{fullhash}{616e778b00938461ac6eb491b32fb955}
+      \strng{bibnamehash}{616e778b00938461ac6eb491b32fb955}
+      \strng{authorbibnamehash}{616e778b00938461ac6eb491b32fb955}
+      \strng{authornamehash}{616e778b00938461ac6eb491b32fb955}
+      \strng{authorfullhash}{616e778b00938461ac6eb491b32fb955}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Materials Today Physics}
+      \field{title}{Improving machine-learning models in materials science through large datasets}
+      \field{volume}{48}
+      \field{year}{2024}
+      \field{pages}{101560}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.mtphys.2024.101560
+      \endverb
+    \endentry
+    \entry{huberMC3DMaterialsCloud2025}{misc}{}
+      \name{author}{10}{}{%
+        {{hash=3ca35ebbe303156ee900370968c614da}{%
+           family={Huber},
+           familyi={H\bibinitperiod},
+           given={Sebastiaan\bibnamedelima P.},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=d94404a12c654e93e614238c30ea45be}{%
+           family={Minotakis},
+           familyi={M\bibinitperiod},
+           given={Michail},
+           giveni={M\bibinitperiod}}}%
+        {{hash=542ddba22eee3e28e8ea3d4ef2e75c15}{%
+           family={Bercx},
+           familyi={B\bibinitperiod},
+           given={Marnik},
+           giveni={M\bibinitperiod}}}%
+        {{hash=9b9d9f02bb8bd8fac3964ef3207ebabb}{%
+           family={Reents},
+           familyi={R\bibinitperiod},
+           given={Timo},
+           giveni={T\bibinitperiod}}}%
+        {{hash=4a98aa1b017a9371178b9f5dd0ed6604}{%
+           family={Eimre},
+           familyi={E\bibinitperiod},
+           given={Kristjan},
+           giveni={K\bibinitperiod}}}%
+        {{hash=0a79df51a8557262393c8ad06aecc161}{%
+           family={Paulish},
+           familyi={P\bibinitperiod},
+           given={Nataliya},
+           giveni={N\bibinitperiod}}}%
+        {{hash=c95335c51188f53da0916541597e5cd2}{%
+           family={Hörmann},
+           familyi={H\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=b01c53e12f0259d4a7be66951e862a99}{%
+           family={Uhrin},
+           familyi={U\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {arXiv}%
+      }
+      \strng{namehash}{234f3a2514ed58b30a60d9426435e60d}
+      \strng{fullhash}{234f3a2514ed58b30a60d9426435e60d}
+      \strng{bibnamehash}{234f3a2514ed58b30a60d9426435e60d}
+      \strng{authorbibnamehash}{234f3a2514ed58b30a60d9426435e60d}
+      \strng{authornamehash}{234f3a2514ed58b30a60d9426435e60d}
+      \strng{authorfullhash}{234f3a2514ed58b30a60d9426435e60d}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{MC3D}: {The} {Materials} {Cloud} computational database of experimentally known stoichiometric inorganics}
+      \field{year}{2025}
+      \verb{doi}
+      \verb 10.48550/arXiv.2508.19223
+      \endverb
+      \verb{urlraw}
+      \verb http://arxiv.org/abs/2508.19223
+      \endverb
+      \verb{url}
+      \verb http://arxiv.org/abs/2508.19223
+      \endverb
+    \endentry
+    \entry{talirz_materials_2020}{article}{}
+      \name{author}{20}{}{%
+        {{hash=f34c979bdeb2fe810780724f83fc4a75}{%
+           family={Talirz},
+           familyi={T\bibinitperiod},
+           given={Leopold},
+           giveni={L\bibinitperiod}}}%
+        {{hash=be1d289d716d726e48f44b017db9b9ba}{%
+           family={Kumbhar},
+           familyi={K\bibinitperiod},
+           given={Snehal},
+           giveni={S\bibinitperiod}}}%
+        {{hash=e09d6380703248f0c983c44aed8d3314}{%
+           family={Passaro},
+           familyi={P\bibinitperiod},
+           given={Elsa},
+           giveni={E\bibinitperiod}}}%
+        {{hash=0e11cf39933e25eae8e256d4a220b7e9}{%
+           family={Yakutovich},
+           familyi={Y\bibinitperiod},
+           given={Aliaksandr\bibnamedelima V.},
+           giveni={A\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=654c685f182147ae93e9f315fe1c3d5a}{%
+           family={Granata},
+           familyi={G\bibinitperiod},
+           given={Valeria},
+           giveni={V\bibinitperiod}}}%
+        {{hash=a1019a38e8a833ffde4d4e9d8558f0a2}{%
+           family={Gargiulo},
+           familyi={G\bibinitperiod},
+           given={Fernando},
+           giveni={F\bibinitperiod}}}%
+        {{hash=08d650febc87a3701eab33f75e2b4f1c}{%
+           family={Borelli},
+           familyi={B\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=b01c53e12f0259d4a7be66951e862a99}{%
+           family={Uhrin},
+           familyi={U\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=3ca35ebbe303156ee900370968c614da}{%
+           family={Huber},
+           familyi={H\bibinitperiod},
+           given={Sebastiaan\bibnamedelima P.},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=d363d5c0188258debe6c91d5c7a78e1b}{%
+           family={Zoupanos},
+           familyi={Z\bibinitperiod},
+           given={Spyros},
+           giveni={S\bibinitperiod}}}%
+        {{hash=56cfeb1edd478deced6fa82579d106ed}{%
+           family={Adorf},
+           familyi={A\bibinitperiod},
+           given={Carl\bibnamedelima S.},
+           giveni={C\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=06910a826d8cdb859ea6051b3fc4c642}{%
+           family={Andersen},
+           familyi={A\bibinitperiod},
+           given={Casper\bibnamedelima Welzel},
+           giveni={C\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=1c1bec7bc6763c43a0bf3d72fb64991e}{%
+           family={Schütt},
+           familyi={S\bibinitperiod},
+           given={Ole},
+           giveni={O\bibinitperiod}}}%
+        {{hash=4371feb661a131b51ef6513f0e54bfe5}{%
+           family={Pignedoli},
+           familyi={P\bibinitperiod},
+           given={Carlo\bibnamedelima A.},
+           giveni={C\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=ac7dbe585cf867b5632aaac6a65fcaa3}{%
+           family={Passerone},
+           familyi={P\bibinitperiod},
+           given={Daniele},
+           giveni={D\bibinitperiod}}}%
+        {{hash=9047baefcbac4292a7f513a0e00c7672}{%
+           family={VandeVondele},
+           familyi={V\bibinitperiod},
+           given={Joost},
+           giveni={J\bibinitperiod}}}%
+        {{hash=962328f3208b7b346f805594ca1f56a3}{%
+           family={Schulthess},
+           familyi={S\bibinitperiod},
+           given={Thomas\bibnamedelima C.},
+           giveni={T\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=cf1b6974a4d7bd013e533aea5fcda164}{%
+           family={Smit},
+           familyi={S\bibinitperiod},
+           given={Berend},
+           giveni={B\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{1c20ad77f2e36e7983cf54ccd323e659}
+      \strng{fullhash}{9589985528fcd141b6972511e19c3168}
+      \strng{bibnamehash}{1c20ad77f2e36e7983cf54ccd323e659}
+      \strng{authorbibnamehash}{1c20ad77f2e36e7983cf54ccd323e659}
+      \strng{authornamehash}{1c20ad77f2e36e7983cf54ccd323e659}
+      \strng{authorfullhash}{9589985528fcd141b6972511e19c3168}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Data}
+      \field{number}{1}
+      \field{title}{Materials {Cloud}, a platform for open computational science}
+      \field{volume}{7}
+      \field{year}{2020}
+      \field{pages}{299}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/s41597-020-00637-5
+      \endverb
+      \verb{urlraw}
+      \verb https://www.nature.com/articles/s41597-020-00637-5
+      \endverb
+      \verb{url}
+      \verb https://www.nature.com/articles/s41597-020-00637-5
+      \endverb
+    \endentry
+    \entry{draxlNOMAD2019}{article}{}
+      \name{author}{2}{}{%
+        {{hash=741693a1b60db78d0800b96c77c310e4}{%
+           family={Draxl},
+           familyi={D\bibinitperiod},
+           given={Claudia},
+           giveni={C\bibinitperiod}}}%
+        {{hash=b39fc67a3375766bfd10f3b489a3d909}{%
+           family={Scheffler},
+           familyi={S\bibinitperiod},
+           given={Matthias},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{510648fd25e188e7be27c31583309f26}
+      \strng{fullhash}{510648fd25e188e7be27c31583309f26}
+      \strng{bibnamehash}{510648fd25e188e7be27c31583309f26}
+      \strng{authorbibnamehash}{510648fd25e188e7be27c31583309f26}
+      \strng{authornamehash}{510648fd25e188e7be27c31583309f26}
+      \strng{authorfullhash}{510648fd25e188e7be27c31583309f26}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Physics: Materials}
+      \field{number}{3}
+      \field{title}{The {NOMAD} laboratory: from data sharing to artificial intelligence}
+      \field{volume}{2}
+      \field{year}{2019}
+      \field{pages}{036001}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/2515-7639/ab13bb
+      \endverb
+    \endentry
+    \entry{wilkinsonFAIRGuidingPrinciples2016}{article}{}
+      \name{author}{53}{}{%
+        {{hash=e88185c2eca4405ce11cb8920f485660}{%
+           family={Wilkinson},
+           familyi={W\bibinitperiod},
+           given={Mark\bibnamedelima D.},
+           giveni={M\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=93badcbcd9ff0747849763affb474199}{%
+           family={Dumontier},
+           familyi={D\bibinitperiod},
+           given={Michel},
+           giveni={M\bibinitperiod}}}%
+        {{hash=cda28834d0f69262ef00bb56bd87a0c0}{%
+           family={Aalbersberg},
+           familyi={A\bibinitperiod},
+           given={IJsbrand\bibnamedelima Jan},
+           giveni={I\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=c8bd3ce56531164a76d2447bea864837}{%
+           family={Appleton},
+           familyi={A\bibinitperiod},
+           given={Gabrielle},
+           giveni={G\bibinitperiod}}}%
+        {{hash=f12336d71cec892ed279b160d6fcd07d}{%
+           family={Axton},
+           familyi={A\bibinitperiod},
+           given={Myles},
+           giveni={M\bibinitperiod}}}%
+        {{hash=24f9e2bf2d8c89090eef143a51d01653}{%
+           family={Baak},
+           familyi={B\bibinitperiod},
+           given={Arie},
+           giveni={A\bibinitperiod}}}%
+        {{hash=372112f8c145373974f902b8035baa7f}{%
+           family={Blomberg},
+           familyi={B\bibinitperiod},
+           given={Niklas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=311117127e85a09450298e1cb378cc6d}{%
+           family={Boiten},
+           familyi={B\bibinitperiod},
+           given={Jan-Willem},
+           giveni={J\bibinithyphendelim W\bibinitperiod}}}%
+        {{hash=bd75fc4b7a3c5f7d6d42f7728f3f7d0c}{%
+           family={Silva\bibnamedelima Santos},
+           familyi={S\bibinitperiod\bibinitdelim S\bibinitperiod},
+           given={Luiz\bibnamedelima Bonino},
+           giveni={L\bibinitperiod\bibinitdelim B\bibinitperiod},
+           prefix={da},
+           prefixi={d\bibinitperiod}}}%
+        {{hash=e8f011b361a44c99e0b3cd105b7553dc}{%
+           family={Bourne},
+           familyi={B\bibinitperiod},
+           given={Philip\bibnamedelima E.},
+           giveni={P\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=f9488da8da5659df63bf99117fa2f9ee}{%
+           family={Bouwman},
+           familyi={B\bibinitperiod},
+           given={Jildau},
+           giveni={J\bibinitperiod}}}%
+        {{hash=4e180982f46493f6cb439a7bbd53f1af}{%
+           family={Brookes},
+           familyi={B\bibinitperiod},
+           given={Anthony\bibnamedelima J.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=4bba4464ec5239427fac65cbdc01ac51}{%
+           family={Clark},
+           familyi={C\bibinitperiod},
+           given={Tim},
+           giveni={T\bibinitperiod}}}%
+        {{hash=7a865493d8d32c6c8389526ac3db1094}{%
+           family={Crosas},
+           familyi={C\bibinitperiod},
+           given={Mercè},
+           giveni={M\bibinitperiod}}}%
+        {{hash=fb366b6058a04fe1ea1c863ef8c4dfad}{%
+           family={Dillo},
+           familyi={D\bibinitperiod},
+           given={Ingrid},
+           giveni={I\bibinitperiod}}}%
+        {{hash=5564ab842d98ada0438556f362c580d0}{%
+           family={Dumon},
+           familyi={D\bibinitperiod},
+           given={Olivier},
+           giveni={O\bibinitperiod}}}%
+        {{hash=db3d00c1b751ab8f17377a6bf2efaa58}{%
+           family={Edmunds},
+           familyi={E\bibinitperiod},
+           given={Scott},
+           giveni={S\bibinitperiod}}}%
+        {{hash=d6fb79f1c7b2c722d8da4e7a3722ff95}{%
+           family={Evelo},
+           familyi={E\bibinitperiod},
+           given={Chris\bibnamedelima T.},
+           giveni={C\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=a453f75d20f5c037ff3fd7b51bfaa4e6}{%
+           family={Finkers},
+           familyi={F\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=dc4c620883ee689cae65514ada231031}{%
+           family={Gonzalez-Beltran},
+           familyi={G\bibinithyphendelim B\bibinitperiod},
+           given={Alejandra},
+           giveni={A\bibinitperiod}}}%
+        {{hash=469caa523876395d326def24d8bdac8d}{%
+           family={Gray},
+           familyi={G\bibinitperiod},
+           given={Alasdair\bibnamedelimb J.\bibnamedelimi G.},
+           giveni={A\bibinitperiod\bibinitdelim J\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+        {{hash=b2d7e1f159093aa2ea8379d9b6bc6911}{%
+           family={Groth},
+           familyi={G\bibinitperiod},
+           given={Paul},
+           giveni={P\bibinitperiod}}}%
+        {{hash=fae216475918e7d5a3fd11e334229e70}{%
+           family={Goble},
+           familyi={G\bibinitperiod},
+           given={Carole},
+           giveni={C\bibinitperiod}}}%
+        {{hash=9925b6a1596ccb7afcbbb01088b03876}{%
+           family={Grethe},
+           familyi={G\bibinitperiod},
+           given={Jeffrey\bibnamedelima S.},
+           giveni={J\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=a0f707f5c85369ff12d6de8401c06be8}{%
+           family={Heringa},
+           familyi={H\bibinitperiod},
+           given={Jaap},
+           giveni={J\bibinitperiod}}}%
+        {{hash=5d9da13ed30e61644812e95642c929f5}{%
+           family={’t\bibnamedelima Hoen},
+           familyi={’\bibinitperiod\bibinitdelim H\bibinitperiod},
+           given={Peter\bibnamedelimb A.\bibnamedelimi C.},
+           giveni={P\bibinitperiod\bibinitdelim A\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=9dd97174300b10ac2034b39183863158}{%
+           family={Hooft},
+           familyi={H\bibinitperiod},
+           given={Rob},
+           giveni={R\bibinitperiod}}}%
+        {{hash=74d3522e91542051f26a4f98e94e2dc2}{%
+           family={Kuhn},
+           familyi={K\bibinitperiod},
+           given={Tobias},
+           giveni={T\bibinitperiod}}}%
+        {{hash=dc80a1a1784786b7fda18de16a5e8ae0}{%
+           family={Kok},
+           familyi={K\bibinitperiod},
+           given={Ruben},
+           giveni={R\bibinitperiod}}}%
+        {{hash=3309ce5cd9060784c66cdc407cda4727}{%
+           family={Kok},
+           familyi={K\bibinitperiod},
+           given={Joost},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b41307e9ec9e7a7330d83c3ada394f22}{%
+           family={Lusher},
+           familyi={L\bibinitperiod},
+           given={Scott\bibnamedelima J.},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=9981013b5d636d7d01a6c304a9987904}{%
+           family={Martone},
+           familyi={M\bibinitperiod},
+           given={Maryann\bibnamedelima E.},
+           giveni={M\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=5428e75345796ac8e0bfe94e02203521}{%
+           family={Mons},
+           familyi={M\bibinitperiod},
+           given={Albert},
+           giveni={A\bibinitperiod}}}%
+        {{hash=0820d0abfb09b8a8d078b1d62c4cbca9}{%
+           family={Packer},
+           familyi={P\bibinitperiod},
+           given={Abel\bibnamedelima L.},
+           giveni={A\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=f5e0b4d9215464126ab0ea279dcd42ca}{%
+           family={Persson},
+           familyi={P\bibinitperiod},
+           given={Bengt},
+           giveni={B\bibinitperiod}}}%
+        {{hash=a5b9fa79dbb410a262d0944983ad71df}{%
+           family={Rocca-Serra},
+           familyi={R\bibinithyphendelim S\bibinitperiod},
+           given={Philippe},
+           giveni={P\bibinitperiod}}}%
+        {{hash=2344e24f2e1e899651e65b125b76751e}{%
+           family={Roos},
+           familyi={R\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f9d8fc238610fcb30363164c89676fa6}{%
+           family={Schaik},
+           familyi={S\bibinitperiod},
+           given={Rene},
+           giveni={R\bibinitperiod},
+           prefix={van},
+           prefixi={v\bibinitperiod}}}%
+        {{hash=1547ffdade7927d77c2e093fa8e4a751}{%
+           family={Sansone},
+           familyi={S\bibinitperiod},
+           given={Susanna-Assunta},
+           giveni={S\bibinithyphendelim A\bibinitperiod}}}%
+        {{hash=50211e54acbb1f0a8b95712201e8e5c5}{%
+           family={Schultes},
+           familyi={S\bibinitperiod},
+           given={Erik},
+           giveni={E\bibinitperiod}}}%
+        {{hash=a2c7d4bcdecd1b3de24af9fff656ad59}{%
+           family={Sengstag},
+           familyi={S\bibinitperiod},
+           given={Thierry},
+           giveni={T\bibinitperiod}}}%
+        {{hash=b94dcda5ebae27c0012282aa255271d6}{%
+           family={Slater},
+           familyi={S\bibinitperiod},
+           given={Ted},
+           giveni={T\bibinitperiod}}}%
+        {{hash=b4e243341e196cfc3361dbce9bd32d5e}{%
+           family={Strawn},
+           familyi={S\bibinitperiod},
+           given={George},
+           giveni={G\bibinitperiod}}}%
+        {{hash=44a68b189975ed6286a098d883dda6ef}{%
+           family={Swertz},
+           familyi={S\bibinitperiod},
+           given={Morris\bibnamedelima A.},
+           giveni={M\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=6d16b02cf7ec69e3e95adecbb4e27cba}{%
+           family={Thompson},
+           familyi={T\bibinitperiod},
+           given={Mark},
+           giveni={M\bibinitperiod}}}%
+        {{hash=de4d220d5abb86a89a83a5fdc6ac03d5}{%
+           family={Lei},
+           familyi={L\bibinitperiod},
+           given={Johan},
+           giveni={J\bibinitperiod},
+           prefix={van\bibnamedelima der},
+           prefixi={v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=598e2753c9c6e071736c51e9e779e934}{%
+           family={Mulligen},
+           familyi={M\bibinitperiod},
+           given={Erik},
+           giveni={E\bibinitperiod},
+           prefix={van},
+           prefixi={v\bibinitperiod}}}%
+        {{hash=34ae9ef8db900714e7a946ad3b1e482a}{%
+           family={Velterop},
+           familyi={V\bibinitperiod},
+           given={Jan},
+           giveni={J\bibinitperiod}}}%
+        {{hash=2cbf23b7864d72cafcd29753f1ffa48d}{%
+           family={Waagmeester},
+           familyi={W\bibinitperiod},
+           given={Andra},
+           giveni={A\bibinitperiod}}}%
+        {{hash=acf94d0e2887f580cae18ae08141005d}{%
+           family={Wittenburg},
+           familyi={W\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=7166c9ffe9aea2997923b3e54f99d253}{%
+           family={Wolstencroft},
+           familyi={W\bibinitperiod},
+           given={Katherine},
+           giveni={K\bibinitperiod}}}%
+        {{hash=3313b0fb30c52802abe615a883198713}{%
+           family={Zhao},
+           familyi={Z\bibinitperiod},
+           given={Jun},
+           giveni={J\bibinitperiod}}}%
+        {{hash=086ef7669a7dc6d647b7a650d7da0a15}{%
+           family={Mons},
+           familyi={M\bibinitperiod},
+           given={Barend},
+           giveni={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{f324cd0f485d0aaf63321d014f1f638f}
+      \strng{fullhash}{9c313fbfbf53ede1d73315c9ef8507c7}
+      \strng{bibnamehash}{f324cd0f485d0aaf63321d014f1f638f}
+      \strng{authorbibnamehash}{f324cd0f485d0aaf63321d014f1f638f}
+      \strng{authornamehash}{f324cd0f485d0aaf63321d014f1f638f}
+      \strng{authorfullhash}{9c313fbfbf53ede1d73315c9ef8507c7}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Data}
+      \field{number}{1}
+      \field{title}{The {FAIR} {Guiding} {Principles} for scientific data management and stewardship}
+      \field{volume}{3}
+      \field{year}{2016}
+      \field{pages}{160018}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/sdata.2016.18
+      \endverb
+      \verb{urlraw}
+      \verb https://www.nature.com/articles/sdata201618
+      \endverb
+      \verb{url}
+      \verb https://www.nature.com/articles/sdata201618
+      \endverb
+    \endentry
+    \entry{ongPythonMaterialsGenomics2013}{article}{}
+      \name{author}{10}{}{%
+        {{hash=ec35ac10384a057f3608216b62bde711}{%
+           family={Ong},
+           familyi={O\bibinitperiod},
+           given={Shyue\bibnamedelima Ping},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=7a4053b9fa91834fbc95a799bd91dfd4}{%
+           family={Richards},
+           familyi={R\bibinitperiod},
+           given={William\bibnamedelima Davidson},
+           giveni={W\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=1a7df34f95bdb077e13b78311841ed67}{%
+           family={Jain},
+           familyi={J\bibinitperiod},
+           given={Anubhav},
+           giveni={A\bibinitperiod}}}%
+        {{hash=9492618befda84af2f30c9f7d944783a}{%
+           family={Hautier},
+           familyi={H\bibinitperiod},
+           given={Geoffroy},
+           giveni={G\bibinitperiod}}}%
+        {{hash=52e397e809f0fce5b0dff649b10ee860}{%
+           family={Kocher},
+           familyi={K\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=2fe72fe0e3063bf47737d661d057bfbb}{%
+           family={Cholia},
+           familyi={C\bibinitperiod},
+           given={Shreyas},
+           giveni={S\bibinitperiod}}}%
+        {{hash=33a335e9d1139fd3b19e94f7d27752bf}{%
+           family={Gunter},
+           familyi={G\bibinitperiod},
+           given={Dan},
+           giveni={D\bibinitperiod}}}%
+        {{hash=dd43c0422edb8c528351548886b8ab11}{%
+           family={Chevrier},
+           familyi={C\bibinitperiod},
+           given={Vincent\bibnamedelima L.},
+           giveni={V\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=d823a736a8705c23b18ef2b370c1426b}{%
+           family={Persson},
+           familyi={P\bibinitperiod},
+           given={Kristin\bibnamedelima A.},
+           giveni={K\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=1119594242bcd7037a1f252b0626e411}{%
+           family={Ceder},
+           familyi={C\bibinitperiod},
+           given={Gerbrand},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{5737267798e11d26bfcc82ba62b610e8}
+      \strng{fullhash}{5737267798e11d26bfcc82ba62b610e8}
+      \strng{bibnamehash}{5737267798e11d26bfcc82ba62b610e8}
+      \strng{authorbibnamehash}{5737267798e11d26bfcc82ba62b610e8}
+      \strng{authornamehash}{5737267798e11d26bfcc82ba62b610e8}
+      \strng{authorfullhash}{5737267798e11d26bfcc82ba62b610e8}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Materials Science}
+      \field{title}{Python {Materials} {Genomics} (pymatgen): {A} robust, open-source python library for materials analysis}
+      \field{volume}{68}
+      \field{year}{2013}
+      \field{pages}{314\bibrangedash 319}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1016/j.commatsci.2012.10.028
+      \endverb
+    \endentry
+    \entry{larsenAtomicSimulationEnvironment2017}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=d6d1f0ecb6be8e676e06e168df2a3bcc}{%
+           family={Larsen},
+           familyi={L\bibinitperiod},
+           given={Ask\bibnamedelima Hjorth},
+           giveni={A\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=bc21c9e9c8cb3413fcaffd0e1ff25f28}{%
+           family={Mortensen},
+           familyi={M\bibinitperiod},
+           given={Jens\bibnamedelima Jørgen},
+           giveni={J\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=f3b1fdbd768b1279183e42e2d76d489e}{%
+           family={Blomqvist},
+           familyi={B\bibinitperiod},
+           given={Jakob},
+           giveni={J\bibinitperiod}}}%
+        {{hash=bba65549c9db1e84e7209b26cfd73069}{%
+           family={Castelli},
+           familyi={C\bibinitperiod},
+           given={Ivano\bibnamedelima E.},
+           giveni={I\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=abb7516d717601cddd6073b76f6c6499}{%
+           family={Christensen},
+           familyi={C\bibinitperiod},
+           given={Rune},
+           giveni={R\bibinitperiod}}}%
+        {{hash=47fc0f06b2d0f8f4821a0aa5c5aae5ef}{%
+           family={Dułak},
+           familyi={D\bibinitperiod},
+           given={Marcin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=442647fd527deaadb04465c6c2d6f11a}{%
+           family={Friis},
+           familyi={F\bibinitperiod},
+           given={Jesper},
+           giveni={J\bibinitperiod}}}%
+        {{hash=97f3e1cc3fa89ec3d24be4af14e30212}{%
+           family={Groves},
+           familyi={G\bibinitperiod},
+           given={Michael\bibnamedelima N.},
+           giveni={M\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+        {{hash=0c21f4363eeff12c3b35a7ec42dc1088}{%
+           family={Hammer},
+           familyi={H\bibinitperiod},
+           given={Bjørk},
+           giveni={B\bibinitperiod}}}%
+        {{hash=cef26f9e6a2c1b6fbdf65802acef89d8}{%
+           family={Hargus},
+           familyi={H\bibinitperiod},
+           given={Cory},
+           giveni={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \strng{fullhash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \strng{bibnamehash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \strng{authorbibnamehash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \strng{authornamehash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \strng{authorfullhash}{4ea5f5ea1f8aa3147b0f355564962ce0}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Physics: Condensed Matter}
+      \field{number}{27}
+      \field{title}{The atomic simulation environment—a {Python} library for working with atoms}
+      \field{volume}{29}
+      \field{year}{2017}
+      \field{pages}{273002}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/1361-648X/aa680e
+      \endverb
+    \endentry
+    \entry{giannozziQE2009}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=8fae933de2a36ed232c2e8f5060cb659}{%
+           family={Giannozzi},
+           familyi={G\bibinitperiod},
+           given={Paolo},
+           giveni={P\bibinitperiod}}}%
+        {{hash=c6d9ba190821969a9596dbde06ea38db}{%
+           family={Baroni},
+           familyi={B\bibinitperiod},
+           given={Stefano},
+           giveni={S\bibinitperiod}}}%
+        {{hash=7d66e07674d0f438cfca3242e5b1d7f0}{%
+           family={Bonini},
+           familyi={B\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+        {{hash=5c924be21ea1fe298d10d8b078f20932}{%
+           family={Calandra},
+           familyi={C\bibinitperiod},
+           given={Matteo},
+           giveni={M\bibinitperiod}}}%
+        {{hash=5e1c0fa125a4b92f955ca3a5852af38f}{%
+           family={Car},
+           familyi={C\bibinitperiod},
+           given={Roberto},
+           giveni={R\bibinitperiod}}}%
+        {{hash=0d8c829c314f7f50fab4457fd4a5b159}{%
+           family={Cavazzoni},
+           familyi={C\bibinitperiod},
+           given={Carlo},
+           giveni={C\bibinitperiod}}}%
+        {{hash=efa8c2fbb9fb85ac5b7d027b6e7c7645}{%
+           family={Ceresoli},
+           familyi={C\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=03c3f85a7caa98457fbe92cc335d1a04}{%
+           family={Chiarotti},
+           familyi={C\bibinitperiod},
+           given={Guido\bibnamedelima L.},
+           giveni={G\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=559136139030ff46e5c4856054127914}{%
+           family={Cococcioni},
+           familyi={C\bibinitperiod},
+           given={Matteo},
+           giveni={M\bibinitperiod}}}%
+        {{hash=b65ec1997b00f23e79459fb1b093fc8c}{%
+           family={Dabo},
+           familyi={D\bibinitperiod},
+           given={Ismaila},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{b41ed822b7c119688b32ab487113729c}
+      \strng{fullhash}{b41ed822b7c119688b32ab487113729c}
+      \strng{bibnamehash}{b41ed822b7c119688b32ab487113729c}
+      \strng{authorbibnamehash}{b41ed822b7c119688b32ab487113729c}
+      \strng{authornamehash}{b41ed822b7c119688b32ab487113729c}
+      \strng{authorfullhash}{b41ed822b7c119688b32ab487113729c}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Physics: Condensed Matter}
+      \field{number}{39}
+      \field{title}{{QUANTUM} {ESPRESSO}: a modular and open-source software project for quantum simulations of materials}
+      \field{volume}{21}
+      \field{year}{2009}
+      \field{pages}{395502}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/0953-8984/21/39/395502
+      \endverb
+    \endentry
+    \entry{giannozziQE2017}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=4ac5fb4bea57edf71ccb71fab5ecd90a}{%
+           family={Giannozzi},
+           familyi={G\bibinitperiod},
+           given={P.},
+           giveni={P\bibinitperiod}}}%
+        {{hash=4131acc74115dd64c65aacdc5297feaf}{%
+           family={Andreussi},
+           familyi={A\bibinitperiod},
+           given={O.},
+           giveni={O\bibinitperiod}}}%
+        {{hash=27aca03ad61fb5375267e13e254ed5af}{%
+           family={Brumme},
+           familyi={B\bibinitperiod},
+           given={T.},
+           giveni={T\bibinitperiod}}}%
+        {{hash=d68033e49d74cce88851389f7f67769e}{%
+           family={Bunau},
+           familyi={B\bibinitperiod},
+           given={O.},
+           giveni={O\bibinitperiod}}}%
+        {{hash=a64261338787db293aeea09a80b335c9}{%
+           family={Buongiorno\bibnamedelima Nardelli},
+           familyi={B\bibinitperiod\bibinitdelim N\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+        {{hash=ba5192ba6aa413f3fc27ba2a86264513}{%
+           family={Calandra},
+           familyi={C\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+        {{hash=dc235fb2e30c69b15562340c83b1a702}{%
+           family={Car},
+           familyi={C\bibinitperiod},
+           given={R.},
+           giveni={R\bibinitperiod}}}%
+        {{hash=40f527410e03c7afa4426a6850c54242}{%
+           family={Cavazzoni},
+           familyi={C\bibinitperiod},
+           given={C.},
+           giveni={C\bibinitperiod}}}%
+        {{hash=db3155bb6682d42d178b4338abe8a835}{%
+           family={Ceresoli},
+           familyi={C\bibinitperiod},
+           given={D.},
+           giveni={D\bibinitperiod}}}%
+        {{hash=2f6468cd1c39456993786ae7f89bed01}{%
+           family={Cococcioni},
+           familyi={C\bibinitperiod},
+           given={M.},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{765a6c69d66e1f0509dc141f96104dc5}
+      \strng{fullhash}{765a6c69d66e1f0509dc141f96104dc5}
+      \strng{bibnamehash}{765a6c69d66e1f0509dc141f96104dc5}
+      \strng{authorbibnamehash}{765a6c69d66e1f0509dc141f96104dc5}
+      \strng{authornamehash}{765a6c69d66e1f0509dc141f96104dc5}
+      \strng{authorfullhash}{765a6c69d66e1f0509dc141f96104dc5}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Physics: Condensed Matter}
+      \field{number}{46}
+      \field{title}{Advanced capabilities for materials modelling with {Quantum} {ESPRESSO}}
+      \field{volume}{29}
+      \field{year}{2017}
+      \field{pages}{465901}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1088/1361-648X/aa8f79
+      \endverb
+    \endentry
+    \entry{kresseVASP1996}{article}{}
+      \name{author}{2}{}{%
+        {{hash=40daea6217342757546b996c2086b7b4}{%
+           family={Kresse},
+           familyi={K\bibinitperiod},
+           given={G.},
+           giveni={G\bibinitperiod}}}%
+        {{hash=57a647c73d7595ee4e6070042493941a}{%
+           family={Furthmüller},
+           familyi={F\bibinitperiod},
+           given={J.},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \strng{fullhash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \strng{bibnamehash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \strng{authorbibnamehash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \strng{authornamehash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \strng{authorfullhash}{5c66dda5fc7bfaa5597e78f4995dbab3}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review B}
+      \field{number}{16}
+      \field{title}{Efficient iterative schemes for ab initio total-energy calculations using a plane-wave basis set}
+      \field{volume}{54}
+      \field{year}{1996}
+      \field{pages}{11169\bibrangedash 11186}
+      \range{pages}{18}
+      \verb{doi}
+      \verb 10.1103/PhysRevB.54.11169
+      \endverb
+    \endentry
+    \entry{gaussian16}{misc}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{3}{}{%
+        {{hash=3b0643005c85ad04f2b1bb6b14359d01}{%
+           family={Frisch},
+           familyi={F\bibinitperiod},
+           given={M.\bibnamedelimi J.},
+           giveni={M\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=cec3ddb805c6ab68135bae234c81f488}{%
+           family={Trucks},
+           familyi={T\bibinitperiod},
+           given={G.\bibnamedelimi W.},
+           giveni={G\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=352b7ae10d5d2b5e71cbe77279a99cfa}{%
+           family={Schlegel},
+           familyi={S\bibinitperiod},
+           given={H.\bibnamedelimi B.},
+           giveni={H\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Gaussian, Inc., Wallingford CT}%
+      }
+      \strng{namehash}{55426cbe40bdee6692b3190159cfa6cd}
+      \strng{fullhash}{55426cbe40bdee6692b3190159cfa6cd}
+      \strng{bibnamehash}{55426cbe40bdee6692b3190159cfa6cd}
+      \strng{authorbibnamehash}{55426cbe40bdee6692b3190159cfa6cd}
+      \strng{authornamehash}{55426cbe40bdee6692b3190159cfa6cd}
+      \strng{authorfullhash}{55426cbe40bdee6692b3190159cfa6cd}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Gaussian 16, {Revision} {C}.01}
+      \field{year}{2016}
+    \endentry
+    \entry{thompsonLAMMPS2022}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=9b07110cb7fec51d956a25a152641ee2}{%
+           family={Thompson},
+           familyi={T\bibinitperiod},
+           given={Aidan\bibnamedelima P.},
+           giveni={A\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=ab07fc49f46f452182907a585fbb89b7}{%
+           family={Aktulga},
+           familyi={A\bibinitperiod},
+           given={H.\bibnamedelimi Metin},
+           giveni={H\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=d74c00ca5b4c3e5a83b542c97a4528f3}{%
+           family={Berger},
+           familyi={B\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=a5c58bd0e1b905ed1bd6f37a4b52fea2}{%
+           family={Bolintineanu},
+           familyi={B\bibinitperiod},
+           given={Dan\bibnamedelima S.},
+           giveni={D\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=70027b094d66dae5e87e044e3add8012}{%
+           family={Brown},
+           familyi={B\bibinitperiod},
+           given={W.\bibnamedelimi Michael},
+           giveni={W\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=ab0e67069c8cac5bb23fe869adde335b}{%
+           family={Crozier},
+           familyi={C\bibinitperiod},
+           given={Paul\bibnamedelima S.},
+           giveni={P\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=f86c8a4c9cbdfa2898a2f01195528940}{%
+           family={'t\bibnamedelima Veld},
+           familyi={'\bibinitperiod\bibinitdelim V\bibinitperiod},
+           given={Pieter\bibnamedelima J.},
+           giveni={P\bibinitperiod\bibinitdelim J\bibinitperiod},
+           prefix={in},
+           prefixi={i\bibinitperiod}}}%
+        {{hash=aaaa038b1501a3bccd255d841f5c95cc}{%
+           family={Kohlmeyer},
+           familyi={K\bibinitperiod},
+           given={Axel},
+           giveni={A\bibinitperiod}}}%
+        {{hash=8cb6ebce4d3ca4ca57c13af59c4ea9a5}{%
+           family={Moore},
+           familyi={M\bibinitperiod},
+           given={Stan\bibnamedelima G.},
+           giveni={S\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+        {{hash=a2fe5337214161c361f4b38493f3d965}{%
+           family={Nguyen},
+           familyi={N\bibinitperiod},
+           given={Trung\bibnamedelima Dac},
+           giveni={T\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \strng{fullhash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \strng{bibnamehash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \strng{authorbibnamehash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \strng{authornamehash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \strng{authorfullhash}{2a066f9ae301b3b45e03cf1d3a895935}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computer Physics Communications}
+      \field{title}{{LAMMPS} - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales}
+      \field{volume}{271}
+      \field{year}{2022}
+      \field{pages}{108171}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.cpc.2021.108171
+      \endverb
+    \endentry
+    \entry{abrahamGROMACS2015}{article}{}
+      \name{author}{7}{}{%
+        {{hash=e99cb15265ad314a3924c865f12e3df7}{%
+           family={Abraham},
+           familyi={A\bibinitperiod},
+           given={Mark\bibnamedelima James},
+           giveni={M\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=2213f41f144d10cb51f334f6d2aee0cb}{%
+           family={Murtola},
+           familyi={M\bibinitperiod},
+           given={Teemu},
+           giveni={T\bibinitperiod}}}%
+        {{hash=c112d9b77fb3f5e13ae4527d2cd74bde}{%
+           family={Schulz},
+           familyi={S\bibinitperiod},
+           given={Roland},
+           giveni={R\bibinitperiod}}}%
+        {{hash=886ec72507a4799abad12b1de61e631c}{%
+           family={Páll},
+           familyi={P\bibinitperiod},
+           given={Szilárd},
+           giveni={S\bibinitperiod}}}%
+        {{hash=8fb1888e43e58adc5702e73c6f8c4597}{%
+           family={Smith},
+           familyi={S\bibinitperiod},
+           given={Jeremy\bibnamedelima C.},
+           giveni={J\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=cddff82b78471ae84b21c2892b99c68b}{%
+           family={Hess},
+           familyi={H\bibinitperiod},
+           given={Berk},
+           giveni={B\bibinitperiod}}}%
+        {{hash=019496b778e152622cb5d67830d2f711}{%
+           family={Lindahl},
+           familyi={L\bibinitperiod},
+           given={Erik},
+           giveni={E\bibinitperiod}}}%
+      }
+      \strng{namehash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \strng{fullhash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \strng{bibnamehash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \strng{authorbibnamehash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \strng{authornamehash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \strng{authorfullhash}{a10fa3d4d6bf3d00aa48adadfa46c877}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SoftwareX}
+      \field{title}{{GROMACS}: {High} performance molecular simulations through multi-level parallelism from laptops to supercomputers}
+      \field{volume}{1--2}
+      \field{year}{2015}
+      \field{pages}{19\bibrangedash 25}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1016/j.softx.2015.06.001
+      \endverb
+    \endentry
+    \entry{huber_aiida_2020}{article}{}
+      \name{author}{22}{}{%
+        {{hash=3ca35ebbe303156ee900370968c614da}{%
+           family={Huber},
+           familyi={H\bibinitperiod},
+           given={Sebastiaan\bibnamedelima P.},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=d363d5c0188258debe6c91d5c7a78e1b}{%
+           family={Zoupanos},
+           familyi={Z\bibinitperiod},
+           given={Spyros},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b01c53e12f0259d4a7be66951e862a99}{%
+           family={Uhrin},
+           familyi={U\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f34c979bdeb2fe810780724f83fc4a75}{%
+           family={Talirz},
+           familyi={T\bibinitperiod},
+           given={Leopold},
+           giveni={L\bibinitperiod}}}%
+        {{hash=aee0cb8bd4d8d38c43efb46b708cf3df}{%
+           family={Kahle},
+           familyi={K\bibinitperiod},
+           given={Leonid},
+           giveni={L\bibinitperiod}}}%
+        {{hash=daeec23999606a749c16cf087395536e}{%
+           family={Häuselmann},
+           familyi={H\bibinitperiod},
+           given={Rico},
+           giveni={R\bibinitperiod}}}%
+        {{hash=ff2ad16c9e32e734b8263ac243e453d0}{%
+           family={Gresch},
+           familyi={G\bibinitperiod},
+           given={Dominik},
+           giveni={D\bibinitperiod}}}%
+        {{hash=193f1ca0339d3059db28c921168e6849}{%
+           family={Müller},
+           familyi={M\bibinitperiod},
+           given={Tiziano},
+           giveni={T\bibinitperiod}}}%
+        {{hash=0e11cf39933e25eae8e256d4a220b7e9}{%
+           family={Yakutovich},
+           familyi={Y\bibinitperiod},
+           given={Aliaksandr\bibnamedelima V.},
+           giveni={A\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=10b5bbf8c8a1bf38abe12aca2c583dc3}{%
+           family={Andersen},
+           familyi={A\bibinitperiod},
+           given={Casper\bibnamedelima W.},
+           giveni={C\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=31c9d3a018552f6560a3c6da8e287f96}{%
+           family={Ramirez},
+           familyi={R\bibinitperiod},
+           given={Francisco\bibnamedelima F.},
+           giveni={F\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=56cfeb1edd478deced6fa82579d106ed}{%
+           family={Adorf},
+           familyi={A\bibinitperiod},
+           given={Carl\bibnamedelima S.},
+           giveni={C\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=a1019a38e8a833ffde4d4e9d8558f0a2}{%
+           family={Gargiulo},
+           familyi={G\bibinitperiod},
+           given={Fernando},
+           giveni={F\bibinitperiod}}}%
+        {{hash=be1d289d716d726e48f44b017db9b9ba}{%
+           family={Kumbhar},
+           familyi={K\bibinitperiod},
+           given={Snehal},
+           giveni={S\bibinitperiod}}}%
+        {{hash=e09d6380703248f0c983c44aed8d3314}{%
+           family={Passaro},
+           familyi={P\bibinitperiod},
+           given={Elsa},
+           giveni={E\bibinitperiod}}}%
+        {{hash=9a1efce38be1500b9b8d453bda7a37c1}{%
+           family={Johnston},
+           familyi={J\bibinitperiod},
+           given={Conrad},
+           giveni={C\bibinitperiod}}}%
+        {{hash=d03ff2bd3cb22f2a24f41395469f348c}{%
+           family={Merkys},
+           familyi={M\bibinitperiod},
+           given={Andrius},
+           giveni={A\bibinitperiod}}}%
+        {{hash=333bf1bc88422fbb55eb505912b8159a}{%
+           family={Cepellotti},
+           familyi={C\bibinitperiod},
+           given={Andrea},
+           giveni={A\bibinitperiod}}}%
+        {{hash=c11e8ad8e35ca000416abc5208ac02e9}{%
+           family={Mounet},
+           familyi={M\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+        {{hash=0b6025fed4b33cd56ba34b371d229b3f}{%
+           family={Kozinsky},
+           familyi={K\bibinitperiod},
+           given={Boris},
+           giveni={B\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{62f21e2db49f5b926687ac4c9185aeee}
+      \strng{fullhash}{5481d99042e1102152120d536e2b6f71}
+      \strng{bibnamehash}{62f21e2db49f5b926687ac4c9185aeee}
+      \strng{authorbibnamehash}{62f21e2db49f5b926687ac4c9185aeee}
+      \strng{authornamehash}{62f21e2db49f5b926687ac4c9185aeee}
+      \strng{authorfullhash}{5481d99042e1102152120d536e2b6f71}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Data}
+      \field{number}{1}
+      \field{title}{{AiiDA} 1.0, a scalable computational infrastructure for automated reproducible workflows and data provenance}
+      \field{volume}{7}
+      \field{year}{2020}
+      \field{pages}{300}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/s41597-020-00638-4
+      \endverb
+      \verb{urlraw}
+      \verb https://www.nature.com/articles/s41597-020-00638-4
+      \endverb
+      \verb{url}
+      \verb https://www.nature.com/articles/s41597-020-00638-4
+      \endverb
+    \endentry
+    \entry{togoSpglib2024}{article}{}
+      \name{author}{3}{}{%
+        {{hash=2c3c07b023c2f1c157de12c722245b4d}{%
+           family={Togo},
+           familyi={T\bibinitperiod},
+           given={Atsushi},
+           giveni={A\bibinitperiod}}}%
+        {{hash=fce15f62ad01b65191676dcfe2b06902}{%
+           family={Shinohara},
+           familyi={S\bibinitperiod},
+           given={Kohei},
+           giveni={K\bibinitperiod}}}%
+        {{hash=eb806e7782d1ba5f04886cafaeea7a9c}{%
+           family={Tanaka},
+           familyi={T\bibinitperiod},
+           given={Isao},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{d67de0f0ffcc94741074514a0f84efd1}
+      \strng{fullhash}{d67de0f0ffcc94741074514a0f84efd1}
+      \strng{bibnamehash}{d67de0f0ffcc94741074514a0f84efd1}
+      \strng{authorbibnamehash}{d67de0f0ffcc94741074514a0f84efd1}
+      \strng{authornamehash}{d67de0f0ffcc94741074514a0f84efd1}
+      \strng{authorfullhash}{d67de0f0ffcc94741074514a0f84efd1}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science and Technology of Advanced Materials: Methods}
+      \field{number}{1}
+      \field{title}{Spglib: a software library for crystal symmetry search}
+      \field{volume}{4}
+      \field{year}{2024}
+      \field{pages}{2384822}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1080/27660400.2024.2384822
+      \endverb
+    \endentry
+    \entry{hinumaSeekpath2017}{article}{}
+      \name{author}{5}{}{%
+        {{hash=0c13ceea5eb7b67aea21af91bf08d116}{%
+           family={Hinuma},
+           familyi={H\bibinitperiod},
+           given={Yoyo},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+        {{hash=878e960be048fd629e137ccf619dae4e}{%
+           family={Kumagai},
+           familyi={K\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=717cc2a0135e6019e78ff372d6321ace}{%
+           family={Oba},
+           familyi={O\bibinitperiod},
+           given={Fumiyasu},
+           giveni={F\bibinitperiod}}}%
+        {{hash=eb806e7782d1ba5f04886cafaeea7a9c}{%
+           family={Tanaka},
+           familyi={T\bibinitperiod},
+           given={Isao},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \strng{fullhash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \strng{bibnamehash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \strng{authorbibnamehash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \strng{authornamehash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \strng{authorfullhash}{6a87ad7f6a9e2f50d126905cc92134d5}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Materials Science}
+      \field{title}{Band structure diagram paths based on crystallography}
+      \field{volume}{128}
+      \field{year}{2017}
+      \field{pages}{140\bibrangedash 184}
+      \range{pages}{45}
+      \verb{doi}
+      \verb 10.1016/j.commatsci.2016.10.015
+      \endverb
+    \endentry
+    \entry{hartEnumlib2008}{article}{}
+      \name{author}{2}{}{%
+        {{hash=5dacc617b43f3bb1c89f63235d78529b}{%
+           family={Hart},
+           familyi={H\bibinitperiod},
+           given={Gus\bibnamedelimb L.\bibnamedelimi W.},
+           giveni={G\bibinitperiod\bibinitdelim L\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=84fd890d1a1dd3f825f994aad46ac1ea}{%
+           family={Forcade},
+           familyi={F\bibinitperiod},
+           given={Rodney\bibnamedelima W.},
+           giveni={R\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{8c50c57eb6888e96b563b373a957224b}
+      \strng{fullhash}{8c50c57eb6888e96b563b373a957224b}
+      \strng{bibnamehash}{8c50c57eb6888e96b563b373a957224b}
+      \strng{authorbibnamehash}{8c50c57eb6888e96b563b373a957224b}
+      \strng{authornamehash}{8c50c57eb6888e96b563b373a957224b}
+      \strng{authorfullhash}{8c50c57eb6888e96b563b373a957224b}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Physical Review B}
+      \field{number}{22}
+      \field{title}{Algorithm for generating derivative structures}
+      \field{volume}{77}
+      \field{year}{2008}
+      \field{pages}{224115}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1103/PhysRevB.77.224115
+      \endverb
+    \endentry
+    \entry{ongMaterialsAPI2015}{article}{}
+      \name{author}{7}{}{%
+        {{hash=ec35ac10384a057f3608216b62bde711}{%
+           family={Ong},
+           familyi={O\bibinitperiod},
+           given={Shyue\bibnamedelima Ping},
+           giveni={S\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=2fe72fe0e3063bf47737d661d057bfbb}{%
+           family={Cholia},
+           familyi={C\bibinitperiod},
+           given={Shreyas},
+           giveni={S\bibinitperiod}}}%
+        {{hash=1a7df34f95bdb077e13b78311841ed67}{%
+           family={Jain},
+           familyi={J\bibinitperiod},
+           given={Anubhav},
+           giveni={A\bibinitperiod}}}%
+        {{hash=043efb24e762c07f10e21f775149ba68}{%
+           family={Brafman},
+           familyi={B\bibinitperiod},
+           given={Miriam},
+           giveni={M\bibinitperiod}}}%
+        {{hash=33a335e9d1139fd3b19e94f7d27752bf}{%
+           family={Gunter},
+           familyi={G\bibinitperiod},
+           given={Dan},
+           giveni={D\bibinitperiod}}}%
+        {{hash=1119594242bcd7037a1f252b0626e411}{%
+           family={Ceder},
+           familyi={C\bibinitperiod},
+           given={Gerbrand},
+           giveni={G\bibinitperiod}}}%
+        {{hash=d823a736a8705c23b18ef2b370c1426b}{%
+           family={Persson},
+           familyi={P\bibinitperiod},
+           given={Kristin\bibnamedelima A.},
+           giveni={K\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \strng{namehash}{26db45ef3711ebab210faaa146877e9b}
+      \strng{fullhash}{26db45ef3711ebab210faaa146877e9b}
+      \strng{bibnamehash}{26db45ef3711ebab210faaa146877e9b}
+      \strng{authorbibnamehash}{26db45ef3711ebab210faaa146877e9b}
+      \strng{authornamehash}{26db45ef3711ebab210faaa146877e9b}
+      \strng{authorfullhash}{26db45ef3711ebab210faaa146877e9b}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Materials Science}
+      \field{title}{The {Materials} {Application} {Programming} {Interface} ({API}): {A} simple, flexible and efficient {API} for materials data based on {REpresentational} {State} {Transfer} ({REST}) principles}
+      \field{volume}{97}
+      \field{year}{2015}
+      \field{pages}{209\bibrangedash 215}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1016/j.commatsci.2014.10.037
+      \endverb
+    \endentry
+    \entry{mpApi}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=32b684b6c431b3a4dfa6caeae949b983}{%
+           family={{The Materials Project}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{32b684b6c431b3a4dfa6caeae949b983}
+      \strng{fullhash}{32b684b6c431b3a4dfa6caeae949b983}
+      \strng{bibnamehash}{32b684b6c431b3a4dfa6caeae949b983}
+      \strng{authorbibnamehash}{32b684b6c431b3a4dfa6caeae949b983}
+      \strng{authornamehash}{32b684b6c431b3a4dfa6caeae949b983}
+      \strng{authorfullhash}{32b684b6c431b3a4dfa6caeae949b983}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{mp-api: {The} {Materials} {Project} {API} client}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://github.com/materialsproject/api
+      \endverb
+      \verb{url}
+      \verb https://github.com/materialsproject/api
+      \endverb
+    \endentry
+    \entry{andersenOPTIMADE2021}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=10b5bbf8c8a1bf38abe12aca2c583dc3}{%
+           family={Andersen},
+           familyi={A\bibinitperiod},
+           given={Casper\bibnamedelima W.},
+           giveni={C\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+        {{hash=e915e6ccbe6ecef67dc9d979b14626f4}{%
+           family={Armiento},
+           familyi={A\bibinitperiod},
+           given={Rickard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=3d0eb65215c7611719846abed497f2a4}{%
+           family={Blokhin},
+           familyi={B\bibinitperiod},
+           given={Evgeny},
+           giveni={E\bibinitperiod}}}%
+        {{hash=9c81df4c47b5763e0eea9d6d18fb311a}{%
+           family={Conduit},
+           familyi={C\bibinitperiod},
+           given={Gareth\bibnamedelima J.},
+           giveni={G\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=772a6d18c71b6527efd1474be6325dec}{%
+           family={Dwaraknath},
+           familyi={D\bibinitperiod},
+           given={Shyam},
+           giveni={S\bibinitperiod}}}%
+        {{hash=df59d6c3dda8ecf710b6aeea69a281f3}{%
+           family={Evans},
+           familyi={E\bibinitperiod},
+           given={Matthew\bibnamedelima L.},
+           giveni={M\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=5c1d9ef7d9030da75764eb53cfc12896}{%
+           family={Fekete},
+           familyi={F\bibinitperiod},
+           given={Ádám},
+           giveni={Á\bibinitperiod}}}%
+        {{hash=67b7282909a8b4fda2c527bcc5e8d9bd}{%
+           family={Gopakumar},
+           familyi={G\bibinitperiod},
+           given={Abhijith},
+           giveni={A\bibinitperiod}}}%
+        {{hash=d1c428f7b567567ffac58b3a54d5f39b}{%
+           family={Gražulis},
+           familyi={G\bibinitperiod},
+           given={Saulius},
+           giveni={S\bibinitperiod}}}%
+        {{hash=d03ff2bd3cb22f2a24f41395469f348c}{%
+           family={Merkys},
+           familyi={M\bibinitperiod},
+           given={Andrius},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{0fbc1990501cf651abf59beaf58a47ae}
+      \strng{fullhash}{0fbc1990501cf651abf59beaf58a47ae}
+      \strng{bibnamehash}{0fbc1990501cf651abf59beaf58a47ae}
+      \strng{authorbibnamehash}{0fbc1990501cf651abf59beaf58a47ae}
+      \strng{authornamehash}{0fbc1990501cf651abf59beaf58a47ae}
+      \strng{authorfullhash}{0fbc1990501cf651abf59beaf58a47ae}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scientific Data}
+      \field{title}{{OPTIMADE}, an {API} for exchanging materials data}
+      \field{volume}{8}
+      \field{year}{2021}
+      \field{pages}{217}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1038/s41597-021-00974-z
+      \endverb
+    \endentry
+    \entry{hallCIF1991}{article}{}
+      \name{author}{3}{}{%
+        {{hash=a72222f4828036f99059c9e974970f16}{%
+           family={Hall},
+           familyi={H\bibinitperiod},
+           given={S.\bibnamedelimi R.},
+           giveni={S\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=7171e0754f14a19f359a3ffa122139d1}{%
+           family={Allen},
+           familyi={A\bibinitperiod},
+           given={F.\bibnamedelimi H.},
+           giveni={F\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=7c37728ccc2fe15f18566e8d4fe0d744}{%
+           family={Brown},
+           familyi={B\bibinitperiod},
+           given={I.\bibnamedelimi D.},
+           giveni={I\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \strng{fullhash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \strng{bibnamehash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \strng{authorbibnamehash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \strng{authornamehash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \strng{authorfullhash}{04cb8dc49c20010a27dc0c9cb85ea88f}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Acta Crystallographica Section A}
+      \field{number}{6}
+      \field{title}{The {Crystallographic} {Information} {File} ({CIF}): a new standard archive file for crystallography}
+      \field{volume}{47}
+      \field{year}{1991}
+      \field{pages}{655\bibrangedash 685}
+      \range{pages}{31}
+      \verb{doi}
+      \verb 10.1107/S010876739101067X
+      \endverb
+    \endentry
+    \entry{vaspPOSCAR}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=6f27d461f4b205e80ac6064eb2464ad5}{%
+           family={{VASP Software GmbH}},
+           familyi={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \strng{fullhash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \strng{bibnamehash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \strng{authorbibnamehash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \strng{authornamehash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \strng{authorfullhash}{6f27d461f4b205e80ac6064eb2464ad5}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{{POSCAR} file format}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://www.vasp.at/wiki/index.php/POSCAR
+      \endverb
+      \verb{url}
+      \verb https://www.vasp.at/wiki/index.php/POSCAR
+      \endverb
+    \endentry
+    \entry{oboyleOpenBabel2011}{article}{}
+      \name{author}{6}{}{%
+        {{hash=dcc2f26bfc77d1f4628266470df48a63}{%
+           family={O'Boyle},
+           familyi={O\bibinitperiod},
+           given={Noel\bibnamedelima M.},
+           giveni={N\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=625de35562df25866fb22ddd7dc8453a}{%
+           family={Banck},
+           familyi={B\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=fe15ee767c6779c961968a1d439b6fc1}{%
+           family={James},
+           familyi={J\bibinitperiod},
+           given={Craig\bibnamedelima A.},
+           giveni={C\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=687110fbe6675b67b8a1a96fb1de00d8}{%
+           family={Morley},
+           familyi={M\bibinitperiod},
+           given={Chris},
+           giveni={C\bibinitperiod}}}%
+        {{hash=a1356070b4bdb67b7c411f697d26b09c}{%
+           family={Vandermeersch},
+           familyi={V\bibinitperiod},
+           given={Tim},
+           giveni={T\bibinitperiod}}}%
+        {{hash=39617e91b5dc1ece7f805a3d5b678fcb}{%
+           family={Hutchison},
+           familyi={H\bibinitperiod},
+           given={Geoffrey\bibnamedelima R.},
+           giveni={G\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \strng{namehash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \strng{fullhash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \strng{bibnamehash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \strng{authorbibnamehash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \strng{authornamehash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \strng{authorfullhash}{9fb437743bcab1ccbbeaba7580269b9e}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Cheminformatics}
+      \field{title}{Open {Babel}: {An} open chemical toolbox}
+      \field{volume}{3}
+      \field{year}{2011}
+      \field{pages}{33}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1186/1758-2946-3-33
+      \endverb
+    \endentry
+    \entry{hansonJSmol2013}{article}{}
+      \name{author}{5}{}{%
+        {{hash=b0c787acf4ea659d071e1e728f634f26}{%
+           family={Hanson},
+           familyi={H\bibinitperiod},
+           given={Robert\bibnamedelima M.},
+           giveni={R\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=48785c31cf53075944d9191653365165}{%
+           family={Prilusky},
+           familyi={P\bibinitperiod},
+           given={Jaime},
+           giveni={J\bibinitperiod}}}%
+        {{hash=aa2d389508f7aa9a127d5f2d2e555e68}{%
+           family={Renjian},
+           familyi={R\bibinitperiod},
+           given={Zhou},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=0600e4368b23eff5266f9c6e571b50ee}{%
+           family={Nakane},
+           familyi={N\bibinitperiod},
+           given={Takanori},
+           giveni={T\bibinitperiod}}}%
+        {{hash=31a157d78dc1e95d4c323ce33bb58a8e}{%
+           family={Sussman},
+           familyi={S\bibinitperiod},
+           given={Joel\bibnamedelima L.},
+           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+      }
+      \strng{namehash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \strng{fullhash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \strng{bibnamehash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \strng{authorbibnamehash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \strng{authornamehash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \strng{authorfullhash}{ecd5c8c925c3cb6ec406cef3003feb09}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Israel Journal of Chemistry}
+      \field{number}{3-4}
+      \field{title}{{JSmol} and the {Next}-{Generation} {Web}-{Based} {Representation} of {3D} {Molecular} {Structure} as {Applied} to {Proteopedia}}
+      \field{volume}{53}
+      \field{year}{2013}
+      \field{pages}{207\bibrangedash 216}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1002/ijch.201300024
+      \endverb
+    \endentry
+    \entry{regoThreeDmol2015}{article}{}
+      \name{author}{2}{}{%
+        {{hash=bc4309991c41cbe538c852e90dd919d8}{%
+           family={Rego},
+           familyi={R\bibinitperiod},
+           given={Nicholas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=d955fa628d794e5ea31051ac241b78c6}{%
+           family={Koes},
+           familyi={K\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{d43c12af99df79121d0372cb07cc39dd}
+      \strng{fullhash}{d43c12af99df79121d0372cb07cc39dd}
+      \strng{bibnamehash}{d43c12af99df79121d0372cb07cc39dd}
+      \strng{authorbibnamehash}{d43c12af99df79121d0372cb07cc39dd}
+      \strng{authornamehash}{d43c12af99df79121d0372cb07cc39dd}
+      \strng{authorfullhash}{d43c12af99df79121d0372cb07cc39dd}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Bioinformatics}
+      \field{number}{8}
+      \field{title}{{3Dmol.js}: molecular visualization with {WebGL}}
+      \field{volume}{31}
+      \field{year}{2015}
+      \field{pages}{1322\bibrangedash 1324}
+      \range{pages}{3}
+      \verb{doi}
+      \verb 10.1093/bioinformatics/btu829
+      \endverb
+    \endentry
+    \entry{roseNGL2018}{article}{}
+      \name{author}{6}{}{%
+        {{hash=233ce1831ffab84db164b809eeda6a44}{%
+           family={Rose},
+           familyi={R\bibinitperiod},
+           given={Alexander\bibnamedelima S.},
+           giveni={A\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=55f0af5a438ebb96d5c2abfaf08d35b8}{%
+           family={Bradley},
+           familyi={B\bibinitperiod},
+           given={Anthony\bibnamedelima R.},
+           giveni={A\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=963ba6105e3dca2033334a5a95923db0}{%
+           family={Valasatava},
+           familyi={V\bibinitperiod},
+           given={Yana},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=a7399b08a4351d7152e68b8fce9782f9}{%
+           family={Duarte},
+           familyi={D\bibinitperiod},
+           given={Jose\bibnamedelima M.},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=199c7411a1dba8e40bad90e48f824280}{%
+           family={Prlić},
+           familyi={P\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a54e54b2ea36d6960c68511f9cd04c72}{%
+           family={Rose},
+           familyi={R\bibinitperiod},
+           given={Peter\bibnamedelima W.},
+           giveni={P\bibinitperiod\bibinitdelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{7fc56a2701b49885590665707be28a46}
+      \strng{fullhash}{7fc56a2701b49885590665707be28a46}
+      \strng{bibnamehash}{7fc56a2701b49885590665707be28a46}
+      \strng{authorbibnamehash}{7fc56a2701b49885590665707be28a46}
+      \strng{authornamehash}{7fc56a2701b49885590665707be28a46}
+      \strng{authorfullhash}{7fc56a2701b49885590665707be28a46}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Bioinformatics}
+      \field{number}{21}
+      \field{title}{{NGL} viewer: web-based molecular graphics for large complexes}
+      \field{volume}{34}
+      \field{year}{2018}
+      \field{pages}{3755\bibrangedash 3758}
+      \range{pages}{4}
+      \verb{doi}
+      \verb 10.1093/bioinformatics/bty419
+      \endverb
+    \endentry
+    \entry{frauxChemiscope2020}{article}{}
+      \name{author}{3}{}{%
+        {{hash=442be41e6ba0c5ae31d8d290989f8618}{%
+           family={Fraux},
+           familyi={F\bibinitperiod},
+           given={Guillaume},
+           giveni={G\bibinitperiod}}}%
+        {{hash=91aa02024d2d4f1d3bb54cbe5eb0b529}{%
+           family={Cersonsky},
+           familyi={C\bibinitperiod},
+           given={Rose\bibnamedelima K.},
+           giveni={R\bibinitperiod\bibinitdelim K\bibinitperiod}}}%
+        {{hash=272d29becb51e394d5ce737ecaf4c653}{%
+           family={Ceriotti},
+           familyi={C\bibinitperiod},
+           given={Michele},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \strng{fullhash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \strng{bibnamehash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \strng{authorbibnamehash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \strng{authornamehash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \strng{authorfullhash}{b13cb2cc170fccd2528c2d6c764e043b}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Open Source Software}
+      \field{number}{51}
+      \field{title}{Chemiscope: interactive structure-property explorer for materials and molecules}
+      \field{volume}{5}
+      \field{year}{2020}
+      \field{pages}{2117}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.02117
+      \endverb
+    \endentry
+    \entry{haasWebAssembly2017}{inproceedings}{}
+      \name{author}{9}{}{%
+        {{hash=d285745edf3df63d50a2aaae6417e9de}{%
+           family={Haas},
+           familyi={H\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=e41d0523c45d34fc1a4630ae8dfa1b45}{%
+           family={Rossberg},
+           familyi={R\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a1a9ac6abb10a490a1c600fd3fb50bfd}{%
+           family={Schuff},
+           familyi={S\bibinitperiod},
+           given={Derek\bibnamedelima L.},
+           giveni={D\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=c4ede8193f4de30bb8c003babb575025}{%
+           family={Titzer},
+           familyi={T\bibinitperiod},
+           given={Ben\bibnamedelima L.},
+           giveni={B\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=f3c36a0376f6a1b154d101380a9ee9ee}{%
+           family={Holman},
+           familyi={H\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+        {{hash=0033c00a4ac7e8d28588850ff2892879}{%
+           family={Gohman},
+           familyi={G\bibinitperiod},
+           given={Dan},
+           giveni={D\bibinitperiod}}}%
+        {{hash=3b04ed2ed09df1fb347c7c6a307b856f}{%
+           family={Wagner},
+           familyi={W\bibinitperiod},
+           given={Luke},
+           giveni={L\bibinitperiod}}}%
+        {{hash=c4cfe1bc600036ecf862fcbdf7b6d1cf}{%
+           family={Zakai},
+           familyi={Z\bibinitperiod},
+           given={Alon},
+           giveni={A\bibinitperiod}}}%
+        {{hash=6ed048f7e52d9b7495c2c1155343cba0}{%
+           family={Bastien},
+           familyi={B\bibinitperiod},
+           given={J.\bibnamedelimi F.},
+           giveni={J\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+      }
+      \strng{namehash}{d85819e34a2c685aa697c34d20936ff9}
+      \strng{fullhash}{d85819e34a2c685aa697c34d20936ff9}
+      \strng{bibnamehash}{d85819e34a2c685aa697c34d20936ff9}
+      \strng{authorbibnamehash}{d85819e34a2c685aa697c34d20936ff9}
+      \strng{authornamehash}{d85819e34a2c685aa697c34d20936ff9}
+      \strng{authorfullhash}{d85819e34a2c685aa697c34d20936ff9}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 38th {ACM} {SIGPLAN} {Conference} on {Programming} {Language} {Design} and {Implementation}}
+      \field{title}{Bringing the web up to speed with {WebAssembly}}
+      \field{year}{2017}
+      \field{pages}{185\bibrangedash 200}
+      \range{pages}{16}
+      \verb{doi}
+      \verb 10.1145/3062341.3062363
+      \endverb
+    \endentry
+    \entry{moyo}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=fce15f62ad01b65191676dcfe2b06902}{%
+           family={Shinohara},
+           familyi={S\bibinitperiod},
+           given={Kohei},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{fce15f62ad01b65191676dcfe2b06902}
+      \strng{fullhash}{fce15f62ad01b65191676dcfe2b06902}
+      \strng{bibnamehash}{fce15f62ad01b65191676dcfe2b06902}
+      \strng{authorbibnamehash}{fce15f62ad01b65191676dcfe2b06902}
+      \strng{authornamehash}{fce15f62ad01b65191676dcfe2b06902}
+      \strng{authorfullhash}{fce15f62ad01b65191676dcfe2b06902}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{moyo: a library for crystal symmetry in {Rust}}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://github.com/spglib/moyo
+      \endverb
+      \verb{url}
+      \verb https://github.com/spglib/moyo
+      \endverb
+    \endentry
+    \entry{pyodide}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=f48972f824257d3827e7d5b9f5268764}{%
+           family={{The Pyodide development team}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{f48972f824257d3827e7d5b9f5268764}
+      \strng{fullhash}{f48972f824257d3827e7d5b9f5268764}
+      \strng{bibnamehash}{f48972f824257d3827e7d5b9f5268764}
+      \strng{authorbibnamehash}{f48972f824257d3827e7d5b9f5268764}
+      \strng{authornamehash}{f48972f824257d3827e7d5b9f5268764}
+      \strng{authorfullhash}{f48972f824257d3827e7d5b9f5268764}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Pyodide: a {Python} distribution for the browser and {Node.js} based on {WebAssembly}}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://github.com/pyodide/pyodide
+      \endverb
+      \verb{url}
+      \verb https://github.com/pyodide/pyodide
+      \endverb
+    \endentry
+    \entry{grazulisCrystallographyOpenDatabase2012}{article}{}
+      \name{author}{10}{}{%
+        {{hash=d1c428f7b567567ffac58b3a54d5f39b}{%
+           family={Gražulis},
+           familyi={G\bibinitperiod},
+           given={Saulius},
+           giveni={S\bibinitperiod}}}%
+        {{hash=30356d028e58f743414cb0b39ecf99d4}{%
+           family={Daškevič},
+           familyi={D\bibinitperiod},
+           given={Adriana},
+           giveni={A\bibinitperiod}}}%
+        {{hash=d03ff2bd3cb22f2a24f41395469f348c}{%
+           family={Merkys},
+           familyi={M\bibinitperiod},
+           given={Andrius},
+           giveni={A\bibinitperiod}}}%
+        {{hash=561b0370e904bd79d78a69883be44ec8}{%
+           family={Chateigner},
+           familyi={C\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+        {{hash=50236057fd063b93dd014928a83cef85}{%
+           family={Lutterotti},
+           familyi={L\bibinitperiod},
+           given={Luca},
+           giveni={L\bibinitperiod}}}%
+        {{hash=e0e7c8c1578c99d33ca5e4c1b2fcba92}{%
+           family={Quirós},
+           familyi={Q\bibinitperiod},
+           given={Miguel},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bf59522e7fff75f9b75602ce315c7378}{%
+           family={Serebryanaya},
+           familyi={S\bibinitperiod},
+           given={Nadezhda\bibnamedelima R.},
+           giveni={N\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=e7bdc95a07818c48ab30bcf2bed318e6}{%
+           family={Moeck},
+           familyi={M\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=28677e2064fd390f3dfa8dde57808a13}{%
+           family={Downs},
+           familyi={D\bibinitperiod},
+           given={Robert\bibnamedelima T.},
+           giveni={R\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=03a3d35c731e47930f61993b70be45d7}{%
+           family={Le\bibnamedelima Bail},
+           familyi={L\bibinitperiod\bibinitdelim B\bibinitperiod},
+           given={Armel},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \strng{fullhash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \strng{bibnamehash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \strng{authorbibnamehash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \strng{authornamehash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \strng{authorfullhash}{01f7f2ae03e02eed4f5f3d19991887e3}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nucleic Acids Research}
+      \field{number}{D1}
+      \field{title}{Crystallography {Open} {Database} ({COD}): an open-access collection of crystal structures and platform for world-wide collaboration}
+      \field{volume}{40}
+      \field{year}{2012}
+      \field{pages}{D420\bibrangedash D427}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1093/nar/gkr900
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1093/nar/gkr900
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1093/nar/gkr900
+      \endverb
+    \endentry
+    \entry{zagoracRecentDevelopmentsInorganic2019}{article}{}
+      \name{author}{5}{}{%
+        {{hash=f002614c00ceeb6fc790f250a03ccc79}{%
+           family={Zagorac},
+           familyi={Z\bibinitperiod},
+           given={D.},
+           giveni={D\bibinitperiod}}}%
+        {{hash=7cc473773b111078e1e8071a6a997931}{%
+           family={Müller},
+           familyi={M\bibinitperiod},
+           given={H.},
+           giveni={H\bibinitperiod}}}%
+        {{hash=a1aa4e9c1b86de9cf4d2487eedbb5fff}{%
+           family={Ruehl},
+           familyi={R\bibinitperiod},
+           given={S.},
+           giveni={S\bibinitperiod}}}%
+        {{hash=3abdb573f69f0f7f23a7888e4e1b950a}{%
+           family={Zagorac},
+           familyi={Z\bibinitperiod},
+           given={J.},
+           giveni={J\bibinitperiod}}}%
+        {{hash=060b4d56498cc19c66b035aaac0e6b9d}{%
+           family={Rehme},
+           familyi={R\bibinitperiod},
+           given={S.},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{1591f5368524964a5e5800e134b5f15c}
+      \strng{fullhash}{1591f5368524964a5e5800e134b5f15c}
+      \strng{bibnamehash}{1591f5368524964a5e5800e134b5f15c}
+      \strng{authorbibnamehash}{1591f5368524964a5e5800e134b5f15c}
+      \strng{authornamehash}{1591f5368524964a5e5800e134b5f15c}
+      \strng{authorfullhash}{1591f5368524964a5e5800e134b5f15c}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Applied Crystallography}
+      \field{number}{5}
+      \field{title}{Recent developments in the {Inorganic} {Crystal} {Structure} {Database}: theoretical crystal structure data and related features}
+      \field{volume}{52}
+      \field{year}{2019}
+      \field{pages}{918\bibrangedash 925}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1107/S160057671900997X
+      \endverb
+      \verb{urlraw}
+      \verb https://journals.iucr.org/j/issues/2019/05/00/in5024/
+      \endverb
+      \verb{url}
+      \verb https://journals.iucr.org/j/issues/2019/05/00/in5024/
+      \endverb
+    \endentry
+    \entry{wojdyrGemmi2022}{article}{}
+      \name{author}{1}{}{%
+        {{hash=a2751f9db5aee18377f87928a5dcfb4d}{%
+           family={Wojdyr},
+           familyi={W\bibinitperiod},
+           given={Marcin},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \strng{fullhash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \strng{bibnamehash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \strng{authorbibnamehash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \strng{authornamehash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \strng{authorfullhash}{a2751f9db5aee18377f87928a5dcfb4d}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Open Source Software}
+      \field{number}{73}
+      \field{title}{{GEMMI}: {A} library for structural biology}
+      \field{volume}{7}
+      \field{year}{2022}
+      \field{pages}{4200}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.04200
+      \endverb
+    \endentry
+    \entry{grigorevMatscipy2024}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
+        {{hash=6a43a51423a0c6e443c2d7afe76f480f}{%
+           family={Grigorev},
+           familyi={G\bibinitperiod},
+           given={Petr},
+           giveni={P\bibinitperiod}}}%
+        {{hash=79aa87ffdef1a42561fb13f4a9571780}{%
+           family={Frérot},
+           familyi={F\bibinitperiod},
+           given={Lucas},
+           giveni={L\bibinitperiod}}}%
+        {{hash=67896ec2dac144967a918d388c017845}{%
+           family={Birks},
+           familyi={B\bibinitperiod},
+           given={Fraser},
+           giveni={F\bibinitperiod}}}%
+        {{hash=abfc97960be24da3bafd330d415ff54e}{%
+           family={Gola},
+           familyi={G\bibinitperiod},
+           given={Adrien},
+           giveni={A\bibinitperiod}}}%
+        {{hash=741fc8a0b4868480533328f08958e400}{%
+           family={Golebiowski},
+           familyi={G\bibinitperiod},
+           given={Jacek},
+           giveni={J\bibinitperiod}}}%
+        {{hash=3ad38cc04d5f4242ae757aa025d3a040}{%
+           family={Grießer},
+           familyi={G\bibinitperiod},
+           given={Jan},
+           giveni={J\bibinitperiod}}}%
+        {{hash=3c119f51bcb65387ec66c496d59714d4}{%
+           family={Hörmann},
+           familyi={H\bibinitperiod},
+           given={Johannes\bibnamedelima L.},
+           giveni={J\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=2803353e98244c25d1f9553e036304e8}{%
+           family={Klemenz},
+           familyi={K\bibinitperiod},
+           given={Andreas},
+           giveni={A\bibinitperiod}}}%
+        {{hash=10c67d1a48041552878d6085600b76f6}{%
+           family={Moras},
+           familyi={M\bibinitperiod},
+           given={Gianpietro},
+           giveni={G\bibinitperiod}}}%
+        {{hash=3461634ad05ac5478aa4125170890715}{%
+           family={Nöhring},
+           familyi={N\bibinitperiod},
+           given={Wolfram\bibnamedelima G.},
+           giveni={W\bibinitperiod\bibinitdelim G\bibinitperiod}}}%
+      }
+      \strng{namehash}{d03642d48460c345b33cc57df33667c9}
+      \strng{fullhash}{d03642d48460c345b33cc57df33667c9}
+      \strng{bibnamehash}{d03642d48460c345b33cc57df33667c9}
+      \strng{authorbibnamehash}{d03642d48460c345b33cc57df33667c9}
+      \strng{authornamehash}{d03642d48460c345b33cc57df33667c9}
+      \strng{authorfullhash}{d03642d48460c345b33cc57df33667c9}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Open Source Software}
+      \field{number}{93}
+      \field{title}{matscipy: materials science at the atomic scale with {Python}}
+      \field{volume}{9}
+      \field{year}{2024}
+      \field{pages}{5668}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.21105/joss.05668
+      \endverb
+    \endentry
+    \entry{vesin}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=442be41e6ba0c5ae31d8d290989f8618}{%
+           family={Fraux},
+           familyi={F\bibinitperiod},
+           given={Guillaume},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{442be41e6ba0c5ae31d8d290989f8618}
+      \strng{fullhash}{442be41e6ba0c5ae31d8d290989f8618}
+      \strng{bibnamehash}{442be41e6ba0c5ae31d8d290989f8618}
+      \strng{authorbibnamehash}{442be41e6ba0c5ae31d8d290989f8618}
+      \strng{authornamehash}{442be41e6ba0c5ae31d8d290989f8618}
+      \strng{authorfullhash}{442be41e6ba0c5ae31d8d290989f8618}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{vesin: computing neighbor lists for atomistic systems}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://github.com/Luthaf/vesin
+      \endverb
+      \verb{url}
+      \verb https://github.com/Luthaf/vesin
+      \endverb
+    \endentry
+    \entry{lebedaXrdRust2026}{article}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{1}{}{%
+        {{hash=3894b33c000b3cbca7b83928ba854522}{%
+           family={Lebeda},
+           familyi={L\bibinitperiod},
+           given={Miroslav},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{1866fdcafb255be1717a0cf9230d8177}
+      \strng{fullhash}{1866fdcafb255be1717a0cf9230d8177}
+      \strng{bibnamehash}{1866fdcafb255be1717a0cf9230d8177}
+      \strng{authorbibnamehash}{1866fdcafb255be1717a0cf9230d8177}
+      \strng{authornamehash}{1866fdcafb255be1717a0cf9230d8177}
+      \strng{authorfullhash}{1866fdcafb255be1717a0cf9230d8177}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Applied Crystallography}
+      \field{title}{Rust-accelerated powder {X}-ray diffraction simulation for high-throughput and machine-learning-driven materials science}
+      \field{volume}{59}
+      \field{year}{2026}
+      \verb{doi}
+      \verb 10.1107/S1600576726005273
+      \endverb
+    \endentry
+    \entry{mounetTwodimensionalMaterialsHighthroughput2018}{article}{}
+      \name{author}{11}{}{%
+        {{hash=c11e8ad8e35ca000416abc5208ac02e9}{%
+           family={Mounet},
+           familyi={M\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=17eeb22b071f7651f7f932a2615dd4b5}{%
+           family={Gibertini},
+           familyi={G\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=b1a2a4b3097315ec7c5752f1040fcb6b}{%
+           family={Schwaller},
+           familyi={S\bibinitperiod},
+           given={Philippe},
+           giveni={P\bibinitperiod}}}%
+        {{hash=091e3415d0e8d8af55921d15953132de}{%
+           family={Campi},
+           familyi={C\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=d03ff2bd3cb22f2a24f41395469f348c}{%
+           family={Merkys},
+           familyi={M\bibinitperiod},
+           given={Andrius},
+           giveni={A\bibinitperiod}}}%
+        {{hash=48d2e894f52ad45f2fc09fb10ee42ba2}{%
+           family={Marrazzo},
+           familyi={M\bibinitperiod},
+           given={Antimo},
+           giveni={A\bibinitperiod}}}%
+        {{hash=bd342b49caf8fada4214a2a8db4f5bd2}{%
+           family={Sohier},
+           familyi={S\bibinitperiod},
+           given={Thibault},
+           giveni={T\bibinitperiod}}}%
+        {{hash=617ae3f6171490b1475db22d60ab2ef2}{%
+           family={Castelli},
+           familyi={C\bibinitperiod},
+           given={Ivano\bibnamedelima Eligio},
+           giveni={I\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=333bf1bc88422fbb55eb505912b8159a}{%
+           family={Cepellotti},
+           familyi={C\bibinitperiod},
+           given={Andrea},
+           giveni={A\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{3e3d82e018c7c01ffdaac36a1010e771}
+      \strng{fullhash}{598edf8c5f8fc2cdb0a0cfe15a94149b}
+      \strng{bibnamehash}{3e3d82e018c7c01ffdaac36a1010e771}
+      \strng{authorbibnamehash}{3e3d82e018c7c01ffdaac36a1010e771}
+      \strng{authornamehash}{3e3d82e018c7c01ffdaac36a1010e771}
+      \strng{authorfullhash}{598edf8c5f8fc2cdb0a0cfe15a94149b}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nature Nanotechnology}
+      \field{number}{3}
+      \field{title}{Two-dimensional materials from high-throughput computational exfoliation of experimentally known compounds}
+      \field{volume}{13}
+      \field{year}{2018}
+      \field{pages}{246\bibrangedash 252}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1038/s41565-017-0035-5
+      \endverb
+      \verb{urlraw}
+      \verb https://www.nature.com/articles/s41565-017-0035-5
+      \endverb
+      \verb{url}
+      \verb https://www.nature.com/articles/s41565-017-0035-5
+      \endverb
+    \endentry
+    \entry{campiExpansionMaterialsCloud2023}{article}{}
+      \name{author}{5}{}{%
+        {{hash=091e3415d0e8d8af55921d15953132de}{%
+           family={Campi},
+           familyi={C\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=c11e8ad8e35ca000416abc5208ac02e9}{%
+           family={Mounet},
+           familyi={M\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=17eeb22b071f7651f7f932a2615dd4b5}{%
+           family={Gibertini},
+           familyi={G\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=47973b2c6c1e2725285ea460cd714d35}{%
+           family={Pizzi},
+           familyi={P\bibinitperiod},
+           given={Giovanni},
+           giveni={G\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \strng{fullhash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \strng{bibnamehash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \strng{authorbibnamehash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \strng{authornamehash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \strng{authorfullhash}{c1b6d284873d129af14ca79fdd8d4f1f}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{ACS Nano}
+      \field{number}{12}
+      \field{title}{Expansion of the {Materials} {Cloud} {2D} {Database}}
+      \field{volume}{17}
+      \field{year}{2023}
+      \field{pages}{11268\bibrangedash 11278}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1021/acsnano.2c11510
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1021/acsnano.2c11510
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1021/acsnano.2c11510
+      \endverb
+    \endentry
+    \entry{marrazzoRelativeAbundanceZ22019}{article}{}
+      \name{author}{5}{}{%
+        {{hash=48d2e894f52ad45f2fc09fb10ee42ba2}{%
+           family={Marrazzo},
+           familyi={M\bibinitperiod},
+           given={Antimo},
+           giveni={A\bibinitperiod}}}%
+        {{hash=17eeb22b071f7651f7f932a2615dd4b5}{%
+           family={Gibertini},
+           familyi={G\bibinitperiod},
+           given={Marco},
+           giveni={M\bibinitperiod}}}%
+        {{hash=091e3415d0e8d8af55921d15953132de}{%
+           family={Campi},
+           familyi={C\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=c11e8ad8e35ca000416abc5208ac02e9}{%
+           family={Mounet},
+           familyi={M\bibinitperiod},
+           given={Nicolas},
+           giveni={N\bibinitperiod}}}%
+        {{hash=789148b9644893e2b07e550eec09d89c}{%
+           family={Marzari},
+           familyi={M\bibinitperiod},
+           given={Nicola},
+           giveni={N\bibinitperiod}}}%
+      }
+      \strng{namehash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \strng{fullhash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \strng{bibnamehash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \strng{authorbibnamehash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \strng{authornamehash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \strng{authorfullhash}{6d4bfec4bb61c033819d148a7d8747ae}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Nano Letters}
+      \field{number}{12}
+      \field{title}{Relative {Abundance} of {Z2} {Topological} {Order} in {Exfoliable} {Two}-{Dimensional} {Insulators}}
+      \field{volume}{19}
+      \field{year}{2019}
+      \field{pages}{8431\bibrangedash 8440}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1021/acs.nanolett.9b02689
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1021/acs.nanolett.9b02689
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1021/acs.nanolett.9b02689
+      \endverb
+    \endentry
+    \entry{mazitovPETMAD2025}{article}{}
+      \name{author}{9}{}{%
+        {{hash=8ee609e93b8736e125bfc66d65c76c25}{%
+           family={Mazitov},
+           familyi={M\bibinitperiod},
+           given={Arslan},
+           giveni={A\bibinitperiod}}}%
+        {{hash=f7083179a929b59855647e06dc243c58}{%
+           family={Bigi},
+           familyi={B\bibinitperiod},
+           given={Filippo},
+           giveni={F\bibinitperiod}}}%
+        {{hash=db1770045031f144730a22cff323b140}{%
+           family={Kellner},
+           familyi={K\bibinitperiod},
+           given={Matthias},
+           giveni={M\bibinitperiod}}}%
+        {{hash=d0619d4de0c854d8289eba40e6b7dc46}{%
+           family={Pegolo},
+           familyi={P\bibinitperiod},
+           given={Paolo},
+           giveni={P\bibinitperiod}}}%
+        {{hash=df1be229c9a9c42f87678a850bf7aeaa}{%
+           family={Tisi},
+           familyi={T\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=442be41e6ba0c5ae31d8d290989f8618}{%
+           family={Fraux},
+           familyi={F\bibinitperiod},
+           given={Guillaume},
+           giveni={G\bibinitperiod}}}%
+        {{hash=acb69e89ecb62fd2513b2f129db03c03}{%
+           family={Pozdnyakov},
+           familyi={P\bibinitperiod},
+           given={Sergey},
+           giveni={S\bibinitperiod}}}%
+        {{hash=f1e33baf2d535c608e46d0bb4aa01ca7}{%
+           family={Loche},
+           familyi={L\bibinitperiod},
+           given={Philip},
+           giveni={P\bibinitperiod}}}%
+        {{hash=272d29becb51e394d5ce737ecaf4c653}{%
+           family={Ceriotti},
+           familyi={C\bibinitperiod},
+           given={Michele},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \strng{fullhash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \strng{bibnamehash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \strng{authorbibnamehash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \strng{authornamehash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \strng{authorfullhash}{1f2ccbde8f64f022b94e4c8e5acb7973}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv:2503.14118}
+      \field{title}{{PET}-{MAD}, a universal interatomic potential for advanced materials modeling}
+      \field{year}{2025}
+      \verb{doi}
+      \verb 10.48550/arXiv.2503.14118
+      \endverb
+    \endentry
+    \entry{mlipcpp}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=5bd94fd93736f5040dfddcd190d691c6}{%
+           family={Spackman},
+           familyi={S\bibinitperiod},
+           given={Peter\bibnamedelima R.},
+           giveni={P\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5bd94fd93736f5040dfddcd190d691c6}
+      \strng{fullhash}{5bd94fd93736f5040dfddcd190d691c6}
+      \strng{bibnamehash}{5bd94fd93736f5040dfddcd190d691c6}
+      \strng{authorbibnamehash}{5bd94fd93736f5040dfddcd190d691c6}
+      \strng{authornamehash}{5bd94fd93736f5040dfddcd190d691c6}
+      \strng{authorfullhash}{5bd94fd93736f5040dfddcd190d691c6}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{mlip.cpp: machine-learning interatomic potentials in {C++} and {WebAssembly}}
+      \field{year}{2026}
+      \verb{urlraw}
+      \verb https://github.com/peterspackman/mlip.cpp
+      \endverb
+      \verb{url}
+      \verb https://github.com/peterspackman/mlip.cpp
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

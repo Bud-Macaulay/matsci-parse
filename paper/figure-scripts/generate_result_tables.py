@@ -128,6 +128,7 @@ for name, label in EXPERIMENTS + [("enumeration", "Enumeration")]:
     for pair, v in pairs.items():
         a, b = (x.replace("matsci-parse", "msp") for x in pair.split(" vs "))
         macros[f"{name}@pairs@{a}-{b}"] = str(v["agree"])
+        macros[f"{name}@pairsdiffer@{a}-{b}"] = str(v["compared"] - v["agree"])
         pair_rows.append(f"{label if first else ''} & {pair} & \\num{{{v['compared']}}} & \\num{{{v['agree']}}} \\\\")
         first = False
 
