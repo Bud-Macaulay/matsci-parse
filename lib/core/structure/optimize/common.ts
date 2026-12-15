@@ -65,15 +65,24 @@ export function adaptScale(
 
 /** Optimizer coordinates. Positions are x̃ = f·B_ref: fractional coords
  * mapped through a fixed reference cell, so holding x̃ fixed holds f fixed
- * and a cell step carries the atoms along affinely. That is the derivative
- * the stress describes, so (x̃, B) is a consistent coordinate system. With
- * stress, the 9 row-major basis components B follow the 3n positions.
+ * and a cell step carries the atoms along affinely. With stress, 9 cell
+ * coordinates follow the 3n positions: c·D, with D the deformation gradient
+ * of the current cell relative to the reference, B = B_ref·Dᵀ, and
+ * c = {@link cellFactor} (ASE's UnitCellFilter scaling, so that cell and
+ * position steps are commensurate).
  *
  * Gradient: x = x̃·M with M = B_ref⁻¹·B (rows are lattice vectors), so
- * ∂E/∂x̃ = -F·Mᵀ (F as an n×3 matrix); ∂E/∂B = V·B⁻ᵀ·σ (see
- * cellGeneralizedForces). Without stress pass refB = current basis: M = I
- * and x̃ is Cartesian. Throws on bad input shapes instead of propagating
- * NaNs. */
+ * ∂E/∂x̃ = -F·Mᵀ (F as an n×3 matrix). A cell step dD is the strain
+ * ε = dD·D⁻¹ of the current cell, and dE = V·σ:ε, so ∂E/∂D = V·σ·D⁻ᵀ.
+ * These coordinates are covariant: an isotropic stress gives an isotropic
+ * step for any cell shape. (The raw basis B is not: ∂E/∂B = V·B⁻ᵀ·σ, and a
+ * quasi-Newton step from an identity Hessian moves B along B⁻ᵀ, the
+ * reciprocal lattice, which shears every non-orthogonal cell.)
+ *
+ * Returns `invB` = D⁻¹/c: a cell step v (in cell coordinates) is the strain
+ * v·invB (see {@link cellScale}). Without stress pass refB = current basis:
+ * M = I and x̃ is Cartesian. Throws on bad input shapes instead of
+ * propagating NaNs. */
 export function assemble(
   structure: Structure,
   forces: Float64Array,
@@ -95,20 +104,32 @@ export function assemble(
   );
   const M = mul(inverse3x3(refB), basis);
   const gPos = negate(mul(createMatrix(n, 3, forces), transpose(M)));
-
   const x = new Float64Array(3 * n + (stress ? 9 : 0));
   const g = new Float64Array(x.length);
   x.set(mul(fracs, refB).data);
   g.set(gPos.data);
-
   let invB: Matrix | null = null;
   if (stress) {
-    const { cellF, inv } = cellGeneralizedForces(basis, stress);
-    invB = inv;
-    x.set(basis.data, 3 * n);
-    g.set(negate(cellF).data, 3 * n);
+    const c = cellFactor(n);
+    const D = transpose(M);
+    const Dinv = inverse3x3(D);
+    const V = Math.abs(determinant(basis));
+    x.set(scaleMatrix(D, c).data, 3 * n);
+    g.set(scaleMatrix(mul(createMatrix(3, 3, stress), transpose(Dinv)), V / c).data, 3 * n);
+    invB = scaleMatrix(Dinv, 1 / c);
   }
   return { x, g, invB };
+}
+
+/** Scale of the cell coordinates relative to the positions: the number of atoms (as ASE). */
+export function cellFactor(n: number): number {
+  return Math.max(1, n);
+}
+
+/** The basis B = B_ref·Dᵀ at cell coordinates xCell = c·D (see {@link assemble}). */
+export function cellBasis(xCell: ArrayLike<number>, refB: Matrix, n: number): Float64Array {
+  const D = scaleMatrix(createMatrix(3, 3, Array.from(xCell)), 1 / cellFactor(n));
+  return Float64Array.from(mul(refB, transpose(D)).data);
 }
 
 /** Structure at optimizer coordinates: move the atoms to fractional
@@ -166,15 +187,16 @@ export function atomScale(
   return s;
 }
 
-/** Scale for a cell rate vCell moved by dt so max |strain| <= maxCellStrain.
- * Strain of dB is B⁻¹·dB (= εᵀ for rows-as-lattice-vectors). */
+/** Scale for a cell rate vCell (in cell coordinates) moved by dt so
+ * max |strain| <= maxCellStrain. The strain of a cell step v is v·invB,
+ * with invB = D⁻¹/c from {@link assemble}. */
 export function cellScale(
   vCell: Float64Array,
   dt: number,
   invB: Matrix,
   maxCellStrain: number,
 ): number {
-  const strain = mul(invB, createMatrix(3, 3, vCell)).data;
+  const strain = mul(createMatrix(3, 3, vCell), invB).data;
   let trial = 0;
   for (const e of strain) trial = Math.max(trial, Math.abs(e * dt));
   return trial > maxCellStrain ? maxCellStrain / trial : 1;

@@ -6,6 +6,7 @@ import {
   adaptScale,
   assemble,
   atomScale,
+  cellBasis,
   cellScale,
   ensurePositiveVolume,
   forceSummary,
@@ -79,8 +80,9 @@ export function createCG(opts: OptimizerOptions = {}): Optimizer {
     const newX = new Float64Array(3 * n);
     for (let i = 0; i < 3 * n; i++) newX[i] = x[i] + dPos[i] * aPos;
 
-    const newB = new Float64Array(9);
-    for (let i = 0; i < 9; i++) newB[i] = B[i] + (dCell ? dCell[i] * aCell : 0);
+    const newB = dCell
+      ? cellBasis(Float64Array.from(dCell, (d, i) => x[3 * n + i] + d * aCell), ref, n)
+      : Float64Array.from(B);
     if (useCell) ensurePositiveVolume(newB, B);
 
     const { maxForce, maxStress } = forceSummary(forces, stress);

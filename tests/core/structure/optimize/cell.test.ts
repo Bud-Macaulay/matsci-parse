@@ -127,3 +127,25 @@ describe("cell relaxation on a skewed cell", () => {
     });
   });
 });
+
+describe("cell steps are covariant", () => {
+  // fcc primitive cell (60° angles) under isotropic stress: the step must
+  // only rescale it. Steps in raw-basis coordinates move B along B⁻ᵀ and shear it.
+  const a = 5.43;
+  const fcc = createLattice([0, a / 2, a / 2, a / 2, 0, a / 2, a / 2, a / 2, 0]);
+  const s = makeStructure(fcc, [[0, 0, 0], [0.25, 0.25, 0.25]]);
+  const stress = Float64Array.from([1, 0, 0, 0, 1, 0, 0, 0, 1], (x) => -0.004 * x);
+  const opts: [string, () => Optimizer][] = [
+    ["FIRE", () => createFIRE()],
+    ["LBFGS", () => createLBFGS()],
+    ["CG", () => createCG()],
+  ];
+  it.each(opts)("%s keeps the shape of an fcc cell under isotropic stress", (_, make) => {
+    const next = make().step(s as any, new Float64Array(6), stress).structure;
+    const G0 = metricTensor(fcc).data;
+    const G1 = metricTensor(next.lattice).data;
+    const r = G1[0] / G0[0];
+    expect(r).not.toBeCloseTo(1, 6);
+    for (let i = 0; i < 9; i++) expect(G1[i]).toBeCloseTo(G0[i] * r, 10);
+  });
+});

@@ -5,6 +5,7 @@ import type { Structure } from "../structure";
 import {
   assemble,
   atomScale,
+  cellBasis,
   cellScale,
   ensurePositiveVolume,
   forceSummary,
@@ -33,8 +34,8 @@ export interface FIREOptions extends OptimizerOptions {
  * no classes. Loop: `forces = calc(s); ({ structure: s, converged } =
  * opt.step(s, forces, stress?))`.
  *
- * Cell block: generalized force on the lattice components is
- * F_B = -V·B⁻ᵀ·σ (rows are lattice vectors; see cellGeneralizedForces).
+ * Cell block: deformation-gradient coordinates c·D with force -V·σ·D⁻ᵀ/c
+ * (see assemble), so isotropic stress never shears the cell.
  * Positions live in a fixed reference cell, so cell moves carry the atoms
  * along (see assemble). Stress sign convention: positive = tensile.
  */
@@ -134,9 +135,9 @@ export function createFIRE(opts: FIREOptions = {}): Optimizer {
     let sdtCell = dt;
     if (cellF && invB) sdtCell = dt * cellScale(vCell, dt, invB, maxCellStrain);
 
-    const newB = new Float64Array(9);
-    for (let i = 0; i < 9; i++)
-      newB[i] = B[i] + (cellF ? vCell[i] * sdtCell : 0);
+    const newB = cellF
+      ? cellBasis(Float64Array.from(vCell, (v, i) => x[3 * n + i] + v * sdtCell), ref, n)
+      : Float64Array.from(B);
     if (cellF && !ensurePositiveVolume(newB, B)) vCell.fill(0);
 
     const { maxForce, maxStress } = forceSummary(forces, stress);
