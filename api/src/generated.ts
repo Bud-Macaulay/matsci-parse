@@ -4,6 +4,7 @@ import type { Desc, Endpoint } from "./codec";
 import {
   fromAims,
   fromCIF,
+  fromCube,
   fromPOSCAR,
   fromPymatgen,
   fromXSF,
@@ -15,7 +16,10 @@ import {
   toPymatgen,
   toXSF,
   toXYZ,
+  calculateElectronPattern,
   calculateNdPattern,
+  calculatePdf,
+  calculateRdf,
   calculateXrdPattern,
   enumerateDerivativeStructures,
   ewaldSum,
@@ -25,12 +29,14 @@ import {
   orderDisorderedStructure,
   possibleTerminations,
   slabFromMillerIndex,
+  spaceGroupOperations,
   supercell,
 } from "../../lib/main";
 
 export const functions: Record<string, (...args: any[]) => unknown> = {
   fromAims,
   fromCIF,
+  fromCube,
   fromPOSCAR,
   fromPymatgen,
   fromXSF,
@@ -42,7 +48,10 @@ export const functions: Record<string, (...args: any[]) => unknown> = {
   toPymatgen,
   toXSF,
   toXYZ,
+  calculateElectronPattern,
   calculateNdPattern,
+  calculatePdf,
+  calculateRdf,
   calculateXrdPattern,
   enumerateDerivativeStructures,
   ewaldSum,
@@ -52,10 +61,190 @@ export const functions: Record<string, (...args: any[]) => unknown> = {
   orderDisorderedStructure,
   possibleTerminations,
   slabFromMillerIndex,
+  spaceGroupOperations,
   supercell,
 };
 
 export const types: Record<string, Desc> = {
+  "CubeFile": {
+    "k": "object",
+    "props": [
+      {
+        "name": "structure",
+        "optional": false,
+        "type": {
+          "k": "structure"
+        }
+      },
+      {
+        "name": "volumetric",
+        "optional": false,
+        "doc": "The grid. Its `basis` is the box N_i × voxel_i (Å, rows), so grid point (i, j, k) sits at\norigin + (i/N1, j/N2, k/N3)·basis, as for CHGCAR. One channel per value per point: several\norbitals (see `orbitals`) or the file's NVal values.",
+        "type": {
+          "k": "ref",
+          "name": "VolumetricData"
+        }
+      },
+      {
+        "name": "comments",
+        "optional": false,
+        "doc": "The two comment lines.",
+        "type": {
+          "k": "tuple",
+          "of": [
+            {
+              "k": "string"
+            },
+            {
+              "k": "string"
+            }
+          ]
+        }
+      },
+      {
+        "name": "orbitals",
+        "optional": true,
+        "doc": "The orbital numbers of the channels, when the file lists them (negative atom count).",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "periodicGrid",
+        "optional": false,
+        "doc": "Whether the grid wraps, and how that was decided.",
+        "type": {
+          "k": "object",
+          "props": [
+            {
+              "name": "value",
+              "optional": false,
+              "type": {
+                "k": "boolean"
+              }
+            },
+            {
+              "name": "from",
+              "optional": false,
+              "type": {
+                "k": "union",
+                "of": [
+                  {
+                    "k": "literal",
+                    "v": "option"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "atoms"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "data"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "grid"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "default"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "periodicSites",
+        "optional": false,
+        "doc": "Whether the structure is a crystal, and how that was decided.",
+        "type": {
+          "k": "object",
+          "props": [
+            {
+              "name": "value",
+              "optional": false,
+              "type": {
+                "k": "boolean"
+              }
+            },
+            {
+              "name": "from",
+              "optional": false,
+              "type": {
+                "k": "union",
+                "of": [
+                  {
+                    "k": "literal",
+                    "v": "option"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "atoms"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "data"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "grid"
+                  },
+                  {
+                    "k": "literal",
+                    "v": "default"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "CubeOptions": {
+    "k": "object",
+    "props": [
+      {
+        "name": "periodicGrid",
+        "optional": true,
+        "doc": "The grid wraps at the box faces: point N along an axis would be point 0 again (cubes of a\nperiodic cell, from CP2K, Quantum ESPRESSO pp.x, …). Otherwise the grid ends at its last\npoints (Gaussian, ORCA, … molecules). Default \"infer\".",
+        "type": {
+          "k": "union",
+          "of": [
+            {
+              "k": "boolean"
+            },
+            {
+              "k": "literal",
+              "v": "infer"
+            }
+          ]
+        }
+      },
+      {
+        "name": "periodicSites",
+        "optional": true,
+        "doc": "The structure is a crystal with the box as its lattice. Otherwise a molecule put in the box,\nwith `moleculeBox` set. Default \"infer\".",
+        "type": {
+          "k": "union",
+          "of": [
+            {
+              "k": "boolean"
+            },
+            {
+              "k": "literal",
+              "v": "infer"
+            }
+          ]
+        }
+      }
+    ]
+  },
   "DerivativeOptions": {
     "k": "object",
     "props": [
@@ -94,9 +283,160 @@ export const types: Record<string, Desc> = {
       {
         "name": "maxCombinations",
         "optional": true,
-        "doc": "Cap on the assignment search space. Default {@link DEFAULT_MAX_COMBINATIONS}.",
+        "doc": "Cap on the assignment search space (run time). Default {@link DEFAULT_MAX_COMBINATIONS}.",
         "type": {
           "k": "number"
+        }
+      },
+      {
+        "name": "maxStructures",
+        "optional": true,
+        "doc": "Cap on the number of distinct structures returned. Default {@link DEFAULT_MAX_STRUCTURES}.",
+        "type": {
+          "k": "number"
+        }
+      }
+    ]
+  },
+  "ElectronOptions": {
+    "k": "object",
+    "props": [
+      {
+        "name": "voltage",
+        "optional": true,
+        "doc": "Accelerating voltage in kV. Defaults to 200.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "zoneAxis",
+        "optional": true,
+        "doc": "Zone axis [u, v, w] (a direct-lattice direction, integers): the beam\ndirection. Defaults to [0, 0, 1].",
+        "type": {
+          "k": "tuple",
+          "of": [
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            }
+          ]
+        }
+      },
+      {
+        "name": "gMax",
+        "optional": true,
+        "doc": "Largest |g| = 1/d in A^-1 (an objective aperture). Defaults to 2.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "cameraLength",
+        "optional": true,
+        "doc": "Camera length in cm: positions are lambda L g. Defaults to 160.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "scaled",
+        "optional": true,
+        "doc": "Scale the strongest spot to 100. Defaults to true.",
+        "type": {
+          "k": "boolean"
+        }
+      },
+      {
+        "name": "debyeWallerFactors",
+        "optional": true,
+        "doc": "Isotropic Debye-Waller factors B (A^2) keyed by element symbol. Defaults to {}.",
+        "type": {
+          "k": "record",
+          "of": {
+            "k": "number"
+          }
+        }
+      }
+    ]
+  },
+  "ElectronPattern": {
+    "k": "object",
+    "props": [
+      {
+        "name": "wavelength",
+        "optional": false,
+        "doc": "Relativistic electron wavelength, in angstroms.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "hkls",
+        "optional": false,
+        "doc": "Miller indices of each spot.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "tuple",
+            "of": [
+              {
+                "k": "number"
+              },
+              {
+                "k": "number"
+              },
+              {
+                "k": "number"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "positions",
+        "optional": false,
+        "doc": "Position of each spot on the detector, in cm (x along the first spot).",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "tuple",
+            "of": [
+              {
+                "k": "number"
+              },
+              {
+                "k": "number"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "intensities",
+        "optional": false,
+        "doc": "Intensity of each spot (scaled to max 100 when requested).",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "dSpacings",
+        "optional": false,
+        "doc": "Interplanar spacing of each spot, in angstroms.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
         }
       }
     ]
@@ -123,7 +463,15 @@ export const types: Record<string, Desc> = {
       {
         "name": "maxCombinations",
         "optional": true,
-        "doc": "Cap on the assignment search space. Default {@link DEFAULT_MAX_COMBINATIONS}.",
+        "doc": "Cap on the assignment search space (run time). Default {@link DEFAULT_MAX_COMBINATIONS}.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "maxStructures",
+        "optional": true,
+        "doc": "Cap on the number of distinct structures returned. Default {@link DEFAULT_MAX_STRUCTURES}.",
         "type": {
           "k": "number"
         }
@@ -1132,6 +1480,14 @@ export const types: Record<string, Desc> = {
             "k": "number"
           }
         }
+      },
+      {
+        "name": "complexScatteringLengths",
+        "optional": true,
+        "doc": "Use the complex scattering lengths of strong absorbers (B, Cd, Sm, Eu,\nGd, ...; Sears 1992). Defaults to true; false uses the real parts only,\nas pymatgen does.",
+        "type": {
+          "k": "boolean"
+        }
       }
     ]
   },
@@ -1294,6 +1650,107 @@ export const types: Record<string, Desc> = {
         "doc": "Only try the hinted formats (`format`, else `fileName`'s), never ones\ninferred from the content. Default: false.",
         "type": {
           "k": "boolean"
+        }
+      }
+    ]
+  },
+  "Pdf": {
+    "k": "object",
+    "props": [
+      {
+        "name": "r",
+        "optional": false,
+        "doc": "Grid, in angstroms.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "g",
+        "optional": false,
+        "doc": "G(r), in A^-2.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      }
+    ]
+  },
+  "PdfOptions": {
+    "k": "object",
+    "props": [
+      {
+        "name": "rMin",
+        "optional": true,
+        "doc": "First grid point, in angstroms. Defaults to 0.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "rMax",
+        "optional": true,
+        "doc": "End of the grid (exclusive), in angstroms. Defaults to 10.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "rStep",
+        "optional": true,
+        "doc": "Grid step, in angstroms. Defaults to 0.01.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "uiso",
+        "optional": true,
+        "doc": "Isotropic displacement U_iso in A^2: one value, or one per element\nsymbol. Sets the Gaussian width of each pair, sigma^2 = U_i + U_j.\nDefaults to 0.005.",
+        "type": {
+          "k": "union",
+          "of": [
+            {
+              "k": "number"
+            },
+            {
+              "k": "record",
+              "of": {
+                "k": "number"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "radiation",
+        "optional": true,
+        "doc": "Pair weights: \"xray\" (electron counts Z) or \"neutron\" (coherent\nscattering lengths). Defaults to \"xray\".",
+        "type": {
+          "k": "union",
+          "of": [
+            {
+              "k": "literal",
+              "v": "xray"
+            },
+            {
+              "k": "literal",
+              "v": "neutron"
+            }
+          ]
+        }
+      },
+      {
+        "name": "qDamp",
+        "optional": true,
+        "doc": "Instrumental damping: G(r) is multiplied by exp(-(qDamp r)^2 / 2).\nDefaults to 0.",
+        "type": {
+          "k": "number"
         }
       }
     ]
@@ -1536,6 +1993,68 @@ export const types: Record<string, Desc> = {
             "k": "ref",
             "name": "PymatgenSite"
           }
+        }
+      }
+    ]
+  },
+  "Rdf": {
+    "k": "object",
+    "props": [
+      {
+        "name": "r",
+        "optional": false,
+        "doc": "Bin centres, in angstroms.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "g",
+        "optional": false,
+        "doc": "Total g(r).",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "partials",
+        "optional": false,
+        "doc": "g_ab(r) per unordered pair of element symbols, keyed \"A-B\" (A <= B).",
+        "type": {
+          "k": "record",
+          "of": {
+            "k": "array",
+            "of": {
+              "k": "number"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "RdfOptions": {
+    "k": "object",
+    "props": [
+      {
+        "name": "rMax",
+        "optional": true,
+        "doc": "Largest distance, in angstroms. Defaults to 10.",
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "nBins",
+        "optional": true,
+        "doc": "Number of bins over (0, rMax]. Defaults to 200.",
+        "type": {
+          "k": "number"
         }
       }
     ]
@@ -1817,6 +2336,119 @@ export const types: Record<string, Desc> = {
       }
     ]
   },
+  "SpaceGroupOperation": {
+    "k": "object",
+    "props": [
+      {
+        "name": "rotation",
+        "optional": false,
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
+      },
+      {
+        "name": "translation",
+        "optional": false,
+        "type": {
+          "k": "tuple",
+          "of": [
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "VolumetricData": {
+    "k": "object",
+    "props": [
+      {
+        "name": "data",
+        "optional": false,
+        "type": {
+          "k": "vector"
+        }
+      },
+      {
+        "name": "shape",
+        "optional": false,
+        "doc": "Grid dimensions [D, H, W], slowest axis first: voxel (x, y, z) has\nx ∈ [0, W) fastest and z ∈ [0, D) slowest. For data on a cell, x runs\nalong the first lattice vector and z along the third, so a VASP grid\nNGX × NGY × NGZ has shape [NGZ, NGY, NGX].",
+        "type": {
+          "k": "tuple",
+          "of": [
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            }
+          ]
+        }
+      },
+      {
+        "name": "channels",
+        "optional": false,
+        "type": {
+          "k": "number"
+        }
+      },
+      {
+        "name": "basis",
+        "optional": true,
+        "type": {
+          "k": "matrix"
+        }
+      },
+      {
+        "name": "origin",
+        "optional": false,
+        "type": {
+          "k": "tuple",
+          "of": [
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            },
+            {
+              "k": "number"
+            }
+          ]
+        }
+      },
+      {
+        "name": "field",
+        "optional": true,
+        "type": {
+          "k": "string"
+        }
+      },
+      {
+        "name": "metadata",
+        "optional": true,
+        "type": {
+          "k": "record",
+          "of": {
+            "k": "unknown"
+          }
+        }
+      }
+    ]
+  },
   "XrdOptions": {
     "k": "object",
     "props": [
@@ -1978,6 +2610,33 @@ export const endpoints: Endpoint[] = [
           "k": "disordered"
         }
       ]
+    },
+    "async": false
+  },
+  {
+    "name": "fromCube",
+    "tag": "io",
+    "doc": "Parses a Gaussian cube file: its atoms and its volumetric grid (a density, an orbital, an\nESP, …), converting Bohr to Å (a negative voxel count means the file is already in Å).\n\nThe format has no cell and no periodic flag, so by default both are inferred:\n- atoms outside the box or within 0.5 Å of a face: a crystal (molecular cubes leave a margin),\n  and its grid wraps;\n- otherwise from the data, on faces where it is not negligible (> 1e-3 of the largest |value|):\n  a much larger jump (> 10×) from the last plane to the first than between neighbouring planes on\n  any face means the grid does not wrap, a similar one (≤ 3×) on the faces that change means\n  it does; the sites then follow the grid;\n- otherwise (nothing at the faces) a molecule, whose grid does not wrap: the surfaces look the\n  same either way, and no periodic copies of its atoms are drawn.",
+    "params": [
+      {
+        "name": "text",
+        "optional": false,
+        "type": {
+          "k": "string"
+        }
+      },
+      {
+        "name": "options",
+        "optional": true,
+        "type": {
+          "k": "ref",
+          "name": "CubeOptions"
+        }
+      }
+    ],
+    "returns": {
+      "k": "ref",
+      "name": "CubeFile"
     },
     "async": false
   },
@@ -2244,9 +2903,47 @@ export const endpoints: Endpoint[] = [
     "async": false
   },
   {
+    "name": "calculateElectronPattern",
+    "tag": "structure",
+    "doc": "Kinematic electron diffraction pattern of the zeroth-order Laue zone,\nas pymatgen's TEMCalculator: the reflections g = h b1 + k b2 + l b3 with\nh u + k v + l w = 0 for the zone axis [u v w], intensities |F(g)|^2 with\nMott-Bethe electron scattering factors (first Born approximation) from the\nX-ray form factors, and spots at lambda L g on the detector.\n\nUnlike pymatgen, reflections are selected by |g| <= gMax (an aperture)\nrather than by a fixed range of Miller indices, positions are the exact\nprojections of g on the detector plane (x along the shortest g, y = beam\nx x), and site occupancies and isotropic Debye-Waller factors are used.",
+    "params": [
+      {
+        "name": "structure",
+        "optional": false,
+        "doc": "Crystal structure (angstroms).",
+        "type": {
+          "k": "union",
+          "of": [
+            {
+              "k": "structure"
+            },
+            {
+              "k": "disordered"
+            }
+          ]
+        }
+      },
+      {
+        "name": "options",
+        "optional": true,
+        "doc": "Voltage, zone axis, aperture, camera length, scaling.",
+        "type": {
+          "k": "ref",
+          "name": "ElectronOptions"
+        }
+      }
+    ],
+    "returns": {
+      "k": "ref",
+      "name": "ElectronPattern"
+    },
+    "returnsDoc": "Wavelength and, per spot, hkl, position, intensity, d-spacing.",
+    "async": false
+  },
+  {
     "name": "calculateNdPattern",
     "tag": "structure",
-    "doc": "Compute the powder neutron diffraction pattern of a crystal structure.\n\nPorts pymatgen's NDCalculator (De Graef & McHenry, ch. 13): the same\nlimiting-sphere Bragg formalism as XRD, but with constant coherent\nscattering lengths instead of s-dependent X-ray factors and without the\npolarization term of the Lorentz correction. Peak merging uses pymatgen's\nsequential within-tolerance search. Symmetry refinement (pymatgen's\nsymprec) is not applied; pass a refined structure if needed.",
+    "doc": "Compute the powder neutron diffraction pattern of a crystal structure.\n\nPorts pymatgen's NDCalculator (De Graef & McHenry, ch. 13): the same\nlimiting-sphere Bragg formalism as XRD, but with constant coherent\nscattering lengths instead of s-dependent X-ray factors and without the\npolarization term of the Lorentz correction. The scattering lengths of\nstrong absorbers are complex (see `complexScatteringLengths`). Reflections\ncloser than TWO_THETA_TOL in two-theta are merged into one peak, as in\n{@link calculateXrdPattern}. Symmetry refinement (pymatgen's\nsymprec) is not applied; pass a refined structure if needed.",
     "params": [
       {
         "name": "structure",
@@ -2279,6 +2976,66 @@ export const endpoints: Endpoint[] = [
       "name": "NdPattern"
     },
     "returnsDoc": "Two-theta positions, intensities, Miller families, d-spacings.",
+    "async": false
+  },
+  {
+    "name": "calculatePdf",
+    "tag": "structure",
+    "doc": "Reduced pair distribution function G(r) of a periodic structure, in the\nconvention of diffpy-cmi's `PDFCalculator` (bulk, no Q-termination):\n\n  G(r) = 1/(N <f>^2) sum_i sum_(j != i) f_i f_j / r_ij  N(r; r_ij, s_ij)  -  4 pi rho0 r,\n\nsummed over all periodic images j of the N atoms, with N(r; r_ij, s_ij) a\nunit-area Gaussian of width s_ij^2 = U_i + U_j, weights f the electron\ncounts (X-rays, f(Q=0)) or coherent neutron scattering lengths, <f> their\nmean and rho0 = N/V the number density. `qDamp` multiplies G by the\ninstrumental envelope exp(-(qDamp r)^2 / 2). Pair distances that agree\nwithin 1e-9 A share one Gaussian.",
+    "params": [
+      {
+        "name": "structure",
+        "optional": false,
+        "doc": "Ordered periodic structure (angstroms).",
+        "type": {
+          "k": "structure"
+        }
+      },
+      {
+        "name": "options",
+        "optional": true,
+        "doc": "Grid, displacements, radiation and damping.",
+        "type": {
+          "k": "ref",
+          "name": "PdfOptions"
+        }
+      }
+    ],
+    "returns": {
+      "k": "ref",
+      "name": "Pdf"
+    },
+    "returnsDoc": "The grid and G(r).",
+    "async": false
+  },
+  {
+    "name": "calculateRdf",
+    "tag": "structure",
+    "doc": "Radial distribution function g(r) of a periodic structure, total and\npartial, in the solid-state convention of ASE's `get_rdf` (and LAMMPS\n`compute rdf`):\n\n  g_ab(r_k) = n_ab(k) / (N_a rho_b V_k),\n\nwhere n_ab(k) counts the b atoms (all periodic images) at a distance in\nbin k = ((k-1) dr, k dr] from each a atom, N_a is the number of a atoms,\nrho_b = N_b / V and V_k = 4/3 pi (r_k^3 - r_(k-1)^3) is the exact shell\nvolume. Partials are symmetric, g_ab = g_ba, and the total is\ng = sum_ab c_a c_b g_ab with c the atomic fractions.\n\nUnlike ASE, rMax is not limited by the cell size: every periodic image\nwithin rMax is counted.",
+    "params": [
+      {
+        "name": "structure",
+        "optional": false,
+        "doc": "Ordered periodic structure (angstroms).",
+        "type": {
+          "k": "structure"
+        }
+      },
+      {
+        "name": "options",
+        "optional": true,
+        "doc": "Range and number of bins.",
+        "type": {
+          "k": "ref",
+          "name": "RdfOptions"
+        }
+      }
+    ],
+    "returns": {
+      "k": "ref",
+      "name": "Rdf"
+    },
+    "returnsDoc": "Bin centres, total and partial g(r).",
     "async": false
   },
   {
@@ -2335,7 +3092,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "opts",
         "optional": false,
-        "doc": "Size range, tolerances, and a cap on the total search space.",
+        "doc": "Size range, tolerances, and caps on the total search space and output.",
         "type": {
           "k": "ref",
           "name": "DerivativeOptions"
@@ -2475,7 +3232,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "getSymmetry",
     "tag": "structure",
-    "doc": "Compute primitive and conventional structures plus calculation results via Moyo/SPGLIB.",
+    "doc": "Compute primitive and conventional structures plus calculation results via Moyo/SPGLIB.\n`calculationResults` is the raw dataset (matrices column-major, see {@link analyzeStructure});\nuse {@link symmetryOperations} for its operations.",
     "params": [
       {
         "name": "structure",
@@ -2552,7 +3309,7 @@ export const endpoints: Endpoint[] = [
       {
         "name": "opts",
         "optional": true,
-        "doc": "Tolerances and search cap.",
+        "doc": "Tolerances, and caps on the search space and output.",
         "type": {
           "k": "ref",
           "name": "EnumOptions"
@@ -2670,6 +3427,35 @@ export const endpoints: Endpoint[] = [
     },
     "returnsDoc": "A new Structure representing the slab.",
     "async": false
+  },
+  {
+    "name": "spaceGroupOperations",
+    "tag": "structure",
+    "doc": "The space-group operations of a structure, in its own cell's fractional coordinates\n(row-major rotations: x' = R·x + t maps the crystal onto itself).",
+    "params": [
+      {
+        "name": "structure",
+        "optional": false,
+        "type": {
+          "k": "structure"
+        }
+      },
+      {
+        "name": "tolerance",
+        "optional": true,
+        "type": {
+          "k": "number"
+        }
+      }
+    ],
+    "returns": {
+      "k": "array",
+      "of": {
+        "k": "ref",
+        "name": "SpaceGroupOperation"
+      }
+    },
+    "async": true
   },
   {
     "name": "supercell",
