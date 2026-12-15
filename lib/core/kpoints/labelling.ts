@@ -3,13 +3,14 @@ import { cartesianKPoints, labelPath, pathLabels } from "./path";
 import type { Lattice } from "../lattice/lattice";
 import type { Structure } from "../structure/structure";
 import { getPath, type GetPathOptions } from "../structure/operations/symmetry/brilliounzone/seekpath";
-import { getSymmetry } from "../structure/operations/symmetry/spglib";
+import {
+  getSymmetry,
+  symmetryOperations,
+  type SpaceGroupOperation,
+} from "../structure/operations/symmetry/spglib";
 import { reciprocalLatticeCrystallographic } from "../lattice/reciprocalLatticeCrystallographic";
-import { metricTensor } from "../lattice/metricTensor";
 import { createMatrix, fromRows, type Matrix } from "../matrix/matrix";
 import { mul } from "../matrix/operations/mul";
-import { sub } from "../matrix/operations/sub";
-import { normInf } from "../matrix/operations/norms";
 import { transpose } from "../matrix/operations/transpose";
 import { inverse3x3 } from "../matrix/operations/inverse/inverse3x3";
 import { cross } from "../matrix/operations/vector/cross";
@@ -104,7 +105,7 @@ export async function labelPathHighSymmetry(
     const b = reciprocalLatticeCrystallographic(structure.lattice).basis;
     const t = mul(b, transpose(prim));
     // each rotation W (acting on row vectors q · W) composed with T
-    const transforms = fractionalRotations(structure, symmetry.calculationResults.operations).map(
+    const transforms = fractionalRotations(symmetryOperations(symmetry.calculationResults)).map(
       (w) => mul(w, t),
     );
     const points = Object.entries(seek.point_coords);
@@ -125,25 +126,10 @@ export async function labelPathHighSymmetry(
   return labelPath(path, cornerLabels(path, structure.lattice, labelled));
 }
 
-/**
- * Point-group rotations W (x' = W x on fractional columns) of the crystal,
- * deduplicated. The storage order of moyo's matrices is resolved by
- * requiring the lattice metric be preserved: Wᵀ G W = G.
- */
-function fractionalRotations(
-  structure: Structure,
-  operations: readonly { rotation: readonly number[] }[],
-): Matrix[] {
-  const g = metricTensor(structure.lattice);
-  const tol = 1e-3 * (normInf(g) + 1);
-  const preservesMetric = (w: Matrix) => normInf(sub(mul(transpose(w), mul(g, w)), g)) < tol;
-
+/** Point-group rotations W (x' = W x on fractional columns) of the crystal, deduplicated. */
+function fractionalRotations(operations: readonly SpaceGroupOperation[]): Matrix[] {
   const seen = new Map<string, Matrix>();
-  for (const { rotation } of operations) {
-    const rowMajor = createMatrix(3, 3, rotation);
-    const w = preservesMetric(rowMajor) ? rowMajor : transpose(rowMajor);
-    seen.set(w.data.join(","), w);
-  }
+  for (const { rotation } of operations) seen.set(rotation.join(","), createMatrix(3, 3, rotation));
   return [...seen.values()];
 }
 

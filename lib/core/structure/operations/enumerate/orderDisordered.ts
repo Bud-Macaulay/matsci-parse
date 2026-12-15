@@ -1,6 +1,6 @@
 import { supercell } from "../supercell";
 import { totalOccupancy } from "@/core/site/disorder";
-import { analyzeStructure } from "../symmetry/spglib";
+import { analyzeStructure, symmetryOperations } from "../symmetry/spglib";
 import { latticePointsInSupercell } from "@/core/matrix/operations/latticePointsInSupercell";
 import { inverse3x3 } from "@/core/matrix/operations/inverse/inverse3x3";
 import { transpose } from "@/core/matrix/operations/transpose";
@@ -150,11 +150,9 @@ async function analyzeParent(
     parent,
     colored,
     orbits: Array.from(ds.orbits),
-    operations: ds.operations.map((op) => ({
-      // moyo serializes its (nalgebra) matrices column-major; transpose to
-      // the row-major rotation acting on column fractional vectors.
-      rotation: transpose(createMatrix(3, 3, Array.from(op.rotation))),
-      translation: createMatrix(3, 1, Array.from(op.translation)),
+    operations: symmetryOperations(ds).map((op) => ({
+      rotation: createMatrix(3, 3, op.rotation),
+      translation: createMatrix(3, 1, op.translation),
     })),
     tol: opts.tol ?? 1e-6,
   };

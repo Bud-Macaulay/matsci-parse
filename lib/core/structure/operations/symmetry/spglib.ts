@@ -83,7 +83,14 @@ function toMoyoInput(structure: Structure): {
   };
 }
 
-/** Run the symmetry engine on a structure and return the raw Moyo dataset. */
+/**
+ * Run the symmetry engine on a structure and return the raw Moyo dataset.
+ *
+ * Every 3×3 matrix in it (`operations[].rotation`, `std_linear`, `std_rotation_matrix`,
+ * `prim_std_linear`) is a flat array in moyo's **column-major** order: element (i, j) is at
+ * `[3 * j + i]`. For the space-group operations use {@link symmetryOperations}, which gives
+ * them row-major.
+ */
 export async function analyzeStructure(
   structure: Structure,
   tolerance = 1e-4,
@@ -99,7 +106,44 @@ export async function analyzeStructure(
 }
 
 /**
+ * A space-group operation in the analysed cell's fractional coordinates: x' = R·x + t.
+ * `rotation` is the integer matrix R, flat and **row-major** (R[i][j] at `[3 * i + j]`).
+ */
+export interface SpaceGroupOperation {
+  rotation: number[];
+  translation: [number, number, number];
+}
+
+/**
+ * The space-group operations of a Moyo dataset, row-major (see {@link SpaceGroupOperation}).
+ * moyo stores rotations column-major: reading them row-major gives the transposed matrices,
+ * which are not symmetries of the crystal whenever R is not symmetric (e.g. 36 of diamond's 48).
+ */
+export function symmetryOperations(
+  dataset: Pick<MoyoDataset, "operations">,
+): SpaceGroupOperation[] {
+  return dataset.operations.map(({ rotation: c, translation: t }) => ({
+    rotation: [c[0], c[3], c[6], c[1], c[4], c[7], c[2], c[5], c[8]],
+    translation: [t[0], t[1], t[2]],
+  }));
+}
+
+/**
+ * The space-group operations of a structure, in its own cell's fractional coordinates
+ * (row-major rotations: x' = R·x + t maps the crystal onto itself).
+ * @api
+ */
+export async function spaceGroupOperations(
+  structure: Structure,
+  tolerance = 1e-4,
+): Promise<SpaceGroupOperation[]> {
+  return symmetryOperations(await analyzeStructure(structure, tolerance));
+}
+
+/**
  * Compute primitive and conventional structures plus calculation results via Moyo/SPGLIB.
+ * `calculationResults` is the raw dataset (matrices column-major, see {@link analyzeStructure});
+ * use {@link symmetryOperations} for its operations.
  * @api
  */
 export async function getSymmetry(
