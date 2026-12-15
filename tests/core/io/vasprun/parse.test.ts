@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { EV_PER_A3_TO_GPA } from "@/core/units/codata";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -286,8 +287,8 @@ describe("parseVasprun", () => {
 
   it("converts stress from VASP's -kBar to eV/Å³ and reads overflow fields as NaN", () => {
     const step = parseVasprun(vasprun()).ionicSteps[0]!;
-    // -10 kBar in VASP's convention = +1 GPa tensile = 1/160.21766208 eV/Å³.
-    expect(step.stress![0]![0]).toBeCloseTo(1 / 160.21766208, 12);
+    // -10 kBar in VASP's convention = +1 GPa tensile = 1/EV_PER_A3_TO_GPA eV/Å³.
+    expect(step.stress![0]![0]).toBeCloseTo(1 / EV_PER_A3_TO_GPA, 12);
     expect(step.stress![0]![1]).toBe(0);
     expect(step.forces![0]).toEqual([0.1, 0, 0]);
     expect(step.forces![1]![0]).toBeNaN();

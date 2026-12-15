@@ -1,4 +1,5 @@
 export * from "./converter";
+export * from "./codata";
 
 export * from "./length";
 export * from "./energy";

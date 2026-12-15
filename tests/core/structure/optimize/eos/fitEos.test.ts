@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EV_PER_A3_TO_GPA } from "@/core/units/codata";
 import { readFileSync } from "node:fs";
 import { fitEos, EOS_MIN_POINTS } from "@/core/structure/optimize/eos/fitEos";
 import { eosModels, type EosName, type EosParameters } from "@/core/structure/optimize/eos/forms";
@@ -126,10 +127,10 @@ describe("EOS forms", () => {
 });
 
 describe("units", () => {
-  it("B0 in GPa uses 1 eV/Å³ = 160.21766208 GPa (ASE / pymatgen)", () => {
+  it("B0 in GPa uses 1 eV/Å³ = EV_PER_A3_TO_GPA GPa (CODATA)", () => {
     const data = ref.Cu_EMT;
     const fit = fitEos(data.volumes, data.energies);
-    expect(fit.b0GPa).toBeCloseTo(fit.b0 * 160.21766208, 10);
+    expect(fit.b0GPa).toBeCloseTo(fit.b0 * EV_PER_A3_TO_GPA, 10);
     expect(PressureUnitSystem.convert(fit.b0, "eV/Å³", "GPa")).toBeCloseTo(fit.b0GPa, 10);
     expect(PressureUnitSystem.convert(fit.b0GPa, "GPa", "kbar")).toBeCloseTo(fit.b0GPa * 10, 9);
   });

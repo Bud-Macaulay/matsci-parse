@@ -1,14 +1,16 @@
 import { convertMeasurement, convertMeasurementArray } from "./converter";
+import { HARTREE_TO_EV, KCAL_PER_MOL_TO_EV, KJ_PER_MOL_TO_EV, RYDBERG_TO_EV } from "./codata";
 
 /** Supported energy unit identifiers. */
 export type EnergyUnits = "eV" | "Hartree" | "Rydberg" | "kJ/mol" | "kcal/mol";
 
+/** eV per unit (CODATA 2022, ./codata). */
 const EnergyConversions: Record<EnergyUnits, number> = {
   eV: 1,
-  Hartree: 27.2114,
-  Rydberg: 13.6057,
-  "kJ/mol": 0.0103643,
-  "kcal/mol": 0.0433641,
+  Hartree: HARTREE_TO_EV,
+  Rydberg: RYDBERG_TO_EV,
+  "kJ/mol": KJ_PER_MOL_TO_EV,
+  "kcal/mol": KCAL_PER_MOL_TO_EV,
 };
 
 const EnergyAliases: Record<string, EnergyUnits> = {

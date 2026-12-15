@@ -15,11 +15,11 @@ import { EnergyUnitSystem } from "../units";
  * Hartree → Rydberg factor, derived from the built-in EnergyUnitSystem so
  * there is a single source of truth for conversion factors.
  *
- * This resolves to exactly 2 (27.2114/13.6057 in floating point), which is
- * what keeps same-format round-trips bit-exact. The factor is resolved ONCE
+ * This resolves to exactly 2 (the Rydberg is defined as half the Hartree in
+ * ../units/codata), which is what keeps same-format round-trips bit-exact. The factor is resolved ONCE
  * here and hot loops multiply by it directly — never call
  * EnergyUnitSystem.convert per value: it performs alias lookups plus two
- * roundings per call, so (v*27.2114)/13.6057 differs from v*2 by 1 ulp for
+ * roundings per call, so (v*Ha)/Ry differs from v*2 by 1 ulp for
  * some doubles (e.g. -4.8696255250391e-8) and costs a call per element.
  * See the "pseudo units" benchmarks for the measured gap.
  */

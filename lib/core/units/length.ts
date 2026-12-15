@@ -1,4 +1,5 @@
 import { convertMeasurement, convertMeasurementArray } from "./converter";
+import { BOHR_TO_ANGSTROM } from "./codata";
 
 /** Supported length unit identifiers. */
 export type LengthUnits =
@@ -13,7 +14,7 @@ export type LengthUnits =
 
 const LengthConversions: Record<LengthUnits, number> = {
   angstrom: 1,
-  bohr: 0.529177,
+  bohr: BOHR_TO_ANGSTROM, // CODATA 2022 (./codata)
   nm: 10,
   pm: 0.01,
   um: 1e4,

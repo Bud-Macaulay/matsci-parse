@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { BOHR_TO_ANGSTROM } from "@/core/units/codata";
 
 import { fromPW, toPW, pwSpeciesOrder, alatFromPW } from "@/core/io/pw";
 import { createLattice } from "@/core/lattice/lattice";
@@ -563,7 +564,7 @@ describe("fromPW lattice units", () => {
   it("accepts A instead of celldm(1)", () => {
     const s = fromPW(base("ibrav=1, A=3.0", ""));
     expect(s.lattice.basis.data[0]).toBeCloseTo(3.0, 6);
-    expect(alatFromPW(base("ibrav=1, A=3.0", ""))).toBeCloseTo(3.0 / 0.529177, 6);
+    expect(alatFromPW(base("ibrav=1, A=3.0", ""))).toBeCloseTo(3.0 / BOHR_TO_ANGSTROM, 6);
   });
 
   it("uses |a1| as alat for ibrav=0, including alat-unit positions", () => {
@@ -572,13 +573,13 @@ describe("fromPW lattice units", () => {
       "CELL_PARAMETERS angstrom\n 4 0 0\n 0 5 0\n 0 0 6",
       "ATOMIC_POSITIONS alat\nSi 0.5 0 0",
     );
-    expect(alatFromPW(text)).toBeCloseTo(4 / 0.529177, 6);
+    expect(alatFromPW(text)).toBeCloseTo(4 / BOHR_TO_ANGSTROM, 6);
     expect(fromPW(text).sites[0].frac[0]).toBeCloseTo(0.5, 6);
   });
 
   it("reads A, B, C and cosines like the equivalent celldm (pw.x abc2celldm)", () => {
     const A = 5, B = 6, C = 7, cAB = -0.3, cAC = 0.2, cBC = 0.1;
-    const bohrA = A / 0.529177;
+    const bohrA = A / BOHR_TO_ANGSTROM;
     const cases: [number, string, number[]][] = [
       [5, `cosAB=${cAB}`, [cAB, 0, 0]],
       [12, `cosAB=${cAB}`, [cAB, 0, 0]],

@@ -11,6 +11,7 @@ import { createLattice } from "../../lattice";
 import type { Lattice } from "../../lattice";
 import { fromParameters } from "../../lattice/create/fromParameters";
 import { clean } from "../../math/numeric";
+import { BOHR_TO_ANGSTROM } from "../../units/codata";
 
 const SQRT3 = Math.sqrt(3);
 const SQRT2 = Math.sqrt(2);
@@ -42,11 +43,11 @@ export function ibravToLattice(
   let cosbc: number;
 
   if (ABC) {
-    // A,B,C in Angstrom → convert to Bohr (1 Bohr = 0.529177 Å)
+    // A,B,C in Angstrom → convert to Bohr
     const [Av, Bv, Cv, cosAB, cosAC, cosBC] = ABC;
-    a = Av / 0.529177;
-    b = Bv / 0.529177;
-    c = Cv / 0.529177;
+    a = Av / BOHR_TO_ANGSTROM;
+    b = Bv / BOHR_TO_ANGSTROM;
+    c = Cv / BOHR_TO_ANGSTROM;
     cosab = cosAB;
     cosac = cosAC;
     cosbc = cosBC;

@@ -3,6 +3,7 @@ import { scatterers, type DisorderedStructure } from "../../../disordered";
 import { getXrayScatteringParams } from "../../../../data/periodictable/xrayScattering";
 import { reciprocalLatticeCrystallographic } from "../../../../lattice/reciprocalLatticeCrystallographic";
 import { lengths } from "../../../../lattice/lengths";
+import { CODATA_2022 } from "@/core/units/codata";
 
 /** Options for {@link calculateElectronPattern}. */
 export interface ElectronOptions {
@@ -36,10 +37,10 @@ export interface ElectronPattern {
 }
 
 // SI constants (CODATA 2022; h, e, c exact)
-const H = 6.62607015e-34;
-const E = 1.602176634e-19;
-const ME = 9.1093837139e-31;
-const C = 299792458;
+const H = CODATA_2022.planck;
+const E = CODATA_2022.elementaryCharge;
+const ME = CODATA_2022.electronMass;
+const C = CODATA_2022.speedOfLight;
 
 /** Relativistic electron wavelength in angstroms at `kV` kilovolts. */
 export function electronWavelength(kV: number): number {

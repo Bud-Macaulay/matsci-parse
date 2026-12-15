@@ -21,8 +21,8 @@ import type { QeCellOptions } from "./schema/cell";
 import type { KPoints } from "../../kpoints/kpoints";
 import { kpointsToPW } from "../kpoints/qe";
 import { elementFromLabel } from "./labels";
+import { BOHR_TO_ANGSTROM } from "../../units/codata";
 
-const BOHR_TO_ANGSTROM = 0.529177;
 
 type AtomCoordMode = "crystal" | "angstrom" | "bohr" | "alat";
 

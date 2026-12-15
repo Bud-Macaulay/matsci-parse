@@ -1,4 +1,5 @@
 import { convertMeasurement, convertMeasurementArray } from "./converter";
+import { EV_TO_CM1, HARTREE_TO_EV, RYDBERG_TO_EV, THZ_TO_CM1 } from "./codata";
 
 /**
  * Supported frequency unit identifiers. Energies (meV, eV, Hartree, Rydberg)
@@ -6,17 +7,14 @@ import { convertMeasurement, convertMeasurementArray } from "./converter";
  */
 export type FrequencyUnits = "cm-1" | "THz" | "meV" | "eV" | "Hartree" | "Rydberg";
 
-/**
- * Factors to cm⁻¹, from the exact SI values of c, h and e (CODATA 2018) and
- * the CODATA 2018 Hartree/Rydberg energies in cm⁻¹.
- */
+/** Factors to cm⁻¹ (CODATA 2022, ./codata). */
 const FrequencyConversions: Record<FrequencyUnits, number> = {
   "cm-1": 1,
-  THz: 33.3564095198152,
-  meV: 8.065543937349211,
-  eV: 8065.543937349211,
-  Hartree: 219474.6313632,
-  Rydberg: 109737.3156816,
+  THz: THZ_TO_CM1,
+  meV: EV_TO_CM1 / 1000,
+  eV: EV_TO_CM1,
+  Hartree: HARTREE_TO_EV * EV_TO_CM1,
+  Rydberg: RYDBERG_TO_EV * EV_TO_CM1,
 };
 
 const FrequencyAliases: Record<string, FrequencyUnits> = {

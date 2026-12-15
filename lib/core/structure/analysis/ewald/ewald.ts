@@ -11,6 +11,7 @@ import type { Vec3 } from "@/core/site/site";
 import type { Structure } from "@/core/structure/structure";
 import { assertOrdered } from "@/core/structure/disordered";
 import { realTranslations, wrappedOffset, type Translations } from "../latticeSums";
+import { COULOMB_EV_ANGSTROM } from "@/core/units/codata";
 
 export interface EwaldOptions {
   /** Screening parameter. Defaults to an auto value balancing real/reciprocal cost. */
@@ -47,9 +48,6 @@ export interface EwaldEnergies {
 // Geometry-only pieces shared by ewaldSum and ewaldMatrix. None of it
 // depends on the charges, so both paths see identical parameters.
 
-/** Point-charge Coulomb constant: e^2 / (4 pi eps0), in eV·Angstrom. */
-const COULOMB_EV_ANGSTROM =
-  (1e10 * 1.602176634e-19) / (4 * Math.PI * 8.8541878128e-12);
 
 interface EwaldParams {
   vol: number;

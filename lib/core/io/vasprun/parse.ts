@@ -2,6 +2,7 @@ import { parseXmlTree, type XmlElement } from "../parseUtils/xml-helpers";
 
 import { createLattice } from "../../lattice/lattice";
 import type { Structure } from "../../structure/structure";
+import { EV_PER_A3_TO_GPA } from "../../units/codata";
 
 /** A typed INCAR / parameter value from vasprun.xml. */
 export type VasprunValue =
@@ -124,8 +125,8 @@ export interface VasprunOptions {
   projectedDos?: boolean;
 }
 
-// 1 eV/Å³ = 160.21766208 GPa; VASP's stress is -σ in kBar (0.1 GPa).
-const KBAR_TO_EV_PER_A3 = -0.1 / 160.21766208;
+// VASP's stress is -σ in kBar (0.1 GPa).
+const KBAR_TO_EV_PER_A3 = -0.1 / EV_PER_A3_TO_GPA;
 
 // ---------------------------------------------------------------- tree helpers
 

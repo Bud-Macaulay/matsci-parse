@@ -9,7 +9,7 @@ export interface EosParameters {
   e0: number;
   /** Equilibrium volume V₀ (Å³). */
   v0: number;
-  /** Bulk modulus B₀ at V₀ (eV/Å³; multiply by 160.21766208 for GPa). */
+  /** Bulk modulus B₀ at V₀ (eV/Å³; multiply by EV_PER_A3_TO_GPA (160.2176634) for GPa). */
   b0: number;
   /** Pressure derivative of the bulk modulus B₀′ = dB/dP at V₀ (dimensionless). */
   b1: number;

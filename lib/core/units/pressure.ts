@@ -1,4 +1,5 @@
 import { convertMeasurement, convertMeasurementArray } from "./converter";
+import { EV_PER_A3_TO_GPA } from "./codata";
 
 /** Supported pressure / stress / elastic-modulus unit identifiers. */
 export type PressureUnits =
@@ -11,9 +12,8 @@ export type PressureUnits =
   | "Mbar"
   | "atm";
 
-/** 1 eV/Å³ in GPa (CODATA 2014 elementary charge, the value ASE and
- * pymatgen use; also used by the vasprun parser). */
-export const EV_PER_A3_TO_GPA = 160.21766208;
+/** 1 eV/Å³ in GPa: exactly 160.2176634 since e is exact (./codata). */
+export { EV_PER_A3_TO_GPA };
 
 const PressureConversions: Record<PressureUnits, number> = {
   GPa: 1,
