@@ -20,6 +20,10 @@ export interface OptimizerOptions {
   maxStep?: number;
   /** Max cell strain per step (max |dB·B⁻¹| component). Default 0.02. */
   maxCellStrain?: number;
+  /** Energy noise tolerated by the energy checks (line searches, FIRE's
+   * uphill test), in the energy's units. Default 1e-10·max(1, |E|), double
+   * precision noise for an analytic potential; raise it for SCF energies. */
+  energyTol?: number;
 }
 
 export interface OptStep {
@@ -31,14 +35,31 @@ export interface OptStep {
 
 /** A force-based optimizer: external loop feeds forces, gets back the next
  * structure. `stress` (full 3x3, eV/Å³, positive = tensile) enables cell
- * relaxation; omit it for positions-only. */
+ * relaxation; omit it for positions-only. `energy` (consistent with the
+ * forces) is optional: with it L-BFGS and CG run a backtracking line search
+ * and FIRE detects uphill steps from the energy; without it they fall back
+ * to force-only heuristics. Pass it every step or never. */
 export interface Optimizer {
   step(
     structure: Structure,
     forces: Float64Array,
     stress?: Float64Array,
+    energy?: number,
   ): OptStep;
   reset(): void;
+}
+
+/** A step's result: the next structure, with convergence judged on the
+ * forces (and stress) just evaluated at the current one. */
+export function report(
+  next: Structure,
+  forces: Float64Array,
+  stress: Float64Array | undefined,
+  fmax: number,
+  smax: number,
+): OptStep {
+  const { maxForce, maxStress } = forceSummary(forces, stress);
+  return { structure: next, converged: hasConverged(maxForce, maxStress, fmax, smax), maxForce, maxStress };
 }
 
 export function hasConverged(
