@@ -1,4 +1,4 @@
-import { Structure } from "../../structure/structure";
+import type { Structure } from "../../structure";
 import { composition } from "../../properties/formula";
 import { EPSILON } from "../../../math/constants";
 import { gcd, wrapFrac } from "../../../math/numeric";
@@ -311,7 +311,8 @@ export async function matchStructures(
   const rotations = latticePointGroup(G);
   const permutations = latticePermutations();
 
-  let best: SiteMatch | null = null;
+  // Assigned inside the closures below, so declared wide: TS would narrow `= null` to null.
+  let best = null as SiteMatch | null;
 
   const consider = (candidate: Structure) => {
     const result = assignSites(a, candidate, tolerance);

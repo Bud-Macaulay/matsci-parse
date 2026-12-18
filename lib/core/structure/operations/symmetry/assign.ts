@@ -1,5 +1,6 @@
-import type { Structure } from "../../structure/structure";
+import type { Structure } from "../../structure";
 import { metricTensor } from "../../../lattice/metricTensor";
+import { micDistanceSquared, reciprocalNormsFromMetric } from "../distance/utils";
 
 export interface AssignmentResult {
   /** For each site i in A, the matched site index in B (or -1 if unassigned). */
@@ -89,40 +90,6 @@ function groupBySpecies(structure: Structure): Map<string, number[]> {
 }
 
 /**
- * Squared minimum-image distance between two fractional coordinates in the
- * lattice described by the metric tensor `G` (row-major 3x3). For non-orthogonal
- * lattices the true nearest image is found by searching small integer shifts.
- */
-function squaredMinimumImageDistance(
-  fa: Float64Array,
-  fb: Float64Array,
-  G: Float64Array,
-): number {
-  const dx = fb[0] - fa[0];
-  const dy = fb[1] - fa[1];
-  const dz = fb[2] - fa[2];
-
-  let best = Number.POSITIVE_INFINITY;
-
-  for (let i = -1; i <= 1; i++) {
-    const x = dx - i;
-    for (let j = -1; j <= 1; j++) {
-      const y = dy - j;
-      for (let k = -1; k <= 1; k++) {
-        const z = dz - k;
-        const d =
-          x * (G[0] * x + G[1] * y + G[2] * z) +
-          y * (G[3] * x + G[4] * y + G[5] * z) +
-          z * (G[6] * x + G[7] * y + G[8] * z);
-        if (d < best) best = d;
-      }
-    }
-  }
-
-  return best < 0 ? 0 : best;
-}
-
-/**
  * Find the optimal (minimum sum-of-squared distance) assignment of the sites of
  * `structureA` onto those of `structureB`, constrained so that matched sites
  * share the same species.
@@ -152,6 +119,7 @@ export function assignSites(
   const assignment = new Int32Array(n).fill(-1);
   const distances = new Float64Array(n);
   const G = metricTensor(structureA.lattice).data;
+  const recip = reciprocalNormsFromMetric(G);
 
   const fracA = structureA.sites.map((site) => site.frac);
   const fracB = structureB.sites.map((site) => site.frac);
@@ -176,7 +144,8 @@ export function assignSites(
       const a = fracA[indicesA[i]];
       for (let j = 0; j < m; j++) {
         const b = fracB[indicesB[j]];
-        const d = squaredMinimumImageDistance(a, b, G);
+        // Exact minimum image (any cell shape, any unwrapped coordinates).
+        const d = micDistanceSquared(b[0] - a[0], b[1] - a[1], b[2] - a[2], G, recip);
         cost[i][j] =
           capSq !== Number.POSITIVE_INFINITY && d > capSq
             ? Number.POSITIVE_INFINITY

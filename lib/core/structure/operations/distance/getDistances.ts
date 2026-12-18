@@ -1,13 +1,14 @@
 import { Structure } from "../../structure";
 import { metricTensor } from "../../../lattice/metricTensor";
 
-import { distanceSquared, micDistanceSquared } from "./utils";
+import { distanceSquared, micDistanceSquared, reciprocalNormsFromMetric } from "./utils";
 
 export function getDistances(structure: Structure, idx: number): Float64Array {
   const n = structure.sites.length;
   const out = new Float64Array(n);
 
   const G = metricTensor(structure.lattice).data;
+  const recip = reciprocalNormsFromMetric(G);
   const a = structure.sites[idx].frac;
 
   for (let j = 0; j < n; j++) {
@@ -24,7 +25,7 @@ export function getDistances(structure: Structure, idx: number): Float64Array {
     out[j] = Math.sqrt(
       structure.moleculeBox
         ? distanceSquared(Float64Array.of(d0, d1, d2), G)
-        : micDistanceSquared(d0, d1, d2, G),
+        : micDistanceSquared(d0, d1, d2, G, recip),
     );
   }
 
