@@ -5,9 +5,13 @@ import { gcd, wrapFrac } from "../../../math/numeric";
 import { canonicalize } from "../canonicalize";
 import { getSymmetry } from "./spglib";
 import { assignSites } from "./assign";
-import { applyTransformationBasis } from "../applyTransformationBasis";
+import { micDistanceSquared, reciprocalNormsFromMetric } from "../distance/utils";
+import { createLattice, type Lattice } from "../../../lattice/lattice";
 import { metricTensor } from "../../../lattice/metricTensor";
 import { createMatrix } from "@/core/matrix/matrix";
+import { determinant } from "@/core/matrix/operations/determinant";
+import { inverse3x3 } from "@/core/matrix/operations/inverse/inverse3x3";
+import { minkowski } from "@/core/matrix/operations/reduction/minkowski";
 import type { Matrix } from "@/core/matrix/matrix";
 
 export interface StructureMatchResult {
@@ -15,12 +19,6 @@ export interface StructureMatchResult {
   rms: number | null;
   maxDistance: number | null;
   distances: Float64Array | null;
-}
-
-interface SiteMatch {
-  rms: number;
-  maxDistance: number;
-  distances: Float64Array;
 }
 
 function reducedComposition(
@@ -68,62 +66,14 @@ function noMatch(): StructureMatchResult {
   };
 }
 
-/** Apply a symmetry operation (rotation + translation, in fractional lattice
- *  coordinates) to a structure's sites, keeping its lattice unchanged. */
-function applySymmetryOperation(
-  structure: Structure,
-  rotation: number[],
-  translation: number[],
-): Structure {
-  const sites = structure.sites.map((site) => {
-    const f = site.frac;
-    const x =
-      rotation[0] * f[0] +
-      rotation[1] * f[1] +
-      rotation[2] * f[2] +
-      translation[0];
-    const y =
-      rotation[3] * f[0] +
-      rotation[4] * f[1] +
-      rotation[5] * f[2] +
-      translation[1];
-    const z =
-      rotation[6] * f[0] +
-      rotation[7] * f[1] +
-      rotation[8] * f[2] +
-      translation[2];
-
-    return {
-      ...site,
-      frac: new Float64Array([
-        wrapFrac(x, EPSILON),
-        wrapFrac(y, EPSILON),
-        wrapFrac(z, EPSILON),
-      ]),
-    };
-  });
-
-  return { ...structure, sites };
-}
-
 /** Apply a constant fractional translation to a structure's sites. */
-function translateStructure(
-  structure: Structure,
-  translation: number[],
-): Structure {
+function translateStructure(structure: Structure, t: number[]): Structure {
   return {
     ...structure,
-    sites: structure.sites.map((site) => {
-      const f = site.frac;
-      return {
-        ...site,
-        frac: new Float64Array([
-          wrapFrac(f[0] + translation[0], EPSILON),
-          wrapFrac(f[1] + translation[1], EPSILON),
-          wrapFrac(f[2] + translation[2], EPSILON),
-        ]),
-      };
-    }),
+    sites: structure.sites.map((site) => ({
+      ...site,
+      frac: Float64Array.from([0, 1, 2], (d) => wrapFrac(site.frac[d] + t[d], EPSILON)),
+    })),
   };
 }
 
@@ -195,79 +145,120 @@ function candidateTranslations(a: Structure, candidate: Structure): number[][] {
   return out;
 }
 
-/** The 6 lattice-vector permutation matrices (row permutations). */
-function latticePermutations(): Matrix[] {
-  const perms: number[][] = [
-    [0, 1, 2],
-    [0, 2, 1],
-    [1, 0, 2],
-    [1, 2, 0],
-    [2, 0, 1],
-    [2, 1, 0],
-  ];
+/** Relative difference in length, and difference in angle (degrees), allowed
+ * between matched lattice vectors: pymatgen's StructureMatcher defaults. */
+const LENGTH_TOL = 0.2;
+const ANGLE_TOL = 5;
 
-  return perms.map((perm) => {
-    const data = new Float64Array(9);
-    for (let r = 0; r < 3; r++) {
-      data[r * 3 + perm[r]] = 1;
-    }
-    return createMatrix(3, 3, data);
-  });
+/** The structure on its Minkowski-reduced cell (same lattice, same positions). */
+function onReducedCell(structure: Structure): Structure {
+  const { basis, transform } = minkowski(structure.lattice.basis);
+  return onBasis(structure, createLattice(basis), transform);
+}
+
+/** The structure's sites on the basis U·B of the same lattice (U unimodular):
+ * r = f·B = (f·U⁻¹)·(U·B). `lattice` is what the result is given as its cell. */
+function onBasis(structure: Structure, lattice: Lattice, U: Matrix): Structure {
+  const V = inverse3x3(U).data;
+  return {
+    lattice,
+    sites: structure.sites.map(({ species, frac: f }) => ({
+      species,
+      frac: Float64Array.from([0, 1, 2], (c) => f[0] * V[c] + f[1] * V[3 + c] + f[2] * V[6 + c]),
+    })),
+  };
 }
 
 /**
- * All integer rotation matrices (entries in {-1, 0, 1}, determinant ±1) that
- * preserve the lattice metric `G`. This is the full lattice point group — a
- * superset of the space-group rotations returned by symmetry analysis and
- * robust to the basis/origin choices made by cell standardization.
+ * Every basis U·B of lattice `b` that looks like the basis of `a`: its three
+ * vectors have the lengths and angles of a's within LENGTH_TOL and ANGLE_TOL,
+ * after scaling b to a's volume. Best fit first. For equal lattices these are
+ * the operations of the lattice point group (improper ones included, so mirror
+ * images match); for different lattices (fcc and bcc) there are none.
+ *
+ * Both bases must be reduced: that keeps the coefficients of U small.
  */
-function latticePointGroup(G: Float64Array): number[][] {
-  const values = [-1, 0, 1];
-  const out: number[][] = [];
+function latticeMappings(a: Lattice, b: Lattice): Matrix[] {
+  const G = metricTensor(a).data;
+  const B = b.basis.data;
+  const s = Math.cbrt(Math.abs(determinant(a.basis) / determinant(b.basis)));
+  const inv = inverse3x3(b.basis).data; // columns: reciprocal vectors
+  const lengths = [0, 1, 2].map((i) => Math.sqrt(G[4 * i]));
 
-  for (let idx = 0; idx < 19683; idx++) {
-    const M = new Array<number>(9);
-    let x = idx;
-    for (let k = 0; k < 9; k++) {
-      M[k] = values[x % 3];
-      x = Math.floor(x / 3);
-    }
+  // Lattice vectors of b up to the longest length needed: |n_j| <= |v| |b*_j|.
+  const reach = (Math.max(...lengths) * (1 + LENGTH_TOL)) / s;
+  const max = [0, 1, 2].map((j) => Math.floor(reach * Math.hypot(inv[j], inv[3 + j], inv[6 + j]) + 1e-9));
+  const candidates: { n: number[]; v: number[]; length: number; misfit: number }[][] = [[], [], []];
+  for (let h = -max[0]; h <= max[0]; h++)
+    for (let k = -max[1]; k <= max[1]; k++)
+      for (let l = -max[2]; l <= max[2]; l++) {
+        const v = [0, 1, 2].map((c) => s * (h * B[c] + k * B[3 + c] + l * B[6 + c]));
+        const length = Math.hypot(v[0], v[1], v[2]);
+        lengths.forEach((target, i) => {
+          const misfit = Math.abs(length / target - 1);
+          if (misfit <= LENGTH_TOL) candidates[i].push({ n: [h, k, l], v, length, misfit });
+        });
+      }
 
-    const det =
-      M[0] * (M[4] * M[8] - M[5] * M[7]) -
-      M[1] * (M[3] * M[8] - M[5] * M[6]) +
-      M[2] * (M[3] * M[7] - M[4] * M[6]);
+  const degrees = (cos: number) => (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+  /** |angle between b's vectors u, w − angle between a's vectors i, j|, degrees. */
+  const angleMisfit = (u: (typeof candidates)[0][0], w: (typeof candidates)[0][0], i: number, j: number) =>
+    Math.abs(
+      degrees((u.v[0] * w.v[0] + u.v[1] * w.v[1] + u.v[2] * w.v[2]) / (u.length * w.length)) -
+        degrees(G[3 * i + j] / (lengths[i] * lengths[j])),
+    );
 
-    if (det !== 1 && det !== -1) continue;
-
-    let preserves = true;
-    for (let r = 0; r < 3 && preserves; r++) {
-      for (let c = 0; c < 3; c++) {
-        // (Mᵀ·G·M)[r][c]: sites transform as f' = M·f, so Cartesian
-        // lengths fᵀ·G·f are preserved iff Mᵀ·G·M = G.
-        let s = 0;
-        for (let i = 0; i < 3; i++) {
-          for (let j = 0; j < 3; j++) {
-            s += M[i * 3 + r] * G[i * 3 + j] * M[j * 3 + c];
-          }
-        }
-        if (Math.abs(s - G[r * 3 + c]) > 1e-6) {
-          preserves = false;
-          break;
-        }
+  const found: { U: Matrix; misfit: number }[] = [];
+  for (const u of candidates[0])
+    for (const v of candidates[1]) {
+      const uv = angleMisfit(u, v, 0, 1);
+      if (uv > ANGLE_TOL) continue;
+      for (const w of candidates[2]) {
+        const uw = angleMisfit(u, w, 0, 2);
+        if (uw > ANGLE_TOL) continue;
+        const vw = angleMisfit(v, w, 1, 2);
+        if (vw > ANGLE_TOL) continue;
+        const U = createMatrix(3, 3, [...u.n, ...v.n, ...w.n]);
+        if (Math.abs(Math.abs(determinant(U)) - 1) > 1e-6) continue; // not a basis of b
+        found.push({
+          U,
+          misfit: u.misfit + v.misfit + w.misfit + ((uv + uw + vw) * Math.PI) / 180,
+        });
       }
     }
-
-    if (preserves) out.push(M);
-  }
-
-  return out;
+  return found.sort((x, y) => x.misfit - y.misfit).map((m) => m.U);
 }
 
 /**
- * Match two structures using symmetry-normalized primitive cells, mirroring the
- * behaviour of pymatgen's `StructureMatcher` (primitive-cell matching with
- * symmetry-operation search and RMS tolerance).
+ * Whether every site of `a` has a same-species site of `b` (shifted by `t`)
+ * within `tolerance`. Stops at the first that has none, which for a wrong
+ * placement is nearly always one of the first few: much cheaper than the full
+ * cost matrix of assignSites.
+ */
+function everySiteHasPartner(
+  a: Structure,
+  b: Structure,
+  t: number[],
+  G: Float64Array,
+  recip: ReturnType<typeof reciprocalNormsFromMetric>,
+  tolerance: number,
+): boolean {
+  const cap = tolerance * tolerance * (1 + 1e-9);
+  return a.sites.every(({ species, frac: f }) =>
+    b.sites.some(
+      ({ species: other, frac: g }) =>
+        other.symbol === species.symbol &&
+        micDistanceSquared(g[0] + t[0] - f[0], g[1] + t[1] - f[1], g[2] + t[2] - f[2], G, recip) <= cap,
+    ),
+  );
+}
+
+/**
+ * Match two structures by their symmetry-normalized primitive cells, like
+ * pymatgen's `StructureMatcher`: the lattices must agree within 20 % in length
+ * and 5° in angle after scaling to the same volume (so a compressed crystal
+ * still matches, but polymorphs do not), and every atom must then lie within
+ * `tolerance` (Å, in structureA's cell) of an atom of the same species.
  */
 export async function matchStructures(
   structureA: Structure,
@@ -287,14 +278,11 @@ export async function matchStructures(
     getSymmetry(structureB, symprec),
   ]);
 
-  const a = canonicalize(symmetryA.primitive);
-  const b = canonicalize(symmetryB.primitive);
-
-  if (a.sites.length !== b.sites.length) {
+  if (symmetryA.primitive.sites.length !== symmetryB.primitive.sites.length) {
     return noMatch();
   }
 
-  if (a.sites.length === 0) {
+  if (symmetryA.primitive.sites.length === 0) {
     return {
       matches: true,
       rms: 0,
@@ -303,69 +291,28 @@ export async function matchStructures(
     };
   }
 
-  // Candidate rotations: the full lattice point group of `a` (rotations that
-  // preserve its metric). This covers all symmetry-equivalent placements of `b`
-  // within `a`'s frame, regardless of the basis/origin choice made during
-  // standardization.
+  const a = canonicalize(onReducedCell(symmetryA.primitive));
+  const b = canonicalize(onReducedCell(symmetryB.primitive));
   const G = metricTensor(a.lattice).data;
-  const rotations = latticePointGroup(G);
-  const permutations = latticePermutations();
+  const recip = reciprocalNormsFromMetric(G);
 
-  // Assigned inside the closures below, so declared wide: TS would narrow `= null` to null.
-  let best = null as SiteMatch | null;
-
-  const consider = (candidate: Structure) => {
-    const result = assignSites(a, candidate, tolerance);
-    if (result === null) return;
-    if (best === null || result.rms < best.rms) {
-      best = {
+  for (const U of latticeMappings(a.lattice, b.lattice)) {
+    const candidate = onBasis(b, a.lattice, U);
+    // As placed first, then the shifts that put an atom on one of a's (the
+    // origins of two standardized primitives can differ).
+    for (const t of [[0, 0, 0], ...candidateTranslations(a, candidate)]) {
+      if (!everySiteHasPartner(a, candidate, t, G, recip, tolerance)) continue;
+      const result = assignSites(a, translateStructure(candidate, t), tolerance);
+      // assignSites can still pair two atoms beyond the tolerance (two of a's sharing one partner)
+      if (result === null || result.maxDistance > tolerance) continue;
+      return {
+        matches: true,
         rms: result.rms,
         maxDistance: result.maxDistance,
         distances: result.distances,
       };
     }
-  };
-
-  const evaluate = (candidate: Structure): boolean => {
-    // Direct placement (no extra translation) — resolves well-behaved cases.
-    consider(candidate);
-    if (best !== null && best.rms <= tolerance) return true;
-
-    // Search the global translation that aligns the two (handles origin-choice
-    // differences between standardized primitives).
-    for (const t of candidateTranslations(a, candidate)) {
-      consider(translateStructure(candidate, t));
-      if (best !== null && best.rms <= tolerance) return true;
-    }
-
-    return false;
-  };
-
-  // Iterate over lattice-vector relabellings of `b` (covers basis-ordering
-  // choices) combined with every lattice point-group rotation.
-  for (let p = 0; p < permutations.length; p++) {
-    const bPerm = p === 0 ? b : applyTransformationBasis(b, permutations[p]);
-
-    for (const rotation of rotations) {
-      if (evaluate(applySymmetryOperation(bPerm, rotation, [0, 0, 0]))) {
-        return {
-          matches: true,
-          rms: best!.rms,
-          maxDistance: best!.maxDistance,
-          distances: best!.distances,
-        };
-      }
-    }
   }
 
-  if (best === null) {
-    return noMatch();
-  }
-
-  return {
-    matches: best.rms <= tolerance,
-    rms: best.rms,
-    maxDistance: best.maxDistance,
-    distances: best.distances,
-  };
+  return noMatch();
 }

@@ -3,16 +3,14 @@
  *
  * The implementation is optimized for small dimensions (particularly n <= 4).
  *
- * The reduction proceeds recursively:
+ * It follows the definition directly. For each row i in turn:
  *
- *   1. Project the current block onto the orthogonal complement of the
- *      already-fixed vectors.
- *   2. Find a shortest primitive vector of that projected lattice using
- *      bounded sphere enumeration.
- *   3. Complete its coefficient vector to a unimodular transformation.
- *   4. Apply the transformation.
- *   5. Size-reduce the remaining vectors against the newly fixed vector.
- *   6. Continue with the next projected lattice.
+ *   1. Find the shortest lattice vector v = Σ x_j b_j that extends the rows
+ *      already fixed (b_0..b_{i-1}) to a basis, i.e. gcd(x_i, …, x_{n-1}) = 1,
+ *      by bounded enumeration over the Gram matrix.
+ *   2. Complete (x_i, …, x_{n-1}) to a unimodular matrix and apply it to the
+ *      open rows, then add the fixed rows' share, so that row i becomes v.
+ *   3. Size-reduce the remaining rows against it.
  *
  * Geometric computations use Float64 arithmetic. Transformation entries are
  * integer-valued and are stored in Float64Array to match the Matrix API.
@@ -26,13 +24,7 @@ import { gcd } from "../../../math/numeric";
 import { choleskyInto } from "../cholesky";
 import { determinant } from "../determinant";
 import { gram } from "../gram";
-import { gramSchmidt } from "../gramSchmidt";
 import { inverseSmall } from "../inverse/inverseSmall";
-import { mul } from "../mul";
-import { slice } from "../slice";
-import { sub } from "../sub";
-import { transpose } from "../transpose";
-import { normalize } from "../vector/normalize";
 
 export interface MinkowskiResult {
   /** The Minkowski-reduced basis matrix (rows are lattice vectors). */
@@ -46,10 +38,11 @@ export interface MinkowskiResult {
 /* Integer helpers                                                            */
 /* -------------------------------------------------------------------------- */
 
-function vecGcd(v: Int32Array): number {
+/** gcd of the entries from `from` on. */
+function vecGcd(v: Int32Array, from: number): number {
   let g = 0;
 
-  for (let i = 0; i < v.length; i++) {
+  for (let i = from; i < v.length; i++) {
     g = gcd(g, v[i]);
 
     if (g === 1) return 1;
@@ -114,32 +107,12 @@ function completeToUnimodular(v: Int32Array, m: number): Float64Array {
 
   const w = new Int32Array(v);
 
-  for (let i = 0; i < m - 1; i++) {
+  // From the last entry up, so that each gcd ends in w[i] and the final one in w[0].
+  for (let i = m - 2; i >= 0; i--) {
     const a = w[i];
     const b = w[i + 1];
 
-    if (b === 0) continue;
-
-    if (a === 0) {
-      /*
-       * [ 0  1 ]
-       * [-1  0 ]
-       */
-      w[i] = b;
-      w[i + 1] = 0;
-
-      for (let row = 0; row < m; row++) {
-        const base = row * m;
-
-        const x = T[base + i];
-        const y = T[base + i + 1];
-
-        T[base + i] = y;
-        T[base + i + 1] = -x;
-      }
-
-      continue;
-    }
+    if (b === 0 && a >= 0) continue;
 
     const [g, p, q] = bezout(a, b);
 
@@ -180,48 +153,18 @@ function completeToUnimodular(v: Int32Array, m: number): Float64Array {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Projection / Gram matrix                                                   */
-/* -------------------------------------------------------------------------- */
-
-/** Orthonormal basis of the span of the first `count` (fixed) rows. */
-function buildOrthonormalBasis(basis: Matrix, count: number): Matrix {
-  const n = basis.cols;
-  const U = gramSchmidt(slice(basis, 0, count)).orthogonal;
-
-  for (let i = 0; i < count; i++) {
-    const rowView = U.data.subarray(i * n, (i + 1) * n);
-    rowView.set(normalize(rowView));
-  }
-
-  return U;
-}
-
-/**
- * Gram matrix of the open rows (cur..n-1) projected orthogonally to the span
- * of the fixed rows (0..cur-1):
- *
- *     G = Bₜ·Bₜᵀ − F·Fᵀ,   F = Bₜ·Uᵀ
- *
- * where Bₜ are the open rows and U is an orthonormal basis of the fixed span.
- */
-function buildProjectedGram(basis: Matrix, cur: number): Float64Array {
-  const open = slice(basis, cur);
-  const G = gram(open);
-
-  if (cur === 0) {
-    return G.data;
-  }
-
-  const F = mul(open, transpose(buildOrthonormalBasis(basis, cur)));
-
-  return sub(G, gram(F)).data;
-}
-
-/* -------------------------------------------------------------------------- */
 /* Cholesky / SVP                                                             */
 /* -------------------------------------------------------------------------- */
 
-function shortestPrimitive(G: Float64Array, m: number): Int32Array {
+/** Relative margin by which a vector must be shorter to replace the best one, so
+ * that round-off does not reorder vectors of equal length. */
+const SHORTER = 1 - 1e-12;
+
+/**
+ * Coefficients x of the shortest vector with Gram matrix G (m×m) whose entries
+ * from `cur` on have gcd 1, i.e. that extends rows 0..cur-1 to a basis.
+ */
+function shortestExtending(G: Float64Array, m: number, cur: number): Int32Array {
   const best = new Int32Array(m);
   const current = new Int32Array(m);
 
@@ -230,10 +173,10 @@ function shortestPrimitive(G: Float64Array, m: number): Int32Array {
   /*
    * Coordinate vectors provide an immediate upper bound.
    */
-  for (let i = 0; i < m; i++) {
+  for (let i = cur; i < m; i++) {
     const len2 = G[i * m + i];
 
-    if (len2 < bestLen2) {
+    if (len2 < bestLen2 * SHORTER) {
       bestLen2 = len2;
       best.fill(0);
       best[i] = 1;
@@ -248,9 +191,9 @@ function shortestPrimitive(G: Float64Array, m: number): Int32Array {
 
   function enumerate(k: number, partial: number): void {
     if (k < 0) {
-      if (partial >= bestLen2) return;
+      if (partial >= bestLen2 * SHORTER) return;
 
-      if (vecGcd(current) !== 1) return;
+      if (vecGcd(current, cur) !== 1) return;
 
       bestLen2 = partial;
       best.set(current);
@@ -454,6 +397,21 @@ function sizeReduceAgainst(
 /* Main reduction                                                             */
 /* -------------------------------------------------------------------------- */
 
+/** row[target] += q · row[source], on the basis and the transformation. */
+function addRow(
+  basis: Float64Array,
+  transform: Float64Array,
+  n: number,
+  target: number,
+  source: number,
+  q: number,
+): void {
+  for (let k = 0; k < n; k++) {
+    basis[target * n + k] += q * basis[source * n + k];
+    transform[target * n + k] += q * transform[source * n + k];
+  }
+}
+
 function minkowskiReduce(
   basis: Float64Array,
   transform: Float64Array,
@@ -462,22 +420,24 @@ function minkowskiReduce(
   // View over the working buffer (no copy): mutations to `basis` are visible.
   const B: Matrix = { rows: n, cols: n, data: basis };
 
-  for (let cur = 0; cur < n - 1; cur++) {
+  for (let cur = 0; cur < n; cur++) {
     const m = n - cur;
 
-    const G = buildProjectedGram(B, cur);
+    const x = shortestExtending(gram(B).data, n, cur);
 
-    const shortest = shortestPrimitive(G, m);
+    // v and -v are equally short: keep the last row's sign, so det(transform) stays +1.
+    if (m === 1 && x[cur] < 0) for (let j = 0; j < n; j++) x[j] = -x[j];
 
-    const M = completeToUnimodular(shortest, m);
+    if (m > 1) {
+      const M = completeToUnimodular(x.slice(cur), m);
+      applyBlockTransform(basis, transform, n, cur, m, M);
+    }
 
-    applyBlockTransform(basis, transform, n, cur, m, M);
+    for (let j = 0; j < cur; j++) {
+      if (x[j] !== 0) addRow(basis, transform, n, cur, j, x[j]);
+    }
 
-    /*
-     * Projection determines a coset modulo the fixed span, but does not
-     * choose the shortest representative in that coset. Size reduction
-     * supplies the canonical short representative.
-     */
+    // Keeps the open rows short, and with them the next enumeration.
     sizeReduceAgainst(basis, transform, n, cur);
   }
 }

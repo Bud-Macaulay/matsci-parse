@@ -71,12 +71,15 @@ function isPartialOccupancy(raw: string | undefined): boolean {
   return Math.abs(occupancyValue(raw) - 1) > FULL_OCCU_TOL;
 }
 
-/** Strips oxidation-state/charge suffixes (e.g. "Na1+" -> "Na", "O2-" -> "O"). */
+/** The element of an _atom_site_type_symbol: strips oxidation-state/charge
+ * suffixes ("Na1+" -> "Na", "O2-" -> "O") and reads any capitalisation
+ * ("CL" -> "Cl", "FE3+" -> "Fe"). */
 function cleanSpeciesSymbol(raw: string | undefined): string {
   if (raw === undefined) return "";
   const unquoted = raw.replace(/^['"]+|['"]+$/g, "").trim();
   const m = unquoted.match(/^([A-Z][a-z]?)/);
-  return m ? m[1] : unquoted;
+  if (m?.[1].length === 2) return m[1];
+  return elementOfLabel(unquoted) ?? m?.[1] ?? unquoted;
 }
 
 /** An element up to Lr (Z ≤ 103): superheavy symbols are not read from

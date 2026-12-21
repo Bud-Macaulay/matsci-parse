@@ -3460,7 +3460,7 @@ export const endpoints: Endpoint[] = [
   {
     "name": "supercell",
     "tag": "structure",
-    "doc": "Create a supercell by applying an integer transformation matrix U.\n\nIf `size` is a number or [nx, ny, nz], a diagonal supercell is formed by\nreplicating the structure in each lattice direction.\n\nIf `size` is a 3x3 integer Matrix, the general supercell algorithm from\npymatgen's `Structure.__mul__` (make_supercell) is used: the new basis\nis U @ oldBasis and lattice points are replicated by |det(U)|.",
+    "doc": "Create a supercell by applying an integer transformation matrix U.\n\nIf `size` is a number or [nx, ny, nz], a diagonal supercell is formed by\nreplicating the structure in each lattice direction.\n\nIf `size` is a 3x3 integer Matrix, the general supercell algorithm from\npymatgen's `Structure.__mul__` (make_supercell) is used: the new basis\nis U @ oldBasis and lattice points are replicated by |det(U)|.\n\nEvery copy of a site keeps its species and properties (magmom, kind,\nselective-dynamics flags, …).",
     "params": [
       {
         "name": "structure",

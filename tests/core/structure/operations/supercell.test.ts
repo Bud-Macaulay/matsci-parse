@@ -12,6 +12,23 @@ import {
 } from "../../../fixtures/structures";
 
 describe("supercell", () => {
+  it("keeps site properties on every copy, each its own", () => {
+    const s = {
+      ...siDiamond,
+      selectiveDynamics: true,
+      sites: siDiamond.sites.map((site, i) => ({ ...site, properties: { magmom: i } })),
+    };
+    const sc = supercell(s, 2);
+
+    expect(sc.selectiveDynamics).toBe(true);
+    expect(sc.sites.map((x) => x.properties!.magmom)).toEqual(
+      s.sites.flatMap((_, i) => Array(8).fill(i)),
+    );
+    sc.sites[0].properties!.magmom = 9;
+    expect(sc.sites[1].properties!.magmom).toBe(0);
+    expect(s.sites[0].properties.magmom).toBe(0);
+  });
+
   it("creates 2x2x2 expansion", () => {
     const sc = supercell(siDiamond, [2, 2, 2]);
 

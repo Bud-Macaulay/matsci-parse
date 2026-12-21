@@ -115,3 +115,20 @@ describe("interpolateBand", () => {
     expect(() => interpolateBand(start as never, start as never, 1)).toThrow();
   });
 });
+
+describe("interpolateBand on a molecule", () => {
+  const lattice = createLattice([10, 0, 0, 0, 10, 0, 0, 0, 10]);
+  const at = (x: number) =>
+    ({
+      lattice,
+      sites: [{ species: { symbol: "H" }, frac: new Float64Array([x, 0.5, 0.5]) }],
+      moleculeBox: { padding: 5, origin: [0, 0, 0] },
+    }) as never;
+
+  it("keeps the molecule box and does not go through the cell boundary", () => {
+    const images = interpolateBand(at(0.1), at(0.9), 3);
+    for (const image of images) expect(image.moleculeBox).toBeDefined();
+    expect(images[1].sites[0].frac[0]).toBeCloseTo(0.5);
+    expect(images[2].sites[0].frac[0]).toBeCloseTo(0.9);
+  });
+});

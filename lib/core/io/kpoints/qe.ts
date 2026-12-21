@@ -8,7 +8,7 @@ import type {
 import type { KPointsCard, KPointsList, Kpt } from "../pw/schema/cards";
 import { makeGrid, originFromQE, qeShift } from "../../kpoints/shift";
 
-const K_POINTS_HEADER = /^K_POINTS(?:\s+\{?\(?(\w+)\)?\}?)?/i;
+const K_POINTS_HEADER = /^K_POINTS\s*[{(]?\s*(\w+)?/i;
 const NEXT_CARD =
   /^(?:ATOMIC_SPECIES|ATOMIC_POSITIONS|CELL_PARAMETERS|K_POINTS|ADDITIONAL_K_POINTS|OCCUPATIONS|CONSTRAINTS|ATOMIC_VELOCITIES|ATOMIC_FORCES|HUBBARD|SOLVENTS)\b/i;
 

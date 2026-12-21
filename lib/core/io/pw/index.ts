@@ -305,6 +305,19 @@ function elementFromPseudoName(pseudo: string): string | undefined {
   return getElement(symbol) ? symbol : undefined;
 }
 
+/**
+ * The unit option of a card's title line (`CARD unit`, `CARD {unit}`,
+ * `CARD ( unit )`), or undefined without one. Throws for a unit that is not
+ * `allowed`: guessing would silently rescale the structure.
+ */
+function cardUnit<U extends string>(line: string, allowed: readonly U[]): U | undefined {
+  const [, card, option] = line.match(/^(\w+)\s*[{(]?\s*(\w+)?/)!;
+  if (option === undefined) return undefined;
+  const unit = allowed.find((u) => u === option.toLowerCase());
+  if (!unit) throw new Error(`${card.toUpperCase()}: unsupported unit '${option}' (expected ${allowed.join(", ")})`);
+  return unit;
+}
+
 interface CellParamsResult {
   lattice: ReturnType<typeof createLattice>;
   units: string;
@@ -323,11 +336,8 @@ function parseCellParameters(
     const line = lines[i].trim();
 
     if (/^CELL_PARAMETERS/i.test(line)) {
-      const unitMatch = line.match(
-        /^CELL_PARAMETERS\s*(?:\{|\()?(\w+)(?:\}|\))?/i,
-      );
       const units =
-        unitMatch?.[1]?.toLowerCase() ?? (hasLatticeParameter ? "alat" : "bohr");
+        cardUnit(line, ["alat", "bohr", "angstrom"]) ?? (hasLatticeParameter ? "alat" : "bohr");
 
       // like pw.x, skip blank and comment lines inside the card
       const rows: number[][] = [];
@@ -367,11 +377,8 @@ function parseAtomicPositions(lines: string[]): AtomBlockResult {
     const line = lines[i].trim();
 
     if (/^ATOMIC_POSITIONS/i.test(line)) {
-      const unitMatch = line.match(
-        /^ATOMIC_POSITIONS\s*(?:\{|\()?(\w+)(?:\}|\))?/i,
-      );
       // QE reads ATOMIC_POSITIONS without a unit option as alat (deprecated)
-      const units = (unitMatch?.[1]?.toLowerCase() ?? "alat") as AtomCoordMode;
+      const units = cardUnit(line, ["alat", "bohr", "angstrom", "crystal"]) ?? "alat";
 
       const atomLines: string[] = [];
 

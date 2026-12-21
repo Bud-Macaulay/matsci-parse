@@ -676,3 +676,33 @@ describe("fromPW card layout", () => {
     ).toThrow(/No atoms read from ATOMIC_POSITIONS/);
   });
 });
+
+describe("card title lines", () => {
+  const input = (cell: string, positions: string) => `&SYSTEM
+ ibrav=0, nat=1, ntyp=1, ecutwfc=30
+/
+ATOMIC_SPECIES
+Si 28.0855 Si.upf
+${cell}
+5 0 0
+0 5 0
+0 0 5
+${positions}
+Si 0.25 0.5 0
+`;
+
+  it.each(["{unit}", "{ unit }", "(unit)", "( unit )", " unit", " { unit }", "{UNIT}"])(
+    "reads the unit written as '%s'",
+    (form) => {
+      const unit = (u: string) => form.replace("unit", u).replace("UNIT", u.toUpperCase());
+      const s = fromPW(input(`CELL_PARAMETERS${unit("angstrom")}`, `ATOMIC_POSITIONS${unit("crystal")}`));
+      expect(s.lattice.basis.data[0]).toBeCloseTo(5, 9);
+      expect([...s.sites[0].frac]).toEqual([0.25, 0.5, 0]);
+    },
+  );
+
+  it("refuses units it cannot convert instead of guessing", () => {
+    expect(() => fromPW(input("CELL_PARAMETERS nm", "ATOMIC_POSITIONS crystal"))).toThrow(/CELL_PARAMETERS.*nm/);
+    expect(() => fromPW(input("CELL_PARAMETERS angstrom", "ATOMIC_POSITIONS crystal_sg"))).toThrow(/crystal_sg/);
+  });
+});

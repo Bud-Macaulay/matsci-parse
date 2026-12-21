@@ -70,3 +70,28 @@ describe("fromCIF without _atom_site_type_symbol", () => {
     expect(symbols(cif)).toEqual(["C"]);
   });
 });
+
+describe("CIF capitals", () => {
+  const cif = (types: string[], ops: string[]) =>
+    ["data_x", "_cell_length_a 5", "_cell_length_b 5", "_cell_length_c 5",
+      "_cell_angle_alpha 90", "_cell_angle_beta 90", "_cell_angle_gamma 90",
+      "loop_", "_symmetry_equiv_pos_as_xyz", ...ops.map((o) => `'${o}'`),
+      "loop_", "_atom_site_label", "_atom_site_type_symbol",
+      "_atom_site_fract_x", "_atom_site_fract_y", "_atom_site_fract_z",
+      ...types.map((t, i) => `X${i} ${t} 0.${i + 1} 0.2 0.3`), ""].join("\n");
+  const symbols = (types: string[]) =>
+    fromCIF(cif(types, ["x,y,z"])).sites.map((s) => s.species.symbol);
+
+  it("reads type symbols in capitals, with charges", () => {
+    expect(symbols(["CL", "NA1+", "FE3+", "O2-", "Og", "C", "CA"])).toEqual(
+      ["Cl", "Na", "Fe", "O", "Og", "C", "Ca"],
+    );
+  });
+
+  it("applies symmetry operations in capitals", () => {
+    const upper = fromCIF(cif(["Si"], ["X,Y,Z", "-X, 1/2+Y, -Z"]));
+    const lower = fromCIF(cif(["Si"], ["x,y,z", "-x, 1/2+y, -z"]));
+    expect(upper.sites).toHaveLength(2);
+    expect(upper.sites.map((s) => [...s.frac])).toEqual(lower.sites.map((s) => [...s.frac]));
+  });
+});

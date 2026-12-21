@@ -3,6 +3,7 @@ import { minkowski } from "@/core/matrix/operations/reduction/minkowski";
 import { createMatrix } from "@/core/matrix/matrix";
 import { mul } from "@/core/matrix/operations/mul";
 import { determinant } from "@/core/matrix/operations/determinant";
+import { seededRandom } from "../../../../helpers/random";
 
 function approx(a: number, b: number, eps = 1e-6) {
   expect(Math.abs(a - b)).toBeLessThan(eps);
@@ -142,5 +143,56 @@ describe("minkowski", () => {
     expect(isGaussReduced(basis)).toBe(true);
     const product = mul(transform, m);
     for (let i = 0; i < 4; i++) approx(product.data[i], basis.data[i]);
+  });
+});
+
+/** Lengths of the successive minima, by brute force from a (short) basis. */
+function successiveMinima(b: { data: Float64Array }, range = 4): number[] {
+  const d = b.data;
+  const vs: { v: number[]; len: number }[] = [];
+  for (let i = -range; i <= range; i++)
+    for (let j = -range; j <= range; j++)
+      for (let k = -range; k <= range; k++) {
+        if (!i && !j && !k) continue;
+        const v = [0, 1, 2].map((c) => i * d[c] + j * d[3 + c] + k * d[6 + c]);
+        vs.push({ v, len: Math.hypot(...v) });
+      }
+  vs.sort((x, y) => x.len - y.len);
+  const cross = (a: number[], c: number[]) => [
+    a[1] * c[2] - a[2] * c[1],
+    a[2] * c[0] - a[0] * c[2],
+    a[0] * c[1] - a[1] * c[0],
+  ];
+  const first = vs[0];
+  const second = vs.find((x) => Math.hypot(...cross(first.v, x.v)) > 1e-6)!;
+  const n = cross(first.v, second.v);
+  const third = vs.find((x) => Math.abs(x.v[0] * n[0] + x.v[1] * n[1] + x.v[2] * n[2]) > 1e-6)!;
+  return [first.len, second.len, third.len];
+}
+
+describe("minkowski in 3D gives the shortest basis", () => {
+  const check = (m: ReturnType<typeof mat>) => {
+    const { basis, transform } = minkowski(m);
+    const lengths = [0, 1, 2].map((i) => norm(basis, i));
+    // In 3D the Minkowski-reduced lengths are the successive minima.
+    successiveMinima(basis).forEach((len, i) => approx(lengths[i], len, 1e-6));
+    approx(determinant(transform), 1);
+    transform.data.forEach((x) => expect(Number.isInteger(x)).toBe(true));
+    mul(transform, m).data.forEach((x, i) => approx(x, basis.data[i], 1e-6));
+  };
+
+  it("where size-reducing each vector against the previous ones is not enough", () => {
+    check(mat([5, 0, 0, 0, 5, 0, -4.6, -4.7, 1], 3));
+  });
+
+  it("for random bases, short and skewed", () => {
+    const rng = seededRandom(11);
+    for (let t = 0; t < 400; t++) {
+      const m = mat(Array.from({ length: 9 }, () => 10 * rng() - 5), 3);
+      if (Math.abs(determinant(m)) < 2) continue;
+      check(m);
+      const q = Math.floor(7 * rng()) - 3;
+      check(mul(mat([1, q, -2, 0, 1, 3, 0, 0, 1], 3), m));
+    }
   });
 });

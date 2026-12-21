@@ -143,3 +143,39 @@ describe("getString / getNumber / getArray", () => {
     expect(celldm).toHaveLength(6);
   });
 });
+
+describe("namelist layouts pw.x accepts", () => {
+  const values = (text: string) => Object.fromEntries(parseQeNamelist(text)[0].values);
+
+  it("several entries on a line, with or without commas, and on the &NAME line", () => {
+    const expected = { ibrav: "2", nat: "2", ntyp: "1", ecutwfc: "30" };
+    expect(values("&SYSTEM\n ibrav=2, nat=2, ntyp=1,\n ecutwfc=30\n/")).toEqual(expected);
+    expect(values("&SYSTEM\n ibrav=2 nat = 2 ntyp=1\n ecutwfc=30\n/")).toEqual(expected);
+    expect(values("&SYSTEM ibrav=2, nat=2, ntyp=1, ecutwfc=30 /")).toEqual(expected);
+  });
+
+  it("commas, !, = and / inside quotes are text", () => {
+    expect(values("&CONTROL\n title='a, b = c ! d', outdir='/tmp/x /y' ! note = 1\n prefix='p' /")).toEqual({
+      title: "a, b = c ! d",
+      outdir: "/tmp/x /y",
+      prefix: "p",
+    });
+  });
+
+  it("lists of numbers fill consecutive elements", () => {
+    const nl = parseQeNamelist("&SYSTEM\n celldm(1)=10.2, 0.0, 1.6\n starting_magnetization = 0.5, 2*0.1\n nat=2\n/");
+    expect(getArray(nl, "SYSTEM", "celldm", 3)).toEqual([10.2, 0, 1.6]);
+    expect(getArray(nl, "SYSTEM", "starting_magnetization", 3)).toEqual([0.5, 0.1, 0.1]);
+    expect(getNumber(nl, "SYSTEM", "nat")).toBe(2);
+  });
+
+  it("skips empty list items", () => {
+    expect(values("&SYSTEM\n celldm(1)=10.2,,1.6\n/")).toEqual({ "celldm(1)": "10.2", "celldm(3)": "1.6" });
+  });
+
+  it("reads the cards after a namelist closed on its last entry's line", () => {
+    const nl = parseQeNamelist("&SYSTEM\n nat=1 /\n&ELECTRONS\n conv_thr=1d-8\n/");
+    expect(nl.map((n) => n.name)).toEqual(["SYSTEM", "ELECTRONS"]);
+    expect(getNumber(nl, "ELECTRONS", "conv_thr")).toBe(1e-8);
+  });
+});

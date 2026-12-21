@@ -15,7 +15,7 @@ function parseFraction(s: string): number {
 }
 
 function parseComponent(expr: string): { coeffs: number[]; offset: number } {
-  const cleaned = expr.replace(/\s+/g, "");
+  const cleaned = expr.replace(/\s+/g, "").toLowerCase(); // "X,Y,Z" is as legal as "x,y,z"
   let offset = 0;
   const coeffs = [0, 0, 0];
 

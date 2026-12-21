@@ -175,7 +175,8 @@ function improvedTangent(
  * Linear band interpolation between two structures with minimum-image
  * unwrapping, so atoms take the short way across periodic boundaries.
  * Endpoints must share the atom count, species order, and lattice
- * (fixed-cell NEB); returns `count` images including both endpoints.
+ * (fixed-cell NEB); returns `count` images including both endpoints. Images
+ * keep the start's other fields, so a molecule (`moleculeBox`) stays one.
  */
 export function interpolateBand(
   start: Structure,
@@ -206,17 +207,16 @@ export function interpolateBand(
   const deltas: Float64Array[] = start.sites.map((site, i) => {
     const a = site.frac;
     const b = end.sites[i].frac;
-    return micDisplacement(
-      new Float64Array([b[0] - a[0], b[1] - a[1], b[2] - a[2]]),
-      G,
-    );
+    const d = new Float64Array([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+    // a molecule has no periodic images: no short way across its box
+    return start.moleculeBox ? d : micDisplacement(d, G);
   });
 
   const images: Structure[] = [];
   for (let img = 0; img < count; img++) {
     const t = img / (count - 1);
     images.push({
-      lattice: start.lattice,
+      ...start,
       sites: start.sites.map((site, i) => ({
         ...site,
         frac: new Float64Array([

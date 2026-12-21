@@ -429,3 +429,10 @@ describe("kpointsToPW", () => {
     }
   });
 });
+
+it.each(["K_POINTS{automatic}", "K_POINTS { automatic }", "K_POINTS ( automatic )", "k_points AUTOMATIC"])(
+  "reads the title line '%s'",
+  (title) => {
+    expect(fromPWKPoints(`${title}\n4 4 2 0 0 1\n`)).toEqual({ mode: "automatic", grid: [4, 4, 2], shift: [0, 0, 1] });
+  },
+);

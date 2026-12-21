@@ -24,6 +24,9 @@ function isMatrix(size: SupercellSize): size is Matrix {
  * pymatgen's `Structure.__mul__` (make_supercell) is used: the new basis
  * is U @ oldBasis and lattice points are replicated by |det(U)|.
  *
+ * Every copy of a site keeps its species and properties (magmom, kind,
+ * selective-dynamics flags, …).
+ *
  * @param structure - The input structure.
  * @param size - Supercell size: number (isotropic), [nx, ny, nz], or 3x3 integer matrix.
  * @returns A new Structure with the supercell applied.
@@ -70,8 +73,10 @@ export function supercell(structure: Structure, size: SupercellSize): Structure 
       }
 
       sites.push({
-        species: site.species,
+        ...site,
         frac,
+        // each copy its own map: properties are mutable
+        ...(site.properties ? { properties: { ...site.properties } } : {}),
       });
     }
   }
@@ -79,5 +84,9 @@ export function supercell(structure: Structure, size: SupercellSize): Structure 
   return {
     lattice: newLattice,
     sites,
+    // says that the sites carry selective-dynamics flags, which the copies keep
+    ...(structure.selectiveDynamics !== undefined
+      ? { selectiveDynamics: structure.selectiveDynamics }
+      : {}),
   };
 }

@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createLattice } from "@/core/lattice";
+import { createMatrix } from "@/core/matrix/matrix";
+import { applyStrain } from "@/core/structure/operations/applyStrain";
 import { matchStructures } from "@/core/structure/operations/symmetry/matchStructures";
 import type { Structure } from "@/core/structure";
 
@@ -16,6 +18,7 @@ import {
   naCl,
   siDiamond,
   triclinicP1,
+  wBCC,
 } from "../../../../fixtures/structures";
 
 /** Rigidly shift every site by `t` (fractional). */
@@ -61,16 +64,44 @@ describe("matchStructures", () => {
     expect(result.matches).toBe(false);
   });
 
-  // Known bug: b's lattice is never compared with a's (b's fracs are measured
-  // in a's lattice), so both 2-site primitives at (0,0,0)+(½,½,½) "match"
-  // although one cell is fcc (60°) and the other simple cubic.
-  it.fails("does not match polymorphs: rocksalt vs CsCl-type NaCl", async () => {
+  // Both primitives have 2 sites at (0,0,0)+(½,½,½): only the lattices differ.
+  it("does not match polymorphs: rocksalt vs CsCl-type NaCl", async () => {
     const b2 = relabel(csCl, "Cs", "Na");
     const result = await matchStructures(naCl, b2);
 
     expect(result.matches).toBe(false);
     expect(result.rms).toBeNull();
     expect(result.maxDistance).toBeNull();
+  });
+
+  it("does not match bcc and fcc of one element", async () => {
+    const result = await matchStructures(relabel(wBCC, "W", "Cu"), cuFCC);
+    expect(result.matches).toBe(false);
+  });
+
+  it("matches the same crystal at another volume, but not a sheared one", async () => {
+    const strain = (e: number[]) => applyStrain(naCl, createMatrix(3, 3, e));
+    const compressed = strain([-0.05, 0, 0, 0, -0.05, 0, 0, 0, -0.05]);
+    const sheared = strain([0, 0.3, 0, 0.3, 0, 0, 0, 0, 0]);
+    expect((await matchStructures(naCl, compressed)).matches).toBe(true);
+    expect((await matchStructures(naCl, sheared)).matches).toBe(false);
+  });
+
+  // 80 atoms in a cubic cell (48 lattice rotations) that match nowhere: once took 47 s.
+  it("rejects a large cubic P1 cell quickly", async () => {
+    const random = (seed: number): Structure => {
+      const rng = seededRandom(seed);
+      return {
+        lattice: createLattice([12, 0, 0, 0, 12, 0, 0, 0, 12]),
+        sites: Array.from({ length: 80 }, () => ({
+          species: { symbol: "Si" },
+          frac: new Float64Array([rng(), rng(), rng()]),
+        })),
+      };
+    };
+    const t0 = performance.now();
+    expect((await matchStructures(random(1), random(2))).matches).toBe(false);
+    expect(performance.now() - t0).toBeLessThan(5000);
   });
 
   // Perturbed P1 cells: rms is the displacement in angstrom.
@@ -161,10 +192,9 @@ describe("supercell equivalence", () => {
     expect((await matchStructures(prim, noisy, 0.01)).matches).toBe(true);
   });
 
-  // Known bug: when the perturbed cell is detected as a centred subgroup
-  // (here C2/m, 12) the standardized primitive bases differ and no match is
-  // found at any tolerance, even without the supercell.
-  it.fails("matches noisy diamond detected as a centred subgroup", async () => {
+  // The perturbed cell is detected as a centred subgroup (C2/m, 12), whose
+  // standardized primitive basis is another one of the same lattice.
+  it("matches noisy diamond detected as a centred subgroup", async () => {
     const prim = (await getSymmetry(siDiamond)).primitive;
     const noisy = perturb(prim, 0.001, { rng: seededRandom(1) });
 

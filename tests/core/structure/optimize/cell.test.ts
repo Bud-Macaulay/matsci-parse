@@ -70,6 +70,36 @@ const OPTIMIZERS: [string, () => Optimizer][] = [
   ["CG", () => createCG({ fmax: 1e-4, smax: 1e-6 })],
 ];
 
+describe("cell relaxation of a left-handed cell", () => {
+  // The same crystal with a and b swapped: det < 0 throughout.
+  const swapRows = (b: number[]) => [...b.slice(3, 6), ...b.slice(0, 3), ...b.slice(6)];
+  const swap = (f: number[]) => [f[1], f[0], f[2]];
+
+  it.each(
+    OPTIMIZERS.flatMap(([name, make]) => [
+      [name, make, false] as const,
+      [`${name} with energies`, make, true] as const,
+    ]),
+  )("%s takes the same path as the right-handed one", (_, make, energies) => {
+    const [right, left] = [make(), make()];
+    let r = start();
+    let l = makeStructure(
+      createLattice(swapRows(B_START)),
+      F_START.map(swap),
+    ) as never as typeof r;
+    for (let k = 0; k < 60; k++) {
+      const { forces, stress, energy } = model(r); // a rigid relabelling: same forces and stress
+      const e = energies ? energy : undefined;
+      r = right.step(r as never, forces, stress, e).structure as never;
+      l = left.step(l as never, forces, stress, e).structure as never;
+      swapRows(Array.from(r.lattice.basis.data)).forEach((x, i) =>
+        expect(l.lattice.basis.data[i]).toBeCloseTo(x, 6),
+      );
+    }
+    expect(r.lattice.basis.data[0]).not.toBeCloseTo(B_START[0], 2); // it did relax
+  });
+});
+
 describe("cell relaxation on a skewed cell", () => {
   it("cell generalized force is −∂E/∂B at fixed fractional coords", () => {
     const s = start();

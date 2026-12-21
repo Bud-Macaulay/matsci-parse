@@ -223,13 +223,15 @@ export function cellScale(
   return trial > maxCellStrain ? maxCellStrain / trial : 1;
 }
 
-/** Revert newB onto oldB when the volume is non-positive/non-finite. */
+/** Revert newB onto oldB when the step would collapse or invert the cell:
+ * the signed volume must stay finite, non-zero and of the same handedness
+ * (a left-handed cell has a negative one throughout). */
 export function ensurePositiveVolume(
   newB: Float64Array,
   oldB: Float64Array,
 ): boolean {
   const det = determinant(createMatrix(3, 3, newB));
-  if (!Number.isFinite(det) || det <= 0) {
+  if (!Number.isFinite(det) || !(det * determinant(createMatrix(3, 3, oldB)) > 0)) {
     newB.set(oldB);
     return false;
   }
