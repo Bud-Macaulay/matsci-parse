@@ -88,3 +88,48 @@ describe("selective dynamics", () => {
     }
   });
 });
+
+describe("the scale line", () => {
+  const poscar = (scale: string, mode: string, position: string) =>
+    `x\n${scale}\n2 0 0\n0 3 0\n0 0 4\nSi\n1\n${mode}\n${position}\n`;
+  const read = (...a: Parameters<typeof poscar>) => {
+    const s = fromPOSCAR(poscar(...a));
+    const b = s.lattice.basis.data;
+    return { cell: [b[0], b[4], b[8]], frac: [...s.sites[0].frac] };
+  };
+  const close = (a: number[], b: number[]) => a.forEach((x, i) => expect(x).toBeCloseTo(b[i], 10));
+
+  it("scales the lattice and Cartesian positions, not direct ones", () => {
+    for (const { cell, frac } of [read("2", "Cartesian", "1 1.5 1"), read("2.0 ! a", "Direct", "0.5 0.5 0.25")]) {
+      close(cell, [4, 6, 8]);
+      close(frac, [0.5, 0.5, 0.25]);
+    }
+  });
+
+  it("negative: the cell volume in Å³", () => {
+    const { cell, frac } = read("-192", "Cartesian", "1 1.5 1"); // 24 Å³ as written: factor 2
+    close(cell, [4, 6, 8]);
+    close(frac, [0.5, 0.5, 0.25]);
+  });
+
+  it("three factors scale x, y and z", () => {
+    const { cell, frac } = read("1 2 3", "Cartesian", "1 1.5 1");
+    close(cell, [2, 6, 12]);
+    close(frac, [0.5, 0.5, 0.25]);
+  });
+
+  it("refuses a scale it cannot use", () => {
+    for (const bad of ["0", "x", "1 -1 1"]) expect(() => read(bad, "Direct", "0 0 0")).toThrow(/scale/);
+  });
+
+  it("toPOSCAR writes the same structure for any scale", () => {
+    expect(() => toPOSCAR(fromPOSCAR(poscar("1", "Direct", "0 0 0")), { scale: 0 })).toThrow(/scale/);
+    const s = fromPOSCAR(poscar("1", "Direct", "0.5 0.5 0.25"));
+    for (const scale of [1, 2.5])
+      for (const direct of [true, false]) {
+        const back = fromPOSCAR(toPOSCAR(s, { scale, direct }));
+        close([...back.lattice.basis.data], [...s.lattice.basis.data]);
+        close([...back.sites[0].frac], [0.5, 0.5, 0.25]);
+      }
+  });
+});

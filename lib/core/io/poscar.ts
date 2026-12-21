@@ -1,4 +1,6 @@
 import { createLattice } from "../lattice/lattice";
+import { createMatrix } from "../matrix/matrix";
+import { determinant } from "../matrix/operations/determinant";
 import { Site } from "../site/site";
 import { Structure } from "../structure/structure";
 import { assertOrdered } from "../structure/disordered";
@@ -15,6 +17,28 @@ function isCartesian(line: string): boolean {
 }
 
 /**
+ * The factors for x, y and z on the scale line (VASP's rules): one universal
+ * factor, minus the cell volume in Å³ if negative, or three separate ones.
+ */
+function scaleFactors(line: string, basis: number[]): number[] {
+  const values: number[] = [];
+  for (const token of line.split(/\s+/)) {
+    const x = Number(token);
+    if (token === "" || !Number.isFinite(x)) break; // a comment may follow
+    values.push(x);
+  }
+  if (values.length === 3 && values.every((x) => x > 0)) return values;
+  let [scale] = values;
+  if (values.length === 0 || values.length === 3 || scale === 0) {
+    throw new Error(`Invalid POSCAR scale factor "${line}"`);
+  }
+  if (scale < 0) {
+    scale = Math.cbrt(-scale / Math.abs(determinant(createMatrix(3, 3, basis))));
+  }
+  return [scale, scale, scale];
+}
+
+/**
  * Parses a POSCAR/CONTCAR string into a Structure.
  * @api
  */
@@ -24,8 +48,8 @@ export function fromPOSCAR(text: string): Structure {
   // comment/title
   r.next();
 
-  // scale factor
-  const scale = Number(r.nextTrimmed());
+  // scale factor: of the lattice vectors and of Cartesian positions
+  const scaleLine = r.nextTrimmed();
 
   // lattice vectors (row-major)
   const latticeData: number[] = [];
@@ -37,10 +61,11 @@ export function fromPOSCAR(text: string): Structure {
       throw new Error("Invalid POSCAR lattice");
     }
 
-    latticeData.push(v[0] * scale, v[1] * scale, v[2] * scale);
+    latticeData.push(v[0], v[1], v[2]);
   }
 
-  const lattice = createLattice(latticeData);
+  const scale = scaleFactors(scaleLine, latticeData);
+  const lattice = createLattice(latticeData.map((x, i) => x * scale[i % 3]));
 
   // VASP5 species names
   const symbols = r.nextTrimmed().split(/\s+/);
@@ -79,7 +104,7 @@ export function fromPOSCAR(text: string): Structure {
 
     const frac = direct
       ? new Float64Array(coords)
-      : fractional(lattice, new Float64Array(coords));
+      : fractional(lattice, Float64Array.from(coords, (x, d) => x * scale[d]));
 
     const props: Record<string, unknown> = {};
 
@@ -163,8 +188,12 @@ export function toPOSCAR(
   lines.push(title);
   lines.push(String(scale));
 
+  // The scale line multiplies the numbers below it: write them divided by it,
+  // so that the file holds this structure.
+  if (!(scale > 0)) throw new Error("toPOSCAR: scale must be positive");
+
   // lattice
-  const m = structure.lattice.basis.data;
+  const m = structure.lattice.basis.data.map((x) => x / scale);
 
   lines.push(`${m[0]} ${m[1]} ${m[2]}`);
   lines.push(`${m[3]} ${m[4]} ${m[5]}`);
@@ -185,7 +214,9 @@ export function toPOSCAR(
   lines.push(direct ? "Direct" : "Cartesian");
 
   for (const site of sites) {
-    const coords = direct ? site.frac : cartesian(structure.lattice, site);
+    const coords = direct
+      ? site.frac
+      : cartesian(structure.lattice, site).map((x) => x / scale);
 
     let line = `${coords[0]} ${coords[1]} ${coords[2]}`;
 
