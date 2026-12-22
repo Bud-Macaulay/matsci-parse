@@ -10,11 +10,15 @@ import { norm } from "@/core/matrix/operations/vector/norm";
 import type { Vec3 } from "@/core/site/site";
 import type { Structure } from "@/core/structure/structure";
 import { assertOrdered } from "@/core/structure/disordered";
-import { realTranslations, wrappedOffset, type Translations } from "../latticeSums";
+import { forEachPair } from "../latticeSums";
 import { COULOMB_EV_ANGSTROM } from "@/core/units/codata";
 
 export interface EwaldOptions {
-  /** Screening parameter. Defaults to an auto value balancing real/reciprocal cost. */
+  /**
+   * Screening parameter. Defaults to pymatgen's value, (n / (sqrt(2) V^2))^(1/3) pi.
+   * Above 100 sites, {@link ewaldSum} uses 2.5 times that: the same total about
+   * twice as fast, but split differently into real, reciprocal and point terms.
+   */
   eta?: number;
   /** Real-space cutoff in Angstrom. Defaults to auto from `accuracy`. */
   realCutoff?: number;
@@ -54,16 +58,16 @@ interface EwaldParams {
   eta: number;
   sqrtEta: number;
   rmax: number;
-  rmax2: number;
   gmax: number;
   erfcFn: (x: number) => number;
 }
 
-/** Screening and cutoffs from the options (all geometry-only). */
+/** Screening and cutoffs from the options (all geometry-only); `etaScale` multiplies the default eta. */
 function ewaldParams(
   structure: Structure,
   opts: EwaldOptions,
   ctx: string,
+  etaScale = 1,
 ): EwaldParams {
   const n = structure.sites.length;
   const accuracy = opts.accuracy ?? 8;
@@ -76,7 +80,7 @@ function ewaldParams(
       ? "exact"
       : "fast",
   );
-  const eta = opts.eta ?? Math.cbrt(n / Math.SQRT2 / vol ** 2) * Math.PI;
+  const eta = opts.eta ?? etaScale * Math.cbrt(n / Math.SQRT2 / vol ** 2) * Math.PI;
   if (!(eta > 0 && Number.isFinite(eta))) {
     throw new Error(`${ctx}: eta must be positive`);
   }
@@ -84,36 +88,7 @@ function ewaldParams(
   const accf = Math.sqrt(accuracy * Math.LN10);
   const rmax = opts.realCutoff ?? accf / sqrtEta;
   const gmax = opts.reciprocalCutoff ?? 2 * sqrtEta * accf;
-  return { vol, eta, sqrtEta, rmax, rmax2: rmax * rmax, gmax, erfcFn };
-}
-
-/**
- * S_ij = sum of erfc(sqrt(eta) r) / r over the periodic images r = d + T
- * of a pair with wrapped offset d, for 0 < r <= rmax. Allocation-free.
- */
-function pairImageSum(
-  d: Float64Array,
-  tr: Translations,
-  p: EwaldParams,
-): number {
-  const dx = d[0];
-  const dy = d[1];
-  const dz = d[2];
-  const { T, tLen, nT } = tr;
-  const { rmax, rmax2, sqrtEta, erfcFn } = p;
-  const tStop = rmax + Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-9;
-  let s = 0;
-  for (let t = 0; t < nT && tLen[t] <= tStop; t++) {
-    const x = dx + T[3 * t];
-    const y = dy + T[3 * t + 1];
-    const z = dz + T[3 * t + 2];
-    const r2 = x * x + y * y + z * z;
-    // The zero translation of a self pair lands here (r2 = 0).
-    if (r2 > rmax2 || r2 < 1e-16) continue;
-    const r = Math.sqrt(r2);
-    s += erfcFn(sqrtEta * r) / r;
-  }
-  return s;
+  return { vol, eta, sqrtEta, rmax, gmax, erfcFn };
 }
 
 /**
@@ -259,29 +234,22 @@ export function ewaldSum(
     throw new Error("ewaldSum: charges must be finite");
   }
 
-  const p = ewaldParams(structure, opts, "ewaldSum");
+  // A visited real-space pair costs several times a reciprocal-space term, so
+  // a larger eta (shorter real-space cutoff) is quicker; see EwaldOptions.eta.
+  const p = ewaldParams(structure, opts, "ewaldSum", n > 100 ? 2.5 : 1);
   const { vol, eta } = p;
-  const sites = structure.sites;
 
-  // Real space: pairs j >= i over translations enumerated once. i<j pairs
-  // count twice (both orderings), self-images once each (the translation
-  // box is symmetric, so +/-T both appear); the outer 1/2 fixes the double
-  // count as usual.
-  const tr = realTranslations(structure, p.rmax, "ewaldSum");
-  const B = structure.lattice.basis.data;
-  const d = new Float64Array(3);
+  // Real space: a visit stands for both orders of the pair, which cancels the
+  // outer 1/2.
+  const { sqrtEta, erfcFn } = p;
   let pairSum = 0;
-  for (let i = 0; i < n; i++) {
-    if (q[i] === 0) continue;
-    for (let j = i; j < n; j++) {
-      const qiqj = q[i] * q[j];
-      if (qiqj === 0) continue;
-      wrappedOffset(sites[i].frac, sites[j].frac, B, d);
-      const s = pairImageSum(d, tr, p);
-      pairSum += (i === j ? 1 : 2) * qiqj * s;
-    }
-  }
-  const real = 0.5 * COULOMB_EV_ANGSTROM * pairSum;
+  forEachPair(structure, p.rmax, "ewaldSum", (i, j, r2) => {
+    const qiqj = q[i] * q[j];
+    if (qiqj === 0 || r2 < 1e-16) return;
+    const r = Math.sqrt(r2);
+    pairSum += (qiqj * erfcFn(sqrtEta * r)) / r;
+  });
+  const real = COULOMB_EV_ANGSTROM * pairSum;
 
   // Reciprocal space over the charged sites only (uncharged ones add
   // nothing to S(G)); each visit stands for a +/-G pair, hence the 2.
@@ -351,22 +319,20 @@ export function ewaldMatrix(
   assertOrdered(structure, "ewaldMatrix");
   const n = structure.sites.length;
   const p = ewaldParams(structure, opts, "ewaldMatrix");
-  const sites = structure.sites;
   const K = new Float64Array(n * n);
   // All terms fill the upper triangle (j >= i); mirrored at the end.
 
-  // Real space: E_real = 1/2 C sum_ij q_i q_j S_ij, so K_ij = C S_ij / 2
-  // (q^T K q then counts each i<j pair twice, as it should).
-  const tr = realTranslations(structure, p.rmax, "ewaldMatrix");
-  const B = structure.lattice.basis.data;
+  // Real space: E_real = 1/2 C sum_ij q_i q_j S_ij over ordered pairs, so
+  // K_ij = C S_ij / 2; an atom's own image counts for +T and -T.
+  const { sqrtEta, erfcFn } = p;
   const halfC = 0.5 * COULOMB_EV_ANGSTROM;
-  const d = new Float64Array(3);
-  for (let i = 0; i < n; i++) {
-    for (let j = i; j < n; j++) {
-      wrappedOffset(sites[i].frac, sites[j].frac, B, d);
-      K[i * n + j] = halfC * pairImageSum(d, tr, p);
-    }
-  }
+  forEachPair(structure, p.rmax, "ewaldMatrix", (i, j, r2) => {
+    if (r2 < 1e-16) return;
+    const r = Math.sqrt(r2);
+    const s = (halfC * erfcFn(sqrtEta * r)) / r;
+    if (i === j) K[i * n + i] += 2 * s;
+    else K[Math.min(i, j) * n + Math.max(i, j)] += s;
+  });
 
   // Reciprocal space: |S(G)|^2 = sum_ij q_i q_j (c_i c_j + s_i s_j), so
   // each G adds the rank-2 update w_G (c c^T + s s^T); the 2 counts its -G.

@@ -1,7 +1,7 @@
 import type { Structure } from "../../structure";
 import { assertOrdered } from "../../disordered";
 import { volume } from "../../properties/volume";
-import { realTranslations, wrappedOffset } from "../latticeSums";
+import { forEachPair } from "../latticeSums";
 import { SymbolToAtomicNumber } from "../../../data/periodictable/atomicData";
 import { getNeutronScatteringLength } from "../../../data/periodictable/neutronScattering";
 
@@ -103,33 +103,24 @@ export function calculatePdf(structure: Structure, options: PdfOptions = {}): Pd
   for (const u of U) uMax = Math.max(uMax, u);
   const reach = TAIL * Math.sqrt(2 * uMax);
   const cutoff = rMax + reach;
-  const cutoff2 = cutoff * cutoff;
-  const tr = realTranslations(structure, cutoff, "calculatePdf");
-  const B = structure.lattice.basis.data;
-  const off = new Float64Array(3);
   const widths = new Map<number, Map<number, number>>(); // s -> round(d * 1e9) -> sum f_i f_j
-  // Each unordered pair once (i < j stands for both orders, hence the 2), its
-  // images nearest first, stopping once no image can be within the cutoff.
-  for (let i = 0; i < n; i++) {
-    for (let j = i; j < n; j++) {
-      const s = Math.sqrt(U[i] + U[j]);
-      const w = (i === j ? 1 : 2) * f[i] * f[j];
+  // The merged pairs of each two values of U, looked up without hashing s.
+  const kinds = [...new Set(U)];
+  const kindOf = U.map((u) => kinds.indexOf(u));
+  const pairsOf = kinds.map((ua) =>
+    kinds.map((ub) => {
+      const s = Math.sqrt(ua + ub);
       let pairs = widths.get(s);
       if (pairs === undefined) widths.set(s, (pairs = new Map()));
-      wrappedOffset(sites[i].frac, sites[j].frac, B, off);
-      const tStop = cutoff + Math.hypot(off[0], off[1], off[2]) + 1e-9;
-      for (let t = 0; t < tr.nT && tr.tLen[t] <= tStop; t++) {
-        const x = off[0] + tr.T[3 * t];
-        const y = off[1] + tr.T[3 * t + 1];
-        const z = off[2] + tr.T[3 * t + 2];
-        const d2 = x * x + y * y + z * z;
-        if (!(d2 > 0) || d2 > cutoff2) continue; // squared test first: most images are beyond
-        const d = Math.sqrt(d2);
-        const key = Math.round(d * 1e9);
-        pairs.set(key, (pairs.get(key) ?? 0) + w);
-      }
-    }
-  }
+      return pairs;
+    }),
+  );
+  forEachPair(structure, cutoff, "calculatePdf", (i, j, d2) => {
+    if (d2 === 0) return;
+    const pairs = pairsOf[kindOf[i]][kindOf[j]];
+    const key = Math.round(Math.sqrt(d2) * 1e9);
+    pairs.set(key, (pairs.get(key) ?? 0) + 2 * f[i] * f[j]); // 2: both orders
+  });
 
   // Each Gaussian on the uniform grid by recurrence, without exp per point:
   // with x_k = (r_k - d)/s and D = rStep/s, e^(-x_(k+1)^2/2) = e^(-x_k^2/2) q_k,

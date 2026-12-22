@@ -1,7 +1,7 @@
 import type { Structure } from "../../structure";
 import { assertOrdered } from "../../disordered";
 import { volume } from "../../properties/volume";
-import { realTranslations, wrappedOffset } from "../latticeSums";
+import { forEachPair } from "../latticeSums";
 
 /** Options for {@link calculateRdf}. */
 export interface RdfOptions {
@@ -64,33 +64,19 @@ export function calculateRdf(structure: Structure, options: RdfOptions = {}): Rd
   const count = new Float64Array(E);
   for (const e of elementOf) count[e]++;
 
-  // counts[(a * E + b) * nBins + k]: b atoms in bin k around a atoms. Each
-  // unordered pair once, counted for both orders; an atom's own images once
-  // each (+T and -T are both translations). Nearest images first, stopping
-  // once none can be within rMax.
+  // counts[(a * E + b) * nBins + k]: b atoms in bin k around a atoms, each
+  // pair counted for both orders. A distance on a bin edge belongs to the bin
+  // below, whichever way its last digits round (perfect crystals have many).
   const counts = new Float64Array(E * E * nBins);
-  const tr = realTranslations(structure, rMax, "calculateRdf");
-  const B = structure.lattice.basis.data;
-  const off = new Float64Array(3);
-  const rMax2 = rMax * rMax;
-  for (let i = 0; i < n; i++) {
+  const EDGE = 1e-9;
+  forEachPair(structure, rMax + EDGE * dr, "calculateRdf", (i, j, d2) => {
+    if (d2 === 0) return;
     const a = elementOf[i];
-    for (let j = i; j < n; j++) {
-      const b = elementOf[j];
-      wrappedOffset(sites[i].frac, sites[j].frac, B, off);
-      const tStop = rMax + Math.sqrt(off[0] ** 2 + off[1] ** 2 + off[2] ** 2) + 1e-9;
-      for (let t = 0; t < tr.nT && tr.tLen[t] <= tStop; t++) {
-        const x = off[0] + tr.T[3 * t];
-        const y = off[1] + tr.T[3 * t + 1];
-        const z = off[2] + tr.T[3 * t + 2];
-        const d2 = x * x + y * y + z * z;
-        if (!(d2 > 0) || d2 > rMax2) continue;
-        const k = Math.min(nBins, Math.ceil(Math.sqrt(d2) / dr)) - 1;
-        counts[(a * E + b) * nBins + k]++;
-        if (j !== i) counts[(b * E + a) * nBins + k]++;
-      }
-    }
-  }
+    const b = elementOf[j];
+    const k = Math.min(nBins, Math.max(1, Math.ceil(Math.sqrt(d2) / dr - EDGE))) - 1;
+    counts[(a * E + b) * nBins + k]++;
+    counts[(b * E + a) * nBins + k]++;
+  });
 
   // exact shell volumes, 4/3 pi (r_hi^3 - r_lo^3)
   const shell = Float64Array.from({ length: nBins }, (_, k) => {

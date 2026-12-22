@@ -529,7 +529,7 @@ export const types: Record<string, Desc> = {
       {
         "name": "eta",
         "optional": true,
-        "doc": "Screening parameter. Defaults to an auto value balancing real/reciprocal cost.",
+        "doc": "Screening parameter. Defaults to pymatgen's value, (n / (sqrt(2) V^2))^(1/3) pi.\nAbove 100 sites, {@link ewaldSum} uses 2.5 times that: the same total about\ntwice as fast, but split differently into real, reciprocal and point terms.",
         "type": {
           "k": "number"
         }
