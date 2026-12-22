@@ -11,7 +11,9 @@ export interface RdfOptions {
   nBins?: number;
 }
 
-/** A radial distribution function, total and per pair of elements. */
+/** A radial distribution function, total and per pair of elements, with the
+ * running coordination numbers. "Element" is the species symbol as stored, so
+ * differently charged labels ("Fe2+", "Fe3+") are kept apart. */
 export interface Rdf {
   /** Bin centres, in angstroms. */
   r: number[];
@@ -19,6 +21,12 @@ export interface Rdf {
   g: number[];
   /** g_ab(r) per unordered pair of element symbols, keyed "A-B" (A <= B). */
   partials: Record<string, number[]>;
+  /** Running coordination numbers: `coordination[A][B][k]` is the mean number of
+   * B atoms around an A atom within the outer edge of bin k. Not symmetric:
+   * in CaF2 a Ca has 8 F around it, an F has 4 Ca. */
+  coordination: Record<string, Record<string, number[]>>;
+  /** The same for any atom around any atom. */
+  meanCoordination: number[];
 }
 
 /**
@@ -39,7 +47,7 @@ export interface Rdf {
  *
  * @param structure - Ordered periodic structure (angstroms).
  * @param options - Range and number of bins.
- * @returns Bin centres, total and partial g(r).
+ * @returns Bin centres, total and partial g(r), and coordination numbers.
  * @api
  */
 export function calculateRdf(structure: Structure, options: RdfOptions = {}): Rdf {
@@ -102,5 +110,23 @@ export function calculateRdf(structure: Structure, options: RdfOptions = {}): Rd
     g[k] = total / (n * (n / vol) * shell[k]);
   }
 
-  return { r, g, partials };
+  // the counts summed outwards, per central atom
+  const running = (centres: number, inBin: (k: number) => number) => {
+    let sum = 0;
+    return Array.from({ length: nBins }, (_, k) => (sum += inBin(k)) / centres);
+  };
+  const coordination: Record<string, Record<string, number[]>> = {};
+  for (let a = 0; a < E; a++) {
+    coordination[elements[a]] = {};
+    for (let b = 0; b < E; b++) {
+      coordination[elements[a]][elements[b]] = running(count[a], (k) => counts[(a * E + b) * nBins + k]);
+    }
+  }
+  const meanCoordination = running(n, (k) => {
+    let all = 0;
+    for (let ab = 0; ab < E * E; ab++) all += counts[ab * nBins + k];
+    return all;
+  });
+
+  return { r, g, partials, coordination, meanCoordination };
 }

@@ -57,6 +57,29 @@ describe("calculateRdf", () => {
     expect(partials["Na-Na"][firstShell]).toBe(0);
   });
 
+  it("counts the neighbours up to r, both ways round a pair", () => {
+    // Fluorite: 8 F around Ca at a√3/4, 4 Ca around F; F–F 6 at a/2; Ca–Ca 12 at a/√2.
+    // Charged labels, whose own "-" also appears in the pair names.
+    const a = 5.463;
+    const fcc = [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]];
+    const at = (symbol: string, q: number) =>
+      fcc.map((f) => ({ species: { symbol }, frac: Float64Array.from(f, (x) => (x + q) % 1) }));
+    const fluorite = {
+      lattice: createLattice([a, 0, 0, 0, a, 0, 0, 0, a]),
+      sites: [...at("Ca2+", 0), ...at("F-", 0.25), ...at("F-", 0.75)],
+    };
+    const { coordination: n, meanCoordination, partials } = calculateRdf(fluorite, { rMax: 6, nBins: 120 });
+    const k = (r: number) => Math.round(r / 0.05) - 1;
+    expect(Object.keys(partials)).toEqual(["Ca2+-Ca2+", "Ca2+-F-", "F--F-"]);
+    expect(n["Ca2+"]["F-"][k(2.3)]).toBe(0);
+    expect(n["Ca2+"]["F-"][k(2.5)]).toBe(8);
+    expect(n["F-"]["Ca2+"][k(2.5)]).toBe(4);
+    expect(n["F-"]["F-"][k(2.8)]).toBe(6);
+    expect(n["Ca2+"]["Ca2+"][k(4)]).toBe(12);
+    // any atom: (4 Ca with 8 + 8 F with 4) / 12
+    expect(meanCoordination[k(2.5)]).toBeCloseTo(64 / 12, 12);
+  });
+
   it("rejects bad options", () => {
     expect(() => calculateRdf(sc, { rMax: 0 })).toThrow();
     expect(() => calculateRdf(sc, { nBins: 2.5 })).toThrow();

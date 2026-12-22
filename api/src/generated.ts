@@ -2035,6 +2035,34 @@ export const types: Record<string, Desc> = {
             }
           }
         }
+      },
+      {
+        "name": "coordination",
+        "optional": false,
+        "doc": "Running coordination numbers: `coordination[A][B][k]` is the mean number of\nB atoms around an A atom within the outer edge of bin k. Not symmetric:\nin CaF2 a Ca has 8 F around it, an F has 4 Ca.",
+        "type": {
+          "k": "record",
+          "of": {
+            "k": "record",
+            "of": {
+              "k": "array",
+              "of": {
+                "k": "number"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "meanCoordination",
+        "optional": false,
+        "doc": "The same for any atom around any atom.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
       }
     ]
   },
@@ -3035,7 +3063,7 @@ export const endpoints: Endpoint[] = [
       "k": "ref",
       "name": "Rdf"
     },
-    "returnsDoc": "Bin centres, total and partial g(r).",
+    "returnsDoc": "Bin centres, total and partial g(r), and coordination numbers.",
     "async": false
   },
   {

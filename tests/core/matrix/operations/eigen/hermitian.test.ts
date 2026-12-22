@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMatrix } from "@/core/matrix/matrix";
 import { eigh } from "@/core/matrix/operations/eigen/eigh";
 import { hermitianEigenvalues } from "@/core/matrix/operations/eigen/hermitian";
+import { hermitianEigen } from "@/core/matrix/operations/eigen/hermitianEigen";
 import { hermitianWindow } from "@/core/matrix/operations/eigen/hermitianWindow";
 import { hermitianBandEigenvalues, lowerBandwidth } from "@/core/matrix/operations/eigen/hermitianBand";
 
@@ -63,6 +64,89 @@ describe("hermitianEigenvalues", () => {
       for (let j = i + 1; j < n; j++) lower[2 * (i * n + j)] = lower[2 * (i * n + j) + 1] = NaN;
     }
     expect(Array.from(hermitianEigenvalues(lower, n))).toEqual(Array.from(hermitianEigenvalues(h.slice(), n)));
+  });
+});
+
+describe("hermitianEigen", () => {
+  /** Largest |component| of H·v_k − λ_k·v_k, and of V†V − 1, over the vectors formed. */
+  function errors(h: Float64Array, n: number, nvec: number, { values, vectors }: ReturnType<typeof hermitianEigen>) {
+    let residual = 0;
+    let overlap = 0;
+    for (let k = 0; k < nvec; k++) {
+      for (let i = 0; i < n; i++) {
+        let re = -values[k] * vectors[2 * (i * nvec + k)];
+        let im = -values[k] * vectors[2 * (i * nvec + k) + 1];
+        for (let j = 0; j < n; j++) {
+          const [hr, hi] = [h[2 * (i * n + j)], h[2 * (i * n + j) + 1]];
+          const [vr, vi] = [vectors[2 * (j * nvec + k)], vectors[2 * (j * nvec + k) + 1]];
+          re += hr * vr - hi * vi;
+          im += hr * vi + hi * vr;
+        }
+        residual = Math.max(residual, Math.abs(re), Math.abs(im));
+      }
+      for (let l = 0; l < nvec; l++) {
+        let re = k === l ? -1 : 0;
+        let im = 0;
+        for (let i = 0; i < n; i++) {
+          const [ar, ai] = [vectors[2 * (i * nvec + k)], vectors[2 * (i * nvec + k) + 1]];
+          const [br, bi] = [vectors[2 * (i * nvec + l)], vectors[2 * (i * nvec + l) + 1]];
+          re += ar * br + ai * bi;
+          im += ar * bi - ai * br;
+        }
+        overlap = Math.max(overlap, Math.abs(re), Math.abs(im));
+      }
+    }
+    return { residual, overlap };
+  }
+
+  it("solves a known 2×2", () => {
+    // [[2, 1+i], [1−i, 5]]: trace 7, det 8, so λ = (7 ± √17)/2
+    const { values } = hermitianEigen(new Float64Array([2, 0, 1, 1, 1, -1, 5, 0]), 2);
+    expect(values[0]).toBeCloseTo((7 - Math.sqrt(17)) / 2, 12);
+    expect(values[1]).toBeCloseTo((7 + Math.sqrt(17)) / 2, 12);
+  });
+
+  it.each([1, 2, 3, 7, 24, 60])("eigenpairs for n = %i; the input is kept", (n) => {
+    const h = randomHermitian(n, 31 + n);
+    const before = h.slice();
+    const eig = hermitianEigen(h, n);
+    expect(h).toEqual(before);
+    const { residual, overlap } = errors(h, n, n, eig);
+    expect(residual).toBeLessThan(1e-12 * n);
+    expect(overlap).toBeLessThan(1e-13 * n);
+    hermitianEigenvalues(h, n).forEach((v, k) => expect(eig.values[k]).toBeCloseTo(v, 11));
+  });
+
+  it("handles degenerate eigenvalues", () => {
+    // 3·1 − 4·x·x† with |x| = 1: 3 (n − 1 times) and −1
+    const n = 5;
+    const x = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]];
+    const h = new Float64Array(2 * n * n);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        h[2 * (i * n + j)] = (i === j ? 3 : 0) - (4 / n) * (x[i][0] * x[j][0] + x[i][1] * x[j][1]);
+        h[2 * (i * n + j) + 1] = (-4 / n) * (x[i][1] * x[j][0] - x[i][0] * x[j][1]);
+      }
+    }
+    const eig = hermitianEigen(h, n);
+    [-1, 3, 3, 3, 3].forEach((v, k) => expect(eig.values[k]).toBeCloseTo(v, 12));
+    const { residual, overlap } = errors(h, n, n, eig);
+    expect(residual).toBeLessThan(1e-12);
+    expect(overlap).toBeLessThan(1e-12);
+  });
+
+  it("forms only the lowest nvec eigenvectors when asked", () => {
+    const n = 12;
+    const h = randomHermitian(n, 8);
+    const eig = hermitianEigen(h, n, 4);
+    expect(eig.values).toHaveLength(n);
+    expect(eig.vectors).toHaveLength(2 * n * 4);
+    expect(errors(h, n, 4, eig).residual).toBeLessThan(1e-12);
+    expect(hermitianEigen(h, n, 0).vectors).toHaveLength(0);
+  });
+
+  it("refuses an array of the wrong length", () => {
+    expect(() => hermitianEigen(new Float64Array(9), 3)).toThrow(/expected 18 entries/);
   });
 });
 
