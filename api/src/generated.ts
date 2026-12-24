@@ -958,6 +958,17 @@ export const types: Record<string, Desc> = {
         "type": {
           "k": "number"
         }
+      },
+      {
+        "name": "segmentDensities",
+        "optional": true,
+        "doc": "Number of k-points of each segment, in the order of `segments`, for a\npath whose segments differ. Used instead of `density` when set.",
+        "type": {
+          "k": "array",
+          "of": {
+            "k": "number"
+          }
+        }
       }
     ]
   },

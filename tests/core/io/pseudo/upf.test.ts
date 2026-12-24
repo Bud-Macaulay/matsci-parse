@@ -201,7 +201,9 @@ describe("UPF parser", () => {
       expect(pp.paw!.aeVloc.length).toBe(1095);
       expect(pp.paw!.occupations.length).toBeGreaterThan(0);
       expect(pp.paw!.aeWfcs.length).toBe(4);
-      expect(pp.paw!.psWfcs.length).toBe(2);
+      // one per projector, not the two atomic orbitals
+      expect(pp.paw!.psWfcs.length).toBe(4);
+      expect(pp.pswfc.length).toBe(2);
     });
 
     it("parses GIPAW data", () => {

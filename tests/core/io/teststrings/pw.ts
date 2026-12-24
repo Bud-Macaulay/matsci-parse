@@ -242,18 +242,18 @@ Si  0.0   0.0   0.0
 Si  9.4335  9.4335  9.4335
 `;
 
-// ibrav=0, ATOMIC_POSITIONS crystal with Selective dynamics
+// ibrav=0, ATOMIC_POSITIONS crystal with if_pos flags
 export const selectiveDynamics = `
 &SYSTEM
   ibrav = 0
-  nat = 2
+  nat = 3
 /
 CELL_PARAMETERS angstrom
 5.0  0.0  0.0
 0.0  5.0  0.0
 0.0  0.0  5.0
 ATOMIC_POSITIONS crystal
-Selective dynamics
-Si  0.0  0.0  0.0  1  1  0
+Si  0.0  0.0  0.0  1  1  0 ! held
+Si  0.5  0.0  0.0
 Si  0.5  0.5  0.5  0  0  1
 `;

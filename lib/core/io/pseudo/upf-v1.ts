@@ -58,6 +58,9 @@ function lines(text: string): string[] {
  * Q_int norm line and numeric data lines, each followed by its own
  * PP_QFCOEF coefficient block. Q_int norms map to `q`, per-group
  * coefficients concatenate into `qfcoeff`, all in document order.
+ *
+ * Each group holds the charge of a pair i <= j for all L. The third number of
+ * its header is the angular momentum of projector j, not L, and is dropped.
  */
 function parseV1Augmentation(nonlocalSection: string | null): AugmentationData | undefined {
   if (!nonlocalSection) return undefined;
@@ -116,7 +119,6 @@ function parseV1Augmentation(nonlocalSection: string | null): AugmentationData |
     }
     const i = parseInt(m[1], 10);
     const j = parseInt(m[2], 10);
-    const l = parseInt(m[3], 10);
     k++;
     // Q_int norm line: first token is the norm.
     if (k < scan.length) {
@@ -135,7 +137,7 @@ function parseV1Augmentation(nonlocalSection: string | null): AugmentationData |
       }
       k++;
     }
-    qijl.push({ i, j, l, qijl: new Float64Array(data) });
+    qijl.push({ i, j, qijl: new Float64Array(data) });
   }
 
   return {
@@ -409,6 +411,12 @@ export function fromUPFv1(text: string): Pseudopotential {
     nqf: augmentation?.nqf,
     augmentation,
   };
+  if (augmentation) {
+    // one inner radius per L; without them L goes up to that of two projectors
+    const lBeta = Math.max(0, ...betas.map((b) => b.angularMomentum));
+    augmentation.nqlc = augmentation.rinner?.length ?? 2 * lBeta + 1;
+    augmentation.qWithL = false;
+  }
 
   // Parse PP_PSWFC section
   const pswfcSection = extractSection(text, "PP_PSWFC");

@@ -252,7 +252,8 @@ function parseVec3(line: string, what: string): Vec3 {
  * weights (only in reciprocal coordinates); otherwise they are written as an
  * explicit list. Paths are written in reciprocal line mode, interpolating
  * `pointsPerLine` k-points per segment (default 40 when omitted; falls back
- * to `KPath.density` if set).
+ * to `KPath.density` if set). A KPOINTS file has one number for all segments,
+ * so `KPath.segmentDensities` cannot be written.
  */
 export function toKPOINTS(
   data: KPoints,

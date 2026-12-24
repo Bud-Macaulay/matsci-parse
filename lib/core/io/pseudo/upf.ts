@@ -126,27 +126,74 @@ function parseBeta(node: XmlNode): BetaProjector {
   };
 }
 
-function parseQijlKey(key: string): { i: number; j: number; l: number } | null {
-  const m = key.match(/^PP_QIJL\.(\d+)\.(\d+)\.(\d+)$/);
+/** Indices of `PP_QIJL.i.j.L`, or of `PP_QIJ.i.j` (q_with_l="F", without L). */
+function parseQijKey(key: string): Pick<QijlFunction, "i" | "j" | "l"> | null {
+  const m = key.match(/^PP_QIJ(?:L\.(\d+)\.(\d+)\.(\d+)|\.(\d+)\.(\d+))$/);
   if (!m) return null;
-  return { i: parseIntSafe(m[1]), j: parseIntSafe(m[2]), l: parseIntSafe(m[3]) };
+  return m[3] === undefined
+    ? { i: parseIntSafe(m[4]), j: parseIntSafe(m[5]) }
+    : { i: parseIntSafe(m[1]), j: parseIntSafe(m[2]), l: parseIntSafe(m[3]) };
+}
+
+/**
+ * Position of a pair of projectors in the matrices over all i and j of a
+ * PP_AUGMENTATION, and the size of those: UPF 2 stores PP_Q and PP_QFCOEF for
+ * all, AugmentationData has one entry per function of `qijl`.
+ */
+function pairMatrix(pairs: readonly QijlFunction[]) {
+  const n = Math.max(0, ...pairs.map(({ i, j }) => Math.max(i, j)));
+  return { size: n * n, at: (i: number, j: number) => i - 1 + (j - 1) * n };
+}
+
+/** The entries (blocks of numbers) of the given pairs, from a matrix over all i and j. */
+function packPairs(matrix: Float64Array, pairs: readonly QijlFunction[]): Float64Array {
+  const { size, at } = pairMatrix(pairs);
+  const block = matrix.length / size;
+  const packed = new Float64Array(pairs.length * block);
+  pairs.forEach(({ i, j }, k) => {
+    packed.set(matrix.subarray(at(i, j) * block, (at(i, j) + 1) * block), k * block);
+  });
+  return packed;
+}
+
+/** Reverse of {@link packPairs}; the matrix is symmetric in i and j. */
+function unpackPairs(packed: Float64Array, pairs: readonly QijlFunction[]): Float64Array {
+  const { size, at } = pairMatrix(pairs);
+  const block = packed.length / pairs.length;
+  const matrix = new Float64Array(size * block);
+  pairs.forEach(({ i, j }, k) => {
+    const entry = packed.subarray(k * block, (k + 1) * block);
+    matrix.set(entry, at(i, j) * block);
+    matrix.set(entry, at(j, i) * block);
+  });
+  return matrix;
 }
 
 function parseAugmentation(node: XmlNode): AugmentationData {
   const qijl: QijlFunction[] = [];
   for (const [key, val] of entries(node)) {
-    const ids = parseQijlKey(key);
+    const ids = parseQijKey(key);
     if (ids) {
       for (const q of toArray(val)) {
         qijl.push({ ...ids, qijl: parseData(textOf(q)) });
       }
     }
   }
-  qijl.sort((a, b) => a.i - b.i || a.j - b.j || a.l - b.l);
+  qijl.sort((a, b) => a.i - b.i || a.j - b.j || (a.l ?? 0) - (b.l ?? 0));
+  const nqf = attr(node, "nqf") ? attrInt(node, "nqf") : undefined;
+  const nqlc = attr(node, "nqlc") ? attrInt(node, "nqlc") : undefined;
+
+  // pw.x writes PP_QFCOEF; toUPF used to write PP_QFCOEFF, by pair as for UPF v1
+  const qfcoefNode = node["PP_QFCOEF"] ?? node["PP_QFCOEFF"];
+  let qfcoeff = qfcoefNode ? parseData(textOf(qfcoefNode)) : undefined;
+  const withoutL = qijl.length > 0 && qijl.every((q) => q.l === undefined);
+  if (qfcoeff && withoutL && qfcoeff.length === (nqf ?? 0) * (nqlc ?? 0) * pairMatrix(qijl).size) {
+    qfcoeff = packPairs(qfcoeff, qijl);
+  }
 
   return {
-    nqf: attr(node, "nqf") ? attrInt(node, "nqf") : undefined,
-    nqlc: attr(node, "nqlc") ? attrInt(node, "nqlc") : undefined,
+    nqf,
+    nqlc,
     qWithL: attr(node, "q_with_l") ? attrBool(node, "q_with_l") : undefined,
     shape: attr(node, "shape") || undefined,
     rMatchAugfun: attr(node, "r_match_augfun")
@@ -173,9 +220,7 @@ function parseAugmentation(node: XmlNode): AugmentationData {
     multipoles: node["PP_MULTIPOLES"]
       ? parseData(textOf(node["PP_MULTIPOLES"]))
       : undefined,
-    qfcoeff: node["PP_QFCOEFF"]
-      ? parseData(textOf(node["PP_QFCOEFF"]))
-      : undefined,
+    qfcoeff,
     rinner: node["PP_RINNER"]
       ? parseData(textOf(node["PP_RINNER"]))
       : undefined,
@@ -284,18 +329,15 @@ function parseFullWfcNode(node: XmlNode): FullWfc {
   };
 }
 
+/** The waves `tag` or `tag.1`, `tag.2`, … among the children of a node. */
+function parseWaves(node: XmlNode, tag: string): FullWfc[] {
+  return entries(node)
+    .filter(([key]) => key === tag || key.startsWith(`${tag}.`))
+    .flatMap(([, val]) => toArray(val).map(parseFullWfcNode));
+}
+
 /** Parse PP_PAW, including any non-standard PP_AEWFC/PP_PSWFC children. */
 function parsePaw(node: XmlNode): PawData {
-  const innerAeWfcs: FullWfc[] = [];
-  const innerPsWfcs: FullWfc[] = [];
-  for (const [key, val] of entries(node)) {
-    if (key === "PP_AEWFC" || key.startsWith("PP_AEWFC.")) {
-      for (const wfc of toArray(val)) innerAeWfcs.push(parseFullWfcNode(wfc));
-    }
-    if (key === "PP_PSWFC" || key.startsWith("PP_PSWFC.")) {
-      for (const wfc of toArray(val)) innerPsWfcs.push(parseFullWfcNode(wfc));
-    }
-  }
   return {
     pawDataFormat: attrInt(node, "paw_data_format"),
     coreEnergy: attrNum(node, "core_energy"),
@@ -308,8 +350,8 @@ function parsePaw(node: XmlNode): PawData {
     aeVloc: node["PP_AE_VLOC"]
       ? parseData(textOf(node["PP_AE_VLOC"]))
       : new Float64Array(0),
-    aeWfcs: innerAeWfcs,
-    psWfcs: innerPsWfcs,
+    aeWfcs: parseWaves(node, "PP_AEWFC"),
+    psWfcs: parseWaves(node, "PP_PSWFC"),
   };
 }
 
@@ -495,19 +537,11 @@ export function fromUPF(text: string): Pseudopotential {
     }
   }
 
-  // PP_FULL_WFC (optional, PAW only)
-  let fullWfc: FullWfc[] | undefined;
-  if (upf["PP_FULL_WFC"]) {
-    const wfcs: FullWfc[] = [];
-    for (const [key, val] of entries(upf["PP_FULL_WFC"])) {
-      if (key === "PP_AEWFC" || key.startsWith("PP_AEWFC")) {
-        for (const wfc of toArray(val)) {
-          wfcs.push(parseFullWfcNode(wfc));
-        }
-      }
-    }
-    fullWfc = wfcs.length > 0 ? wfcs : undefined;
-  }
+  // PP_FULL_WFC (optional, PAW only): all-electron and pseudo partial waves
+  const partialWaves = (tag: string) =>
+    upf["PP_FULL_WFC"] ? parseWaves(upf["PP_FULL_WFC"], tag) : [];
+  const aeWaves = partialWaves("PP_AEWFC");
+  let fullWfc = aeWaves.length > 0 ? aeWaves : undefined;
 
   // PP_RHOATOM (required)
   if (!upf["PP_RHOATOM"]) {
@@ -537,20 +571,16 @@ export function fromUPF(text: string): Pseudopotential {
     if (paw.aeWfcs.length > 0) {
       fullWfc = [...(fullWfc ?? []), ...paw.aeWfcs];
     }
+    const psWaves = partialWaves("PP_PSWFC");
+    const relWaves = partialWaves("PP_AEWFC_REL");
     if (paw.psWfcs.length > 0 && pswfc.length === 0) {
       for (const w of paw.psWfcs) {
         pswfc.push({ l: w.l, occupation: 0, label: w.label, chi: w.aewfc });
       }
     }
     paw.aeWfcs = fullWfc ?? [];
-    paw.psWfcs =
-      paw.psWfcs.length > 0
-        ? paw.psWfcs
-        : pswfc.map((w) => ({
-            l: w.l,
-            label: w.label ?? "",
-            aewfc: w.chi,
-          }));
+    paw.psWfcs = [...psWaves, ...paw.psWfcs];
+    if (relWaves.length > 0) paw.aeWfcsRel = relWaves;
   }
 
   return {
@@ -716,9 +746,11 @@ export function toUPF(pp: Pseudopotential): string {
     if (aug.lmaxAug != null) augAttrs.push(`l_max_aug="${aug.lmaxAug}"`);
     if (aug.augmentationEpsilon != null) augAttrs.push(`augmentation_epsilon="${formatFortranNumber(aug.augmentationEpsilon)}"`);
     lines.push(`<PP_AUGMENTATION ${augAttrs.join(" ")}>`);
+    // functions without L, whose data are by pair
+    const pairs = aug.qijl?.every((q) => q.l === undefined) ? aug.qijl : undefined;
     if (aug.q) {
       lines.push("<PP_Q>");
-      lines.push(formatDataArray(aug.q));
+      lines.push(formatDataArray(pairs?.length === aug.q.length ? unpackPairs(aug.q, pairs) : aug.q));
       lines.push("</PP_Q>");
     }
     if (aug.multipoles) {
@@ -727,9 +759,9 @@ export function toUPF(pp: Pseudopotential): string {
       lines.push("</PP_MULTIPOLES>");
     }
     if (aug.qfcoeff) {
-      lines.push("<PP_QFCOEFF>");
-      lines.push(formatDataArray(aug.qfcoeff));
-      lines.push("</PP_QFCOEFF>");
+      lines.push("<PP_QFCOEF>");
+      lines.push(formatDataArray(pairs?.length ? unpackPairs(aug.qfcoeff, pairs) : aug.qfcoeff));
+      lines.push("</PP_QFCOEF>");
     }
     if (aug.rinner) {
       lines.push("<PP_RINNER>");
@@ -738,9 +770,10 @@ export function toUPF(pp: Pseudopotential): string {
     }
     if (aug.qijl) {
       for (const q of aug.qijl) {
-        lines.push(`<PP_QIJL.${q.i}.${q.j}.${q.l}>`);
+        const tag = q.l === undefined ? `PP_QIJ.${q.i}.${q.j}` : `PP_QIJL.${q.i}.${q.j}.${q.l}`;
+        lines.push(`<${tag}>`);
         lines.push(formatDataArray(q.qijl));
-        lines.push(`</PP_QIJL.${q.i}.${q.j}.${q.l}>`);
+        lines.push(`</${tag}>`);
       }
     }
     lines.push("</PP_AUGMENTATION>");
@@ -775,11 +808,16 @@ export function toUPF(pp: Pseudopotential): string {
   // PP_FULL_WFC (optional)
   if (pp.fullWfc && pp.fullWfc.length > 0) {
     lines.push("<PP_FULL_WFC>");
-    for (const wfc of pp.fullWfc) {
-      lines.push(`<PP_AEWFC l="${wfc.l}" label="${wfc.label}">`);
-      lines.push(formatDataArray(wfc.aewfc));
-      lines.push("</PP_AEWFC>");
-    }
+    const pushWaves = (tag: string, waves: FullWfc[] = []) => {
+      for (const wfc of waves) {
+        lines.push(`<${tag} l="${wfc.l}" label="${wfc.label}">`);
+        lines.push(formatDataArray(wfc.aewfc));
+        lines.push(`</${tag}>`);
+      }
+    };
+    pushWaves("PP_AEWFC", pp.fullWfc);
+    pushWaves("PP_AEWFC_REL", pp.paw?.aeWfcsRel);
+    pushWaves("PP_PSWFC", pp.paw?.psWfcs);
     lines.push("</PP_FULL_WFC>");
     lines.push("");
   }

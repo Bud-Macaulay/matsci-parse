@@ -55,6 +55,11 @@ export interface KPath {
    * (typically 40) when this field is undefined.
    */
   readonly density?: number;
+  /**
+   * Number of k-points of each segment, in the order of `segments`, for a
+   * path whose segments differ. Used instead of `density` when set.
+   */
+  readonly segmentDensities?: readonly number[];
 }
 
 /** The canonical representation of any k-point specification. */

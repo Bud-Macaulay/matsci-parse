@@ -9,7 +9,8 @@ import type { KPointsCard, KPointsList, Kpt } from "../pw/schema/cards";
 import { makeGrid, originFromQE, qeShift } from "../../kpoints/shift";
 
 const K_POINTS_HEADER = /^K_POINTS\s*[{(]?\s*(\w+)?/i;
-const NEXT_CARD =
+/** First word of any card of a pw.x input. */
+export const PW_CARD =
   /^(?:ATOMIC_SPECIES|ATOMIC_POSITIONS|CELL_PARAMETERS|K_POINTS|ADDITIONAL_K_POINTS|OCCUPATIONS|CONSTRAINTS|ATOMIC_VELOCITIES|ATOMIC_FORCES|HUBBARD|SOLVENTS)\b/i;
 
 function stripComment(line: string): string {
@@ -68,7 +69,7 @@ function extractKPointsBlock(text: string): string[] {
 
   for (let i = start + 1; i < lines.length; i++) {
     const l = lines[i].trim();
-    if (l === "" || NEXT_CARD.test(l)) break;
+    if (l === "" || PW_CARD.test(l)) break;
     block.push(l);
   }
 
@@ -79,9 +80,11 @@ function extractKPointsBlock(text: string): string[] {
 export function fromPWKPoints(text: string): KPointsCard {
   const block = extractKPointsBlock(text);
   const modeMatch = block[0].match(K_POINTS_HEADER);
-  const mode = (modeMatch?.[1]?.toLowerCase() ??
-    "automatic") as KPointsCard["mode"];
   const rest = block.slice(1);
+  // pw.x takes a card without an option as tpiba; a grid is six numbers in
+  // one line, which no list starts with
+  const defaultMode = toNumbers(rest[0] ?? "").length === 6 ? "automatic" : "tpiba";
+  const mode = (modeMatch?.[1]?.toLowerCase() ?? defaultMode) as KPointsCard["mode"];
 
   switch (mode) {
     case "automatic": {
@@ -202,17 +205,13 @@ function pathFromBandPoints(points: readonly Kpt[]): KPath {
     segments.push([nameFor(points[i]), nameFor(points[i + 1])]);
   }
 
-  // Extract density: the weight of each vertex (except the last) is the
-  // number of intermediate k-points on the segment to the next vertex.
-  // If all segment weights are equal, set KPath.density.
-  const segmentWeights = points.slice(0, -1).map((k) => k.w);
-  const density =
-    segmentWeights.length > 0 &&
-    segmentWeights.every((w) => w === segmentWeights[0])
-      ? segmentWeights[0]
-      : undefined;
-
-  return { kind: "path", points: named, segments, density };
+  // The weight of each vertex (except the last) is the number of k-points on
+  // the segment to the next vertex.
+  const segmentDensities = points.slice(0, -1).map((k) => k.w);
+  const [density] = segmentDensities;
+  return segmentDensities.every((w) => w === density)
+    ? { kind: "path", points: named, segments, density }
+    : { kind: "path", points: named, segments, segmentDensities };
 }
 
 /**
@@ -224,11 +223,14 @@ function pathFromBandPoints(points: readonly Kpt[]): KPath {
  * - automatic grids map to {@link KGrid}; shift flags become a half-step origin
  * - crystal / crystal_c and tpiba / tpiba_c lists map to {@link KPointSet}
  * - crystal_b band paths map to {@link KPath} (tpiba_b needs a lattice and
- *   is not supported)
+ *   is not supported here; `readPW` has one)
  */
 export function kpointsFromPW(text: string): KPoints {
-  const card = fromPWKPoints(text);
+  return kpointsFromCard(fromPWKPoints(text));
+}
 
+/** Convert K_POINTS card data to the canonical representation, see {@link kpointsFromPW}. */
+export function kpointsFromCard(card: KPointsCard): KPoints {
   switch (card.mode) {
     case "automatic":
       return makeGrid(card.grid, originFromQE(card.grid, card.shift));
@@ -258,7 +260,8 @@ interface BandVertex extends Kpt {
 }
 
 /**
- * Vertices of a crystal_b band path, walking the segments in order.
+ * Vertices of a crystal_b band path, walking the segments in order, with
+ * `densities[i]` k-points on segment i.
  *
  * Each vertex weight is the number of k-points to the next vertex. A
  * segment that starts where the previous one ended continues the path;
@@ -266,7 +269,7 @@ interface BandVertex extends Kpt {
  * end gets weight 1, so pw.x steps straight to the new start. Points may be
  * revisited (e.g. Gamma), so vertices are never deduplicated by name.
  */
-function bandVertices(path: KPath, pointsPerSegment: number): BandVertex[] {
+function bandVertices(path: KPath, densities: readonly number[]): BandVertex[] {
   const point = (label: string) => {
     const p = path.points[label];
     if (!p) {
@@ -276,17 +279,17 @@ function bandVertices(path: KPath, pointsPerSegment: number): BandVertex[] {
   };
 
   const vertices: BandVertex[] = [];
-  for (const [start, stop] of path.segments) {
+  path.segments.forEach(([start, stop], i) => {
     const last = vertices[vertices.length - 1];
     if (last && last.label === start) {
-      last.w = pointsPerSegment;
+      last.w = densities[i];
     } else {
       if (last) last.w = 1;
-      vertices.push({ ...point(start), w: pointsPerSegment });
+      vertices.push({ ...point(start), w: densities[i] });
     }
     // Weight of the final vertex is ignored by pw.x; 1 by convention.
     vertices.push({ ...point(stop), w: 1 });
-  }
+  });
   return vertices;
 }
 
@@ -312,8 +315,8 @@ function kPointSetToListCard(set: KPointSet): KPointsList {
  *   lists, depending on their coordinate system
  * - paths are written as crystal_b band paths; `pointsPerSegment` (default
  *   40) sets the number of k-points interpolated along each segment.
- *   When `pointsPerSegment` is omitted, the path's own `density` is used
- *   if set, otherwise the default.
+ *   When `pointsPerSegment` is omitted, the path's own `segmentDensities`
+ *   or `density` are used if set, otherwise the default.
  *   High-symmetry point names are written as inline comments.
  */
 export function kpointsToPW(
@@ -327,25 +330,31 @@ export function kpointsToPW(
         grid: [...data.mesh],
         shift: qeShift(data.mesh, data.origin),
       });
-    case "path": {
-      const density =
-        pointsPerSegment !== undefined
-          ? Math.max(1, Math.round(pointsPerSegment))
-          : data.density !== undefined
-            ? Math.max(1, Math.round(data.density))
-            : DEFAULT_POINTS_PER_SEGMENT;
-      return pathWithComments(data, density);
-    }
+    case "path":
+      return pathWithComments(data, pathDensities(data, pointsPerSegment));
     case "points":
       return toPWKPoints(kPointSetToListCard(data));
   }
 }
 
+/** Number of k-points written for each segment of a path: at least 1. */
+function pathDensities(path: KPath, pointsPerSegment?: number): number[] {
+  const { segments, density = DEFAULT_POINTS_PER_SEGMENT, segmentDensities } = path;
+  if (segmentDensities && segmentDensities.length !== segments.length) {
+    throw new Error(
+      `KPath has ${segments.length} segments but ${segmentDensities.length} segmentDensities`,
+    );
+  }
+  return segments.map((_, i) =>
+    Math.max(1, Math.round(pointsPerSegment ?? segmentDensities?.[i] ?? density)),
+  );
+}
+
 /**
  * Serialize a KPath as a crystal_b card with high-symmetry point name comments.
  */
-function pathWithComments(path: KPath, density: number): string {
-  const vertices = bandVertices(path, density);
+function pathWithComments(path: KPath, densities: readonly number[]): string {
+  const vertices = bandVertices(path, densities);
 
   const lines = [`K_POINTS crystal_b`, String(vertices.length)];
   for (const v of vertices) {

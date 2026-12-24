@@ -12,6 +12,8 @@ export interface QeNamelist {
   name: string;
   /** Key → raw string value (keys stored lowercase). */
   values: Map<string, string>;
+  /** Keys whose value was a quoted string. */
+  strings: Set<string>;
 }
 
 function convertFortranReal(s: string): string {
@@ -79,13 +81,15 @@ function listItems(raw: string): (string | null)[] {
 const isNumeric = (s: string) => /^[+-]?(\d+\.?\d*|\.\d+)([ed][+-]?\d+)?$/i.test(s);
 
 /** Store one entry; a list of numbers fills key(i), key(i+1), … as Fortran does. */
-function storeEntry(values: Map<string, string>, key: string, index: string | undefined, rawValue: string): void {
+function storeEntry({ values, strings }: QeNamelist, key: string, index: string | undefined, rawValue: string): void {
   const raw = rawValue.trim().replace(/,$/, "").trim();
   const storeKey = index ? key + index.replace(/\s+/g, "") : key;
   const start = index ? Number(index.slice(1, -1)) : 1; // NaN for key(i,j)
   const items = /['"]/.test(raw) || Number.isNaN(start) ? [] : listItems(raw);
   if (items.length < 2 || !items.every((x) => x === null || isNumeric(x))) {
     values.set(storeKey, convertValue(raw));
+    if (/^['"]/.test(raw)) strings.add(storeKey);
+    else strings.delete(storeKey);
     return;
   }
   if (!index && items[0] !== null) values.set(key, convertValue(items[0]));
@@ -105,8 +109,11 @@ function parseOne(
   const openMatch = lines[start].match(/^\s*&(\w+)/);
   if (!openMatch) return null;
 
-  const name = openMatch[1].toUpperCase();
-  const values = new Map<string, string>();
+  const namelist: QeNamelist = {
+    name: openMatch[1].toUpperCase(),
+    values: new Map(),
+    strings: new Set(),
+  };
 
   let raw = "";
   let masked = "";
@@ -125,9 +132,9 @@ function parseOne(
   const entries = [...masked.matchAll(ENTRY)];
   entries.forEach((m, k) => {
     const value = raw.slice(m.index + m[0].length, entries[k + 1]?.index ?? raw.length);
-    storeEntry(values, m[1].toLowerCase(), m[2], value);
+    storeEntry(namelist, m[1].toLowerCase(), m[2], value);
   });
-  return { namelist: { name, values }, end };
+  return { namelist, end };
 }
 
 /**

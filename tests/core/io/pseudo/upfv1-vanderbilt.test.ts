@@ -148,9 +148,10 @@ describe("UPF v1 Vanderbilt dialect (SSSP uspp)", () => {
     expect(pp.nonlocal.nqf).toBe(2);
     expect(Array.from(aug.rinner!)).toEqual([1.1, 1.2]);
     expect(aug.qijl!.length).toBe(2);
-    expect(aug.qijl![0]).toMatchObject({ i: 1, j: 1, l: 0 });
+    expect(aug.qijl!.map(({ i, j, l }) => [i, j, l])).toEqual([[1, 1, undefined], [2, 2, undefined]]);
+    expect(aug.qWithL).toBe(false);
+    expect(aug.nqlc).toBe(2); // as many as PP_RINNER has
     expect(Array.from(aug.qijl![0].qijl)).toEqual([0.01, 0.02, 0.03, 0.04, 0.05]);
-    expect(aug.qijl![1]).toMatchObject({ i: 2, j: 2, l: 1 });
     expect(Array.from(aug.q!)).toEqual([-0.142866759186, -0.2]);
     expect(aug.qfcoeff!.length).toBe(4);
   });

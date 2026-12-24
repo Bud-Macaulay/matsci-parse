@@ -271,17 +271,22 @@ export function toCrystalD3(
     console.warn(`toCrystalD3: ${warning}`);
     titleLine = title ? `${warning}; ${title}` : warning;
   }
-  const density =
-    pointsPerSegment !== undefined
-      ? Math.max(1, Math.round(pointsPerSegment))
-      : data.density !== undefined
-        ? Math.max(1, Math.round(data.density))
-        : DEFAULT_POINTS_PER_SEGMENT;
+  const segmentPoints = data.segments.map((_, i) =>
+    Math.max(
+      1,
+      Math.round(
+        pointsPerSegment ??
+          data.segmentDensities?.[i] ??
+          data.density ??
+          DEFAULT_POINTS_PER_SEGMENT,
+      ),
+    ),
+  );
 
   // TODO(check): CRYSTAL's exact joint-dedup rule for the total k-point count
   // is unverified.  nseg × points-per-segment matches the MgO tutorial
   // (4 segments → 60 total = 4 × 15) and mirrors the VASP/QE density semantics.
-  const totalPoints = nseg * density;
+  const totalPoints = segmentPoints.reduce((a, b) => a + b, 0);
   // NLINE ISS NSUB INZB IFNB IPLO LPR66; the bands are the user's to set
   const header =
     `${nseg} ${shrink} ${totalPoints} ${BAND_PLACEHOLDERS} 1 0` +

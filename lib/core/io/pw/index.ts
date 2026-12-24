@@ -7,19 +7,26 @@ import { getElement } from "../../data/periodictable/atomicData";
 import type { Site } from "../../site/site";
 import type { Structure } from "../../structure/structure";
 import { parseQeNamelist, getNumber, getString, getArray, type QeNamelist } from "./namelist";
+import { fromPWHubbard, toPWHubbard } from "./hubbard";
+import { namelistOptions } from "./options";
 import type {
   AtomicSpeciesEntry,
   AtomicPositionEntry,
   CellParameterEntry,
+  HubbardCard,
   KPointsCard,
+  Kpt,
 } from "./schema/cards";
 import type { QeControlOptions } from "./schema/control";
 import type { QeSystemOptions } from "./schema/system";
 import type { QeElectronsOptions } from "./schema/electrons";
 import type { QeIonsOptions } from "./schema/ions";
 import type { QeCellOptions } from "./schema/cell";
+import type { QeFcpOptions } from "./schema/fcp";
+import type { QeRismOptions } from "./schema/rism";
 import type { KPoints } from "../../kpoints/kpoints";
-import { kpointsToPW } from "../kpoints/qe";
+import { fromPWKPoints, kpointsFromCard, kpointsToPW } from "../kpoints/qe";
+import { parseFortranNumber } from "../parseUtils/fortran-helpers";
 import { elementFromLabel } from "./labels";
 import { BOHR_TO_ANGSTROM } from "../../units/codata";
 
@@ -47,6 +54,8 @@ export interface QEOptions {
     | { grid: [number, number, number]; shift?: [number, number, number] }
     | { kspacing: number }
     | KPoints;
+  /** HUBBARD card (DFT+U); its species labels are those of {@link pwSpeciesOrder}. */
+  hubbard?: HubbardCard;
   /** Pseudopotential file per species label, falling back to per element. */
   pseudo?: { pseudos?: Record<string, string> };
   /**
@@ -79,7 +88,7 @@ const QE_DEFAULTS = {
 >;
 
 // ──────────────────────────────────────────────────────────────────────
-//  fromPW — unchanged
+//  fromPW / readPW
 // ──────────────────────────────────────────────────────────────────────
 
 /**
@@ -108,6 +117,11 @@ export function alatFromPW(text: string): number {
  *   `Al_ONCV_PBE-1.2.upf`) that differs from the label's element, parsing
  *   fails instead of silently using the label's element. File names that
  *   don't start with an element symbol (`my_iron.UPF`) are not checked.
+ *
+ * Atoms with `if_pos` flags get `properties.selectiveDynamics`, true for the
+ * components that may move, as from a POSCAR. In pw.x these are Cartesian.
+ *
+ * The other parts of the input are read by {@link readPW}.
  */
 export function fromPW(text: string, validateSpecies = true): Structure {
   const namelists = parseQeNamelist(text);
@@ -139,11 +153,7 @@ export function fromPW(text: string, validateSpecies = true): Structure {
   const alat = latticeParameter(celldm[0], lattice);
 
   // --- parse atomic positions ---
-  const {
-    lines: atomLines,
-    units,
-    selectiveDynamics,
-  } = parseAtomicPositions(lines);
+  const { lines: atomLines, units } = parseAtomicPositions(lines);
 
   if (atomLines.length === 0) {
     throw new Error("ATOMIC_POSITIONS block not found");
@@ -201,18 +211,91 @@ export function fromPW(text: string, validateSpecies = true): Structure {
       site.properties = { kind: label };
     }
 
-    if (selectiveDynamics && parts.length >= 7) {
-      const ifPos = [+parts[4], +parts[5], +parts[6]];
-      (site.properties ??= {}).ifPos = ifPos;
+    if (parts.length >= 7) {
+      const flags = parts.slice(4, 7).map(Number);
+      if (!flags.every(Number.isInteger)) {
+        throw new Error(`ATOMIC_POSITIONS: invalid if_pos flags in '${line}'`);
+      }
+      (site.properties ??= {}).selectiveDynamics = flags.map((f) => f !== 0);
     }
 
     sites.push(site);
   }
 
+  const constrained = sites.some((s) => s.properties?.selectiveDynamics);
   return {
     lattice,
     sites,
-    ...(selectiveDynamics ? { selectiveDynamics: true } : {}),
+    ...(constrained && { selectiveDynamics: true }),
+  };
+}
+
+/** A pw.x input as {@link readPW} returns it. */
+export interface PWInput {
+  structure: Structure;
+  /**
+   * The namelists with the settings that are in the file: no defaults, and
+   * no check that pw.x knows them. Arrays start at index 0 and have holes
+   * where the file sets nothing; those per species are in the order of
+   * `species`. `ions` to `rism` are undefined if the file does not have them.
+   */
+  control: QeControlOptions;
+  system: Partial<QeSystemOptions>;
+  electrons: QeElectronsOptions;
+  ions?: QeIonsOptions;
+  cell?: QeCellOptions;
+  fcp?: Partial<QeFcpOptions>;
+  rism?: Partial<QeRismOptions>;
+  /** ATOMIC_SPECIES: label, mass (amu) and pseudopotential file. */
+  species: AtomicSpeciesEntry[];
+  /** Lists and band paths are in fractional coordinates, also if the file has 2π/alat. */
+  kpoints: KPoints;
+  /** HUBBARD card (DFT+U), if there is one. */
+  hubbard?: HubbardCard;
+}
+
+/** The same k-points with 2π/alat coordinates (`tpiba`) made fractional (`crystal`). */
+function fractionalKPoints(card: KPointsCard, lattice: Lattice, alat: number): KPointsCard {
+  const a = lattice.basis.data;
+  const convert = ({ x, y, z, w }: Kpt): Kpt => {
+    const [kx, ky, kz] = [0, 3, 6].map(
+      (i) => (x * a[i] + y * a[i + 1] + z * a[i + 2]) / (alat * BOHR_TO_ANGSTROM),
+    );
+    return { x: kx, y: ky, z: kz, w };
+  };
+  switch (card.mode) {
+    case "tpiba":
+      return { mode: "crystal", points: card.points.map(convert) };
+    case "tpiba_b":
+      return { ...card, mode: "crystal_b", points: card.points.map(convert) };
+    case "tpiba_c":
+      return { mode: "crystal_c", points: card.points.map(convert) };
+    default:
+      return card;
+  }
+}
+
+/**
+ * Read a whole Quantum ESPRESSO pw.x input: the structure (see
+ * {@link fromPW}) together with the settings of the calculation. Not read are
+ * the cards OCCUPATIONS, CONSTRAINTS, ATOMIC_VELOCITIES, ATOMIC_FORCES,
+ * ADDITIONAL_K_POINTS and SOLVENTS.
+ */
+export function readPW(text: string, validateSpecies = true): PWInput {
+  const namelists = parseQeNamelist(text);
+  const structure = fromPW(text, validateSpecies);
+  return {
+    structure,
+    control: namelistOptions(namelists, "CONTROL") ?? {},
+    system: namelistOptions(namelists, "SYSTEM") ?? {},
+    electrons: namelistOptions(namelists, "ELECTRONS") ?? {},
+    ions: namelistOptions(namelists, "IONS"),
+    cell: namelistOptions(namelists, "CELL"),
+    fcp: namelistOptions(namelists, "FCP"),
+    rism: namelistOptions(namelists, "RISM"),
+    species: parseAtomicSpecies(text.split("\n"), getNumber(namelists, "SYSTEM", "ntyp")),
+    kpoints: kpointsFromCard(fractionalKPoints(fromPWKPoints(text), structure.lattice, alatFromPW(text))),
+    hubbard: fromPWHubbard(text),
   };
 }
 
@@ -252,7 +335,7 @@ function latticeParameter(celldm1: number, lattice: Lattice): number {
 /** Throw if a species label and its pseudopotential name imply different elements. */
 function checkSpeciesNames(namelists: QeNamelist[], lines: string[]): void {
   const ntyp = getNumber(namelists, "SYSTEM", "ntyp");
-  for (const { label, pseudo } of parseAtomicSpecies(lines, ntyp)) {
+  for (const { symbol: label, pseudo } of parseAtomicSpecies(lines, ntyp)) {
     const fromPseudo = elementFromPseudoName(pseudo);
     const fromLabel = elementFromLabel(label);
     if (fromPseudo && fromPseudo !== fromLabel) {
@@ -265,19 +348,14 @@ function checkSpeciesNames(namelists: QeNamelist[], lines: string[]): void {
   }
 }
 
-interface AtomicSpeciesEntryRaw {
-  label: string;
-  pseudo: string;
-}
-
 /**
  * Rows of the ATOMIC_SPECIES card: `ntyp` rows when known, otherwise rows
  * of at least three fields up to the next blank line or card.
  */
-function parseAtomicSpecies(lines: string[], ntyp?: number): AtomicSpeciesEntryRaw[] {
+function parseAtomicSpecies(lines: string[], ntyp?: number): AtomicSpeciesEntry[] {
   const start = lines.findIndex((l) => /^\s*ATOMIC_SPECIES\b/i.test(l));
   if (start < 0) return [];
-  const rows: AtomicSpeciesEntryRaw[] = [];
+  const rows: AtomicSpeciesEntry[] = [];
   for (let i = start + 1; i < lines.length; i++) {
     const line = lines[i].trim();
     if (/^[!#]/.test(line)) continue;
@@ -287,7 +365,7 @@ function parseAtomicSpecies(lines: string[], ntyp?: number): AtomicSpeciesEntryR
       if (ntyp === undefined) break;
       continue;
     }
-    rows.push({ label: parts[0], pseudo: parts[2] });
+    rows.push({ symbol: parts[0], mass: parseFortranNumber(parts[1]), pseudo: parts[2] });
     if (rows.length === ntyp) break;
   }
   return rows;
@@ -364,7 +442,6 @@ function parseCellParameters(
 interface AtomBlockResult {
   lines: string[];
   units: AtomCoordMode;
-  selectiveDynamics: boolean;
 }
 
 /** Blank lines and `!`/`#` comment lines, which pw.x skips inside cards. */
@@ -382,18 +459,14 @@ function parseAtomicPositions(lines: string[]): AtomBlockResult {
 
       const atomLines: string[] = [];
 
-      // check for "Selective dynamics" on the NEXT line
-      let selectiveDynamics = false;
+      // not pw.x syntax, but toPW used to write this line before the flags
       let j = i + 1;
-      if (j < lines.length && /^selective\s+dynamics/i.test(lines[j].trim())) {
-        selectiveDynamics = true;
-        j++;
-      }
+      if (j < lines.length && /^selective\s+dynamics/i.test(lines[j].trim())) j++;
 
       // like pw.x, skip blank and comment lines inside the card
       for (; j < lines.length; j++) {
-        const l = lines[j].trim();
-        if (isBlankOrComment(l)) continue;
+        if (isBlankOrComment(lines[j])) continue;
+        const l = lines[j].replace(/[!#].*/, "").trim();
 
         const parts = l.split(/\s+/);
         if (
@@ -412,11 +485,11 @@ function parseAtomicPositions(lines: string[]): AtomBlockResult {
           "No atoms read from ATOMIC_POSITIONS: expected lines 'label x y z' with numeric coordinates",
         );
       }
-      return { lines: atomLines, units, selectiveDynamics };
+      return { lines: atomLines, units };
     }
   }
 
-  return { lines: [], units: "angstrom", selectiveDynamics: false };
+  return { lines: [], units: "angstrom" };
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -425,9 +498,15 @@ function parseAtomicPositions(lines: string[]): AtomBlockResult {
 
 const RESERVED: Record<string, string[]> = {
   CONTROL: ["title"],
+  // the cell is written as CELL_PARAMETERS; pw.x stops if it is given twice
+  SYSTEM: ["celldm", "A", "B", "C", "cosAB", "cosAC", "cosBC"],
 };
 
-/** Serializes a Structure to a Quantum ESPRESSO PW input string. */
+/**
+ * Serializes a Structure to a Quantum ESPRESSO PW input string. The cell and
+ * the numbers of atoms and species come from the structure, not from
+ * `options.system`.
+ */
 export function toPW(structure: Structure, options?: QEOptions): string {
   const ctrl = { ...QE_DEFAULTS.control, ...options?.control };
   const sys = { ...QE_DEFAULTS.system, ...options?.system };
@@ -491,9 +570,11 @@ export function toPW(structure: Structure, options?: QEOptions): string {
   lines.push("");
   lines.push(...serializeCellParameters(cell));
   lines.push("");
-  lines.push(
-    ...serializeAtomicPositions(positions, structure.selectiveDynamics),
-  );
+  lines.push(...serializeAtomicPositions(positions));
+  if (options?.hubbard) {
+    lines.push("");
+    lines.push(...toPWHubbard(options.hubbard).split("\n"));
+  }
 
   return lines.join("\n");
 }
@@ -599,13 +680,8 @@ function buildAtomicPositions(
         y: site.frac[1],
         z: site.frac[2],
       };
-      if (site.properties?.ifPos) {
-        entry.ifPos = [
-          site.properties.ifPos[0],
-          site.properties.ifPos[1],
-          site.properties.ifPos[2],
-        ];
-      }
+      const free: [boolean, boolean, boolean] | undefined = site.properties?.selectiveDynamics;
+      if (free) entry.ifPos = [+free[0], +free[1], +free[2]];
       entries.push(entry);
     }
   }
@@ -687,13 +763,9 @@ function serializeCellParameters(
 
 function serializeAtomicPositions(
   entries: AtomicPositionEntry[],
-  selectiveDynamics?: boolean,
   unit: "crystal" | "angstrom" | "bohr" | "alat" = "crystal",
 ): string[] {
   const lines = [`ATOMIC_POSITIONS ${unit}`];
-  if (selectiveDynamics) {
-    lines.push("Selective dynamics");
-  }
   for (const e of entries) {
     let suffix = "";
     if (e.ifPos) {
@@ -725,12 +797,15 @@ function writeNamelist(
   lines.push(`&${name}`);
   for (const [key, value] of entries) {
     if (Array.isArray(value)) {
-      // Fortran array syntax: key(1) = ..., key(2) = ...
-      value.forEach((v, i) => {
-        if (v === undefined || (typeof v === "number" && !Number.isFinite(v)))
-          return;
-        lines.push(`  ${key}(${i + 1}) = ${formatNamelistValue(v)}`);
-      });
+      // Fortran array syntax: key(1) = ..., key(2) = ..., or key(1,2) = ...
+      const writeElements = (elements: unknown[], outer = "") =>
+        elements.forEach((v, i) => {
+          const index = `${outer}${i + 1}`;
+          if (Array.isArray(v)) writeElements(v, `${index},`);
+          else if (v !== undefined && !(typeof v === "number" && !Number.isFinite(v)))
+            lines.push(`  ${key}(${index}) = ${formatNamelistValue(v)}`);
+        });
+      writeElements(value);
     } else if (typeof value === "string") {
       lines.push(`  ${key} = '${value}'`);
     } else if (typeof value === "boolean") {
@@ -750,4 +825,11 @@ function formatNamelistValue(value: unknown): string {
   return String(value);
 }
 
+export * from "./hubbard";
 export * from "./output";
+export type {
+  AtomicSpeciesEntry,
+  HubbardCard,
+  HubbardEntry,
+  HubbardVEntry,
+} from "./schema/cards";

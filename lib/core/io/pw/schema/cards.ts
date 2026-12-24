@@ -37,7 +37,7 @@ export interface AtomicPositionEntry {
   x: number;
   y: number;
   z: number;
-  /** Selective dynamics flags [if_pos(1), if_pos(2), if_pos(3)]. 1=fixed, 0=free. */
+  /** Flags [if_pos(1), if_pos(2), if_pos(3)] of the Cartesian components: 0 = fixed, 1 = free. */
   ifPos?: [number, number, number];
 }
 
@@ -213,7 +213,8 @@ export interface SolventBothHands {
  *
  * The Hubbard card is polymorphic depending on the variant
  * (DFT+U, DFT+U+J, DFT+U+V, orbital-resolved). This type
- * captures the most common DFT+U / DFT+U+J form.
+ * captures DFT+U and DFT+U+J of one manifold of a species; a species can
+ * have more than one.
  *
  * For DFT+U+V or orbital-resolved cases, use the generic
  * `raw` field to specify freeform card content.
@@ -226,12 +227,21 @@ export interface HubbardEntry {
   u?: number;
   /** Hubbard J0 parameter (eV). */
   j0?: number;
+  /** Hund's J (eV). */
+  j?: number;
+  /** Racah-like B of d manifolds (eV). */
+  b?: number;
+  /** E2 of f manifolds (eV). */
+  e2?: number;
+  /** E3 of f manifolds (eV). */
+  e3?: number;
   /** Hubbard alpha parameter (eV). */
   alpha?: number;
 }
 
 /**
- * Hubbard V interaction entry for DFT+U+V.
+ * Hubbard V interaction entry for DFT+U+V. Atoms `i` and `j` count from 1
+ * through the cell, then through its neighbours in the 3x3x3 supercell.
  */
 export interface HubbardVEntry {
   labelI: string;
@@ -240,6 +250,7 @@ export interface HubbardVEntry {
   manifoldJ: string;
   i: number;
   j: number;
+  /** Hubbard V parameter (eV). */
   v: number;
 }
 
@@ -251,11 +262,8 @@ export interface HubbardVEntry {
  * For orbital-resolved or exotic cases, fall back to `raw`.
  */
 export interface HubbardCard {
-  /**
-   * Hubbard basis type.
-   * @default "atomic"
-   */
-  basis?: "atomic" | "ortho-atomic" | "norm-atomic" | "wf" | "pseudo";
+  /** Hubbard projectors. pw.x has no default. */
+  basis: "atomic" | "ortho-atomic" | "norm-atomic" | "wf" | "pseudo";
   entries?: HubbardEntry[];
   vEntries?: HubbardVEntry[];
   /** Freeform raw lines for orbital-resolved or unusual cases. */

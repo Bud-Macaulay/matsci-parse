@@ -163,14 +163,17 @@ export interface BetaProjector {
   beta: Float64Array;
 }
 
-/** A single Q_ij^L augmentation function from PP_QIJL.i.j.L (USPP/PAW). */
+/** A single augmentation function, from PP_QIJL.i.j.L or PP_QIJ.i.j (USPP/PAW). */
 export interface QijlFunction {
   /** First projector index (1-based). */
   i: number;
   /** Second projector index (1-based). */
   j: number;
-  /** Augmentation angular momentum. */
-  l: number;
+  /**
+   * Angular momentum L of the charge. Undefined when the file has one
+   * function for all L of the pair ({@link AugmentationData.qWithL} false).
+   */
+  l?: number;
   /** Augmentation function values on the radial mesh. */
   qijl: Float64Array;
 }
@@ -191,7 +194,7 @@ export interface PseudopotentialNonlocal {
 export interface AugmentationData {
   /** Number of Q function expansion coefficients. */
   nqf?: number;
-  /** Number of Q_ij composite functions (nqlc). */
+  /** Number of angular momenta L of the augmentation charges (0 to nqlc - 1). */
   nqlc?: number;
   /** Augmentation charge shape (BESSEL, GAUSS, PSQ, etc.). */
   shape?: string;
@@ -211,13 +214,20 @@ export interface AugmentationData {
   q?: Float64Array;
   /** Electrostatic multipoles from PP_MULTIPOLES section. */
   multipoles?: Float64Array;
-  /** Taylor expansion coefficients from PP_QFCOEFF section. */
+  /**
+   * Taylor expansion coefficients from PP_QFCOEF section, of the charges
+   * inside `rinner`. When `qWithL` is false: nqf numbers for each of nqlc L,
+   * for each function in the order of `qijl`.
+   */
   qfcoeff?: Float64Array;
   /** Inner radii for Q function from PP_RINNER section. */
   rinner?: Float64Array;
-  /** Whether augmentation charge depends on angular momentum. */
+  /**
+   * Whether there is a function for every L (true), or one per pair of
+   * projectors for all L (false, always so in UPF v1).
+   */
   qWithL?: boolean;
-  /** Augmentation charge functions from PP_QIJL.i.j.L sections. */
+  /** Augmentation charge functions. UPF v1 files only have the pairs i <= j. */
   qijl?: QijlFunction[];
 }
 
@@ -241,13 +251,13 @@ export interface PseudopotentialWfc {
   chi: Float64Array;
 }
 
-/** All-electron wavefunction from PP_FULL_WFC section (PAW). */
+/** All-electron or pseudo partial wave from PP_FULL_WFC section (PAW). */
 export interface FullWfc {
   /** Angular momentum quantum number. */
   l: number;
   /** Wavefunction label. */
   label: string;
-  /** Wavefunction values aewfc(r) * r. */
+  /** Wavefunction values times r (of the pseudo wave in {@link PawData.psWfcs}). */
   aewfc: Float64Array;
 }
 
@@ -263,9 +273,14 @@ export interface PawData {
   aeNlcc: Float64Array;
   /** All-electron local potential (Ry). */
   aeVloc: Float64Array;
-  /** All-electron wavefunctions. */
+  /** All-electron partial waves, one per projector. */
   aeWfcs: FullWfc[];
-  /** Pseudo wavefunctions for each projector. */
+  /** Small components of the all-electron partial waves (fully relativistic files). */
+  aeWfcsRel?: FullWfc[];
+  /**
+   * Pseudo partial waves, one per projector. Empty when the file has none;
+   * the atomic orbitals are in {@link Pseudopotential.pswfc}.
+   */
   psWfcs: FullWfc[];
 }
 

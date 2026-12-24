@@ -128,6 +128,68 @@ describe("UPF nested PAW wavefunctions", () => {
   });
 });
 
+describe("UPF partial waves in PP_FULL_WFC", () => {
+  const wave = (tag: string, x: number) =>
+    `<${tag} l="0" label="1S">\n${x} ${x} ${x}\n</${tag}>`;
+  const text = nestedPawUpf
+    .replace(/<PP_AEWFC\.1[\s\S]*<\/PP_PSWFC\.1>\n/, "")
+    .replace("<PP_PSWFC></PP_PSWFC>", `<PP_PSWFC>\n${wave("PP_CHI.1", 9).replace('l="0"', 'l="0" occupation="1"')}\n</PP_PSWFC>`);
+  const withWaves = (...waves: string[]) =>
+    fromUPF(text.replace("<PP_RHOATOM>", `<PP_FULL_WFC>\n${waves.join("\n")}\n</PP_FULL_WFC>\n<PP_RHOATOM>`));
+  const values = (waves: { aewfc: Float64Array }[] = []) => waves.map((w) => w.aewfc[0]);
+
+  it("reads the all-electron waves, their small components and the pseudo waves apart", () => {
+    const pp = withWaves(
+      wave("PP_AEWFC.1", 1), wave("PP_AEWFC.2", 2),
+      wave("PP_AEWFC_REL.1", 3), wave("PP_AEWFC_REL.2", 4),
+      wave("PP_PSWFC.1", 5), wave("PP_PSWFC.2", 6),
+    );
+    expect(values(pp.fullWfc)).toEqual([1, 2]);
+    expect(values(pp.paw!.aeWfcs)).toEqual([1, 2]);
+    expect(values(pp.paw!.aeWfcsRel)).toEqual([3, 4]);
+    expect(values(pp.paw!.psWfcs)).toEqual([5, 6]);
+    expect(pp.pswfc.map((w) => w.chi[0])).toEqual([9]);
+    expect(fromUPF(toUPF(pp))).toEqual(pp);
+  });
+
+  it("does not take the atomic orbitals for missing pseudo waves", () => {
+    const pp = withWaves(wave("PP_AEWFC.1", 1));
+    expect(pp.paw!.psWfcs).toEqual([]);
+    expect(pp.paw!.aeWfcsRel).toBeUndefined();
+    expect(pp.pswfc.length).toBe(1);
+  });
+});
+
+describe("UPF augmentation charges without L", () => {
+  it("reads PP_QIJ.i.j and the polynomials of its pairs, and writes them back", () => {
+    const augmentation = [
+      '<PP_AUGMENTATION q_with_l="F" nqf="2" nqlc="1">',
+      "<PP_Q>\n0.5 0.6 0.6 0.7\n</PP_Q>",
+      // for i, j = 11, 21, 12, 22
+      "<PP_QFCOEF>\n1.1 1.2 2.1 2.2 2.1 2.2 3.1 3.2\n</PP_QFCOEF>",
+      "<PP_RINNER>\n1.5\n</PP_RINNER>",
+      "<PP_QIJ.1.1>\n1 2 3\n</PP_QIJ.1.1>",
+      "<PP_QIJ.1.2>\n4 5 6\n</PP_QIJ.1.2>",
+      "<PP_QIJ.2.2>\n7 8 9\n</PP_QIJ.2.2>",
+      "</PP_AUGMENTATION>",
+      "</PP_NONLOCAL>",
+    ].join("\n");
+    const pp = fromUPF(
+      skeleton([mesh3, local3, nonlocal1.replace("</PP_NONLOCAL>", augmentation), rho3].join("\n")),
+    );
+    const aug = pp.nonlocal.augmentation!;
+    expect(aug.qWithL).toBe(false);
+    expect(aug.qijl!.map(({ i, j, l, qijl }) => [i, j, l, qijl[0]])).toEqual([
+      [1, 1, undefined, 1],
+      [1, 2, undefined, 4],
+      [2, 2, undefined, 7],
+    ]);
+    expect(Array.from(aug.qfcoeff!)).toEqual([1.1, 1.2, 2.1, 2.2, 3.1, 3.2]);
+    expect(toUPF(pp).match(/<PP_QFCOEF>([\s\S]*)<\/PP_QFCOEF>/)![1].trim().split(/\s+/)).toHaveLength(8);
+    expect(fromUPF(toUPF(pp))).toEqual(pp);
+  });
+});
+
 describe("UPF mesh and header canonicalization", () => {
   it("infers rmax from the mesh when the attribute is absent", () => {
     // mesh3 carries no PP_MESH attributes at all (atompaw style).

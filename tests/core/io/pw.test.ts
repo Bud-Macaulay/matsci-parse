@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { BOHR_TO_ANGSTROM } from "@/core/units/codata";
 
 import { fromPW, toPW, pwSpeciesOrder, alatFromPW } from "@/core/io/pw";
+import { fromPOSCAR, toPOSCAR } from "@/core/io/poscar";
 import { createLattice } from "@/core/lattice/lattice";
 import type { Structure } from "@/core/structure/structure";
 import { kspacingToGrid } from "@/core/lattice/kspacingToGrid";
@@ -156,13 +157,38 @@ describe("toPW output format", () => {
 });
 
 describe("selective dynamics", () => {
-  it("round-trips selective dynamics", () => {
+  it("reads if_pos flags as selectiveDynamics and writes them back", () => {
     const a = fromPW(fixtures.selectiveDynamics);
+    expect(a.selectiveDynamics).toBe(true);
+    expect(a.sites.map((s) => s.properties?.selectiveDynamics)).toEqual([
+      [true, true, false],
+      undefined,
+      [false, false, true],
+    ]);
+
     const output = toPW(a);
     writeFile("selective-dynamics.in", output);
+    expect(output).toMatch(/Si 0 0 0 1 1 0\nSi 0.5 0 0\nSi 0.5 0.5 0.5 0 0 1$/);
+    // pw.x 7.6 stops at this line, which only a POSCAR has
+    expect(output).not.toMatch(/selective dynamics/i);
+    expect(fromPW(output)).toEqual(a);
+  });
 
-    expect(output).toContain("Selective dynamics");
-    expect(output).toMatch(/Si\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+1\s+1\s+0/);
+  it("still reads the header line that toPW used to write", () => {
+    const old = fixtures.selectiveDynamics.replace("crystal\n", "crystal\nSelective dynamics\n");
+    expect(fromPW(old)).toEqual(fromPW(fixtures.selectiveDynamics));
+  });
+
+  it("keeps the flags between POSCAR and pw.x", () => {
+    const poscar = toPOSCAR(fromPW(fixtures.selectiveDynamics));
+    expect(poscar).toMatch(/0 0 0 T T F/);
+    expect(toPW(fromPOSCAR(poscar))).toMatch(/Si 0 0 0 1 1 0/);
+  });
+
+  it("does not take a comment for flags, and rejects invalid ones", () => {
+    const text = fixtures.selectiveDynamics;
+    expect(fromPW(text.replace("0.0  1  1  0 ! held", "0.0  ! held in the plane")).sites[0].properties).toBeUndefined();
+    expect(() => fromPW(text.replace("1  1  0 ! held", "1  1  x"))).toThrow("invalid if_pos flags");
   });
 });
 

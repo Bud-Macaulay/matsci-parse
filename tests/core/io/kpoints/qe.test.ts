@@ -6,6 +6,8 @@ import {
   kpointsFromPW,
   kpointsToPW,
 } from "@/core/io/kpoints";
+import { toCrystalD3 } from "@/core/io/kpoints/crystal";
+import type { KPath } from "@/core/kpoints/kpoints";
 import { writeFile } from "../../../helpers/io";
 
 import * as fixtures from "../teststrings/kpoints";
@@ -272,6 +274,18 @@ describe("kpointsFromPW", () => {
       ],
       density: 40,
     });
+  });
+
+  it("keeps the number of points of each segment, also through a round trip", () => {
+    const text = ["K_POINTS crystal_b", "4", "0 0 0 30", "0.5 0 0 1", "0.5 0.5 0 12", "0 0 0 1"].join("\n");
+    const path = kpointsFromPW(text) as KPath;
+    expect(path.density).toBeUndefined();
+    expect(path.segmentDensities).toEqual([30, 1, 12]);
+    expect(kpointsFromPW(kpointsToPW(path))).toEqual(path);
+    // a number given by the caller still applies to all segments
+    expect((kpointsFromPW(kpointsToPW(path, 20)) as KPath).density).toBe(20);
+    expect(toCrystalD3(path).split("\n")[2]).toMatch(/^3 2 43 /);
+    expect(() => kpointsToPW({ ...path, segmentDensities: [30] })).toThrow("3 segments but 1 segmentDensities");
   });
 
   it("reads the K_POINTS card from a full pw.in file", () => {
